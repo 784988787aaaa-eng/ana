@@ -5,19 +5,55 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 class LicenseStore(context: Context) {
+    private val appContext = context.applicationContext ?: context
+
+    @Volatile
+    var isEncryptedStorageActive: Boolean = false
+        private set
+
     private val prefs by lazy {
-        runCatching {
-            EncryptedSharedPreferences.create(
-                context.applicationContext,
-                "smartledger_license_v1",
-                MasterKey.Builder(context.applicationContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        createEncryptedPrefsWithRetry()
+            ?: run {
+                android.util.Log.w(
+                    TAG,
+                    "EncryptedSharedPreferences unavailable; using isolated fallback store '$FALLBACK_PREFS_NAME' without touching existing encrypted file '$PREFS_NAME'."
+                )
+                isEncryptedStorageActive = false
+                appContext.getSharedPreferences(FALLBACK_PREFS_NAME, Context.MODE_PRIVATE)
+            }
+    }
+
+    private fun createEncryptedPrefsWithRetry(): android.content.SharedPreferences? {
+        repeat(2) { attempt ->
+            val result = runCatching {
+                val masterKey = MasterKey.Builder(appContext)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build()
+                EncryptedSharedPreferences.create(
+                    appContext,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                )
+            }
+            if (result.isSuccess) {
+                isEncryptedStorageActive = true
+                return result.getOrNull()
+            }
+            android.util.Log.w(
+                TAG,
+                "EncryptedSharedPreferences init attempt ${attempt + 1} failed",
+                result.exceptionOrNull()
             )
-        }.getOrElse { e ->
-            android.util.Log.w("LicenseStore", "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
-            context.applicationContext.getSharedPreferences("smartledger_license_v1", Context.MODE_PRIVATE)
         }
+        return null
+    }
+
+    companion object {
+        private const val TAG = "LicenseStore"
+        private const val PREFS_NAME = "smartledger_license_v1"
+        private const val FALLBACK_PREFS_NAME = "smartledger_license_fallback_v1"
     }
 
     var token: String?

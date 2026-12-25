@@ -122,6 +122,8 @@ class LicenseRepository(
 
     fun deviceFingerprint(): String = device.fingerprint()
 
+    fun sanitizeToken(rawToken: String): String = crypto.sanitizeToken(rawToken)
+
     fun applySignedToken(token: String, now: Long = System.currentTimeMillis()): LicenseSnapshot {
         val cleanToken = crypto.sanitizeToken(token)
         val body = crypto.verify(cleanToken)

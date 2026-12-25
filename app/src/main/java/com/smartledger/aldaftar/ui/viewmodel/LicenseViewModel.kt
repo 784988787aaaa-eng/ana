@@ -183,6 +183,8 @@ class LicenseViewModel(
         }
     }
 
+    fun sanitizeToken(rawToken: String): String = repository.sanitizeToken(rawToken)
+
     fun applyToken(token: String, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
             _busy.value = true
@@ -191,10 +193,10 @@ class LicenseViewModel(
                 val newSnap = repository.applySignedToken(token)
                 _snapshot.value = newSnap
                 unifiedAccountRepository.updateLicenseSnapshot(newSnap)
-                _message.value = "تم تفعيل الترخيص بنجاح"
+                _message.value = "تم تفعيل النسخة الكاملة بنجاح"
                 onDone(true)
             } catch (e: Exception) {
-                _message.value = e.message ?: "رمز الترخيص غير صالح"
+                _message.value = e.message ?: "رمز التفعيل غير صالح أو غير مكتمل"
                 onDone(false)
             } finally {
                 _busy.value = false
