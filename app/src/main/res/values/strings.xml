@@ -446,36 +446,6 @@
 
     <string name="drawer_security_label">قفل التطبيق والأمان</string>
     <string name="drawer_backup_label1">النسخ الاحتياطي والاسترداد</string>
-    <string name="drawer_admin_licenses_label">إدارة التراخيص</string>
-    <string name="admin_auth_title">إدارة التراخيص (خاص بالإدارة)</string>
-    <string name="admin_auth_subtitle">نافذة الإدارة مقفلة ومحمية. يرجى إدخال رمز الوصول المصرح به للمتابعة.</string>
-    <string name="admin_auth_code_label">رمز الدخول للإدارة</string>
-    <string name="admin_auth_code_hint">أدخل رمز الإدارة السري</string>
-    <string name="admin_auth_unlock_button">فتح لوحة الإدارة</string>
-    <string name="admin_auth_cancel_button">إلغاء</string>
-    <string name="admin_manager_title">لوحة إدارة التراخيص</string>
-    <string name="admin_manager_subtitle">إصدار وتوقيع التراخيص المشفرة محلياً وسحابياً وإدارة سجل المشتركين</string>
-    <string name="admin_tab_new_license">إصدار ترخيص جديد</string>
-    <string name="admin_tab_registry">سجل التراخيص الصادرة</string>
-    <string name="admin_field_account_code">كود الحساب أو معرف الجهاز</string>
-    <string name="admin_field_customer_email">البريد الإلكتروني للعميل</string>
-    <string name="admin_field_customer_name">اسم العميل أو المحل التجاري</string>
-    <string name="admin_field_license_type">نوع الترخيص</string>
-    <string name="admin_type_full">ترخيص شامل (محلي + سحابي)</string>
-    <string name="admin_type_local">ترخيص محلي (أوفلاين بدون إنترنت)</string>
-    <string name="admin_type_account">ترخيص سحابي (حساب متصل)</string>
-    <string name="admin_plan_lifetime">مدى الحياة (دائم)</string>
-    <string name="admin_plan_trial">تجريبي (محدد بأيام)</string>
-    <string name="admin_field_trial_days">عدد أيام التجربة</string>
-    <string name="admin_field_max_devices">أقصى عدد للأجهزة</string>
-    <string name="admin_field_notes">ملاحظات إضافية (اختياري)</string>
-    <string name="admin_btn_generate">توليد وتوقيع الترخيص 🔐</string>
-    <string name="admin_btn_paste">لصق</string>
-    <string name="admin_btn_current_device">جهازي الحالي</string>
-    <string name="admin_issued_title">تم إصدار وتوقيع الترخيص بنجاح!</string>
-    <string name="admin_btn_copy_token">نسخ الرمز المشفر</string>
-    <string name="admin_btn_share_whatsapp">مشاركة عبر واتساب</string>
-    <string name="admin_btn_activate_now">تفعيل هذا الجهاز بالترخيص</string>
     <string name="drawer_business_profile_label">بيانات النشاط التجاري</string>
     <string name="settings_title">الإعدادات العامة</string>
     <string name="settings_subtitle">تهيئة العملات، المزامنة السحابية وقفل الأمان</string>
@@ -985,4 +955,22 @@
     <string name="license_toast_clipboard_empty">الحافظة فارغة</string>
     <string name="license_toast_slic_empty">ملف الترخيص فارغ أو غير صالح</string>
     <string name="license_toast_slic_read_failed">تعذر قراءة ملف الترخيص</string>
+
+    <!-- ============================================================================== -->
+    <!-- التواصل الفوري وإشعارات النسخ الاحتياطي -->
+    <!-- ============================================================================== -->
+    <string name="auto_comm_title">الإرسال الفوري</string>
+    <string name="auto_comm_title_colon">إرسال فوري:</string>
+    <string name="auto_comm_subtitle">إشعار العميل فور حفظ المعاملة</string>
+    <string name="habayeb_filter_selected_duration">المدة المحددة: %1$s</string>
+    <string name="backup_notif_channel_name">النسخ الاحتياطي للدفتر الذكي</string>
+    <string name="backup_notif_channel_desc">إشعارات النسخ الاحتياطي اليومي المحلي والسحابي</string>
+    <string name="backup_notif_success_title">تم النسخ الاحتياطي بنجاح</string>
+    <string name="backup_notif_local_and_cloud_text">تم حفظ الأرشيف: %1$s (محلياً + السحابة)</string>
+    <string name="backup_notif_local_retry_title">تم حفظ النسخة محلياً</string>
+    <string name="backup_notif_local_retry_text">تم حفظ الأرشيف: %1$s. تعذر رفعه إلى السحابة مؤقتاً؛ ستتم إعادة المحاولة تلقائياً.</string>
+    <string name="backup_notif_local_only_text">تم حفظ الأرشيف: %1$s محلياً.</string>
+    <string name="backup_notif_local_cloud_failed_text">تم حفظ الأرشيف: %1$s محلياً، وتعذر إكمال المزامنة السحابية.</string>
+    <string name="backup_notif_error_title">تعذر إكمال النسخ الاحتياطي</string>
+    <string name="backup_notif_error_text">حدث خطأ أثناء إنشاء نسخة اليوم؛ سيحاول التطبيق مرة أخرى تلقائياً.</string>
 </resources>

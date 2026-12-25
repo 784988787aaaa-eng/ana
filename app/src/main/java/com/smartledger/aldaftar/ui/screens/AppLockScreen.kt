@@ -219,9 +219,9 @@ fun AppLockScreen(
     val bgGradient = remember(mizanColors.securityBackground) {
         androidx.compose.ui.graphics.Brush.verticalGradient(
             colors = listOf(
-                androidx.compose.ui.graphics.Color(0xFF2E1E7A),
+                com.smartledger.aldaftar.ui.theme.SecurityGradientTop,
                 mizanColors.securityBackground,
-                androidx.compose.ui.graphics.Color(0xFF0E0922)
+                com.smartledger.aldaftar.ui.theme.SecurityGradientBottom
             )
         )
     }

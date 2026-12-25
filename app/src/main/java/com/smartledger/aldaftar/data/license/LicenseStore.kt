@@ -78,7 +78,7 @@ class LicenseStore(context: Context) {
         trialEndsAt = 0L
         maxDevices = 1
         lastVerifiedAt = 0L
-        lastSeenAt = 0L
+        // Keep lastSeenAt monotonic across sign-out to prevent clock-rollback bypass on trial licenses.
         serverRevoked = false
         revocationReason = null
         revocationMessage = null

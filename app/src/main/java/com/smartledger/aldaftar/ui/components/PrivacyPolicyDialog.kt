@@ -75,10 +75,10 @@ fun PrivacyPolicyDialog(
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
                             settings.apply {
-                                javaScriptEnabled = true
-                                domStorageEnabled = true
-                                allowFileAccess = true
-                                allowContentAccess = true
+                                javaScriptEnabled = false
+                                domStorageEnabled = false
+                                allowFileAccess = false
+                                allowContentAccess = false
                                 cacheMode = WebSettings.LOAD_DEFAULT
                                 useWideViewPort = true
                                 loadWithOverviewMode = true
@@ -97,7 +97,9 @@ fun PrivacyPolicyDialog(
                                         try {
                                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                             context.startActivity(intent)
-                                        } catch (_: Exception) {}
+                                        } catch (e: Exception) {
+                                            android.util.Log.w("PrivacyPolicyDialog", "No handler for external link", e)
+                                        }
                                         return true
                                     }
                                     return false

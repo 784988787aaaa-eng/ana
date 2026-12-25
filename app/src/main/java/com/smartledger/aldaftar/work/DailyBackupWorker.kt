@@ -29,8 +29,8 @@ class DailyBackupWorker(
             when (val result = coordinator.runDaily()) {
                 is AutomaticBackupCoordinator.Result.LocalAndCloud -> {
                     notifications.show(
-                        "تم النسخ الاحتياطي بنجاح",
-                        "تم حفظ الأرشيف: ${result.file.name} (محلياً + السحابة)",
+                        applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_success_title),
+                        applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_local_and_cloud_text, result.file.name),
                         result.publicUri
                     )
                     WorkResult.success()
@@ -39,18 +39,18 @@ class DailyBackupWorker(
                     val error = result.cloudError
                     if (error != null && shouldRetry(error) && runAttemptCount < 3) {
                         notifications.show(
-                            "تم حفظ النسخة محلياً",
-                            "تم حفظ الأرشيف: ${result.file.name}. تعذر رفعه إلى السحابة مؤقتاً؛ ستتم إعادة المحاولة تلقائياً.",
+                            applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_local_retry_title),
+                            applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_local_retry_text, result.file.name),
                             result.publicUri
                         )
                         WorkResult.retry()
                     } else {
                         notifications.show(
-                            "تم النسخ الاحتياطي بنجاح",
+                            applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_success_title),
                             if (error == null) {
-                                "تم حفظ الأرشيف: ${result.file.name} محلياً."
+                                applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_local_only_text, result.file.name)
                             } else {
-                                "تم حفظ الأرشيف: ${result.file.name} محلياً، وتعذر إكمال المزامنة السحابية."
+                                applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_local_cloud_failed_text, result.file.name)
                             },
                             result.publicUri
                         )
@@ -63,8 +63,8 @@ class DailyBackupWorker(
             throw e
         } catch (e: Exception) {
             notifications.show(
-                "تعذر إكمال النسخ الاحتياطي",
-                "حدث خطأ أثناء إنشاء نسخة اليوم؛ سيحاول التطبيق مرة أخرى تلقائياً."
+                applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_error_title),
+                applicationContext.getString(com.smartledger.aldaftar.R.string.backup_notif_error_text)
             )
             if (runAttemptCount < 3) WorkResult.retry() else WorkResult.failure()
         }

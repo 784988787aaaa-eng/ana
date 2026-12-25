@@ -216,8 +216,24 @@ class CloudArchiveStore(context: Context) {
                     connection.saveFolderId(folderId)
                     return folderId
                 }
+            } else {
+                throw CloudOperationException(
+                    statusCode = code,
+                    errorCode = "drive_folder_lookup_failed",
+                    userMessage = "تعذر التحقق من مجلد النسخ الاحتياطي في Google Drive"
+                )
             }
-        } catch (_: Exception) {} finally {
+        } catch (e: CloudOperationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("CloudArchiveStore", "Drive folder lookup failed", e)
+            throw CloudOperationException(
+                statusCode = 0,
+                errorCode = "drive_folder_lookup_error",
+                userMessage = "تعذر الاتصال بمجلد Google Drive",
+                cause = e
+            )
+        } finally {
             conn.disconnect()
         }
 
@@ -457,7 +473,9 @@ class CloudArchiveStore(context: Context) {
                 if (code in 200..299 || code == 404) {
                     count++
                 }
-            } catch (_: Exception) {} finally {
+            } catch (e: Exception) {
+                android.util.Log.w("CloudArchiveStore", "Drive delete failed for fileId=$fileId", e)
+            } finally {
                 conn.disconnect()
             }
         }

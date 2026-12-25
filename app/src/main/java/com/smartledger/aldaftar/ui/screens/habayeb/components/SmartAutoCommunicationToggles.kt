@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.smartledger.aldaftar.R
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -73,7 +75,7 @@ fun SmartAutoCommunicationToggles(
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
-                    text = "إرسال فوري:",
+                    text = stringResource(id = R.string.auto_comm_title_colon),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -86,7 +88,7 @@ fun SmartAutoCommunicationToggles(
             ) {
                 // WhatsApp Smart Compact Button
                 val isWaActive = communicationConfig.autoWhatsApp && isPhoneValid
-                val waColor = Color(0xFF25D366)
+                val waColor = com.smartledger.aldaftar.ui.theme.WhatsAppLightGreen
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = if (isWaActive) waColor.copy(alpha = 0.15f) else Color.Transparent,
@@ -106,18 +108,18 @@ fun SmartAutoCommunicationToggles(
                         .testTag("${testTagPrefix}_wa_btn")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Chat,
-                            contentDescription = "WhatsApp",
+                            contentDescription = stringResource(id = R.string.share_whatsapp),
                             tint = if (isWaActive) waColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "واتساب",
+                            text = stringResource(id = R.string.share_whatsapp),
                             fontSize = 11.sp,
                             fontWeight = if (isWaActive) FontWeight.Bold else FontWeight.Medium,
                             color = if (isWaActive) waColor else MaterialTheme.colorScheme.onSurfaceVariant
@@ -133,7 +135,7 @@ fun SmartAutoCommunicationToggles(
 
                 // SMS Smart Compact Button
                 val isSmsActive = communicationConfig.autoSms && isPhoneValid
-                val smsColor = Color(0xFF3B82F6)
+                val smsColor = com.smartledger.aldaftar.ui.theme.StatusInfoBlue
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = if (isSmsActive) smsColor.copy(alpha = 0.15f) else Color.Transparent,

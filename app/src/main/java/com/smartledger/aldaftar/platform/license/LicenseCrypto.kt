@@ -266,7 +266,11 @@ class LicenseCrypto(
 
     private fun accountRsaPublicKey(): PublicKey {
         accountRsaPublicKeyOverride?.let { return it }
-        val pem = context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
+        val pem = runCatching {
+            context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
+        }.getOrElse {
+            throw IllegalStateException("مفتاح التحقق من التراخيص السحابية غير متوفر في هذه النسخة")
+        }
         return parsePemPublicKey(pem, "RSA")
     }
 

@@ -125,7 +125,7 @@ fun PasscodeKeypadContent(
             }).toEnglishDigits()
 
             val subtitleColor = when {
-                isErrorOrLockout -> Color(0xFFFF8A80)
+                isErrorOrLockout -> com.smartledger.aldaftar.ui.theme.SecurityErrorAccent
                 else -> LOCK_TEXT_SECONDARY_COLOR
             }
 
@@ -133,7 +133,7 @@ fun PasscodeKeypadContent(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(
-                        if (isErrorOrLockout) Color(0xFFEF4444).copy(alpha = 0.18f)
+                        if (isErrorOrLockout) com.smartledger.aldaftar.ui.theme.SecurityErrorContainer.copy(alpha = 0.18f)
                         else Color.White.copy(alpha = 0.06f)
                     )
                     .padding(horizontal = 16.dp, vertical = 5.dp)

@@ -461,7 +461,9 @@ class HabayebFinanceViewModel(
                         channels = channels
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                android.util.Log.w("HabayebFinanceVM", "Failed to enqueue auto-communication notice", e)
+            }
         }
 
         true
