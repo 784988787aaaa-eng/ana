@@ -31,7 +31,6 @@ class KeyboardInputSurfaceMatrixContractTest {
         "ui/screens/security/components/SecurityActivePanel.kt",
         "ui/screens/security/components/SecuritySetupForm.kt",
         "ui/screens/security/lock/RecoveryPhraseContent.kt",
-        "ui/screens/settings/components/GeneralSettingsCard.kt",
         "ui/screens/trash/components/TrashTopBarSection.kt"
     )
 

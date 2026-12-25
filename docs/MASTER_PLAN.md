@@ -54,3 +54,22 @@
 - [x] Activator test suite green (`5/5` passing, including Java `SHA256withECDSA` cross-language verification).
 - [x] `assembleDebug`, `minifyReleaseWithR8`, `lintVitalRelease`, and `assembleRelease` all passed (`BUILD SUCCESSFUL`).
 - [ ] Real-device visual/IME/biometric/notification/Play-Store QA items documented honestly in final report (`Unverified` on headless VM).
+
+## Phase 8 — Independent Audit Bug Fixes & Final Hardening ⏳
+- [x] **Excel math bug (`SingleCustomerExcelEngine.kt`):** Fixed totals row balance formula `H$txLastDataRow-I$txLastDataRow` → `H$txTotalsRow-I$txTotalsRow`.
+- [x] **Excel empty list (`AllCustomersExcelEngine.kt`):** Guarded `SUMIF`/`SUM` and `autoFilterRef` against inverted `E8:E7` range when `customers.isEmpty()`.
+- [x] **Trash auto-cleanup (`FinanceViewModel.kt`, `TrashCleanupWorker.kt`):** Unified period keys via `TrashCleanupWorker.getPeriodDurationMillis(period)`, triggered `TrashCleanupWorker.schedulePeriodicCleanup(...)` on setting update, and fixed canonical log term `سلة المحذوفات`.
+- [x] **Default currency safety (`GeneralSettingsCard.kt`):** Replaced free-text `OutlinedTextField` with 3 fixed canonical chips (`ر.ي` / `ر.س` / `$`) and updated `KeyboardInputSurfaceMatrixContractTest`.
+- [x] **Backdated transaction notice (`HabayebTransactionUseCase.kt`, `HabayebFinanceViewModel.kt`):** Returned actual created `txId` and looked up by ID instead of `allTxs.maxByOrNull { it.timestamp }`.
+- [x] **SMS formatting (`BusinessNamePrefixer.kt`):** Removed WhatsApp `*` bold markers when `isRichText = false` and updated `SearchAndCommunicationAutomationTest`.
+- [x] **Unified backup paths (`PublicBackupStore.kt`, `CloudArchiveStore.kt`, `BackupSyncViewModel.kt`, `strings.xml`, `README.md`, `cloudflare/README.md`):** Added year (`yyyy-MM`) to month folder to prevent cross-year collisions and unified root folder name to `الدفتر الذكي برو`.
+- [x] **Haptics (`LockHapticHelper.kt`):** Removed dead `&& false` guard so Android Q+ genuinely uses `VibrationEffect.EFFECT_TICK`.
+- [x] **Support phone centralization (`LicenseDialog.kt`, `SettingsDeveloperFooter.kt`):** Replaced hardcoded `774004399`/`967774004399` with `R.string.support_phone_number` / `R.string.support_whatsapp_number`.
+- [x] **100% offline privacy (`privacy.html`):** Removed external Google Fonts `@import`.
+- [x] **Activator security (`tools/license-activator/ui/index.html`, `server.mjs`, `core.mjs`):** Added `escapeHtml()` on all `innerHTML` interpolations, clipboard copy feedback, `URL.revokeObjectURL`, `Origin` CSRF guard on non-GET routes, and warning log on malformed `registry.json`.
+- [x] **Honest crypto docs & fallback logging (`BackupCrypto.kt`, `LicenseStore.kt`, `CloudConnectionStore.kt`, `DeviceIdentity.kt`, `README.md`):** Documented `WRAP_SEED` portability trade-off truthfully (keeping restore compatibility intact) and added `Log.w` on `MODE_PRIVATE` fallbacks.
+- [x] **Remaining accessibility strings (`CurrencySettingsDialog.kt`, `BusinessProfilePhonesSection.kt`, `CategoryOptionsPanel.kt`, `BackupSyncViewModel.kt`):** Moved last 4 hardcoded Arabic `contentDescription` strings and cloud upload notification strings to `strings.xml`.
+- [x] **Regression tests (`Phase8HardeningContractTest.kt`):** Added unit/Robolectric/static contracts covering every Phase 8 fix.
+
+### Future Optional Enhancement (Backlog)
+- **User-passphrase backup encryption (optional opt-in):** Keep the current passwordless portable `.sna` envelope as default so non-technical merchants never lose backups across phones; optionally add a secondary AES-GCM mode keyed with Argon2id/PBKDF2 from a user-chosen passphrase for merchants who request secret-at-rest protection on Google Drive.

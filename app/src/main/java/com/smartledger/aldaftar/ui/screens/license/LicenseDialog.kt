@@ -116,7 +116,6 @@ import com.smartledger.aldaftar.ui.theme.WhatsAppGreen
 import com.smartledger.aldaftar.ui.viewmodel.LicenseViewModel
 import kotlinx.coroutines.delay
 
-private const val SUPPORT_WHATSAPP = "967774004399"
 private const val MODE_LOCAL = 0
 private const val MODE_CLOUD = 1
 
@@ -1616,7 +1615,8 @@ private fun openLocalActivationWhatsApp(
 }
 
 private fun launchWhatsApp(context: Context, message: String) {
-    val uri = Uri.parse("https://api.whatsapp.com/send?phone=$SUPPORT_WHATSAPP&text=${Uri.encode(message)}")
+    val supportWhatsApp = context.getString(R.string.support_whatsapp_number)
+    val uri = Uri.parse("https://api.whatsapp.com/send?phone=$supportWhatsApp&text=${Uri.encode(message)}")
     val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(intent) }
         .onFailure {

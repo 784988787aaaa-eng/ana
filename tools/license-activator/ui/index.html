@@ -313,8 +313,32 @@
       return data;
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function copyWithFeedback(button, text, originalLabel) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'تم النسخ ✓';
+      } catch {
+        button.textContent = 'تعذر النسخ';
+      }
+      setTimeout(() => { button.textContent = originalLabel; }, 1400);
+    }
+
     function renderKeys() {
-      const options = state.keys.map(k => `<option value="${k.kid}">${k.kid} (${k.fingerprint})</option>`).join('');
+      const options = state.keys.map(k => {
+        const kid = escapeHtml(k.kid);
+        const fp = escapeHtml(k.fingerprint);
+        return `<option value="${kid}">${kid} (${fp})</option>`;
+      }).join('');
       document.getElementById('issueKid').innerHTML = options || '<option value="">لا توجد مفاتيح بعد</option>';
       document.getElementById('verifyKid').innerHTML = options || '<option value="">لا توجد مفاتيح بعد</option>';
       const box = document.getElementById('keysList');
@@ -324,9 +348,9 @@
       }
       box.innerHTML = state.keys.map(k => `
         <div style="margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)">
-          <strong>${k.kid}</strong> — بصمة المفتاح العام: <span class="mono">${k.fingerprint}</span>
+          <strong>${escapeHtml(k.kid)}</strong> — بصمة المفتاح العام: <span class="mono">${escapeHtml(k.fingerprint)}</span>
           <div class="hint">انسخ المقتطف التالي وضعه في <span class="mono">app/src/main/assets/license_local_ec_public.pem</span>:</div>
-          <textarea class="mono" rows="5" readonly>${k.keyringSnippet}</textarea>
+          <textarea class="mono" rows="5" readonly>${escapeHtml(k.keyringSnippet)}</textarea>
         </div>
       `).join('');
     }
@@ -343,19 +367,17 @@
       }
       tbody.innerHTML = rows.map((r, i) => `
         <tr>
-          <td class="mono">${r.licenseId}</td>
-          <td>${r.customerName || '-'}</td>
-          <td class="mono">${r.deviceCode}</td>
-          <td>${r.plan === 'TRIAL' ? 'تجريبي (' + (r.trialDays || '?') + ' يوم)' : 'مدى الحياة'}</td>
-          <td class="mono">${r.kid}</td>
+          <td class="mono">${escapeHtml(r.licenseId)}</td>
+          <td title="${escapeHtml(r.notes || '')}">${escapeHtml(r.customerName || '-')}</td>
+          <td class="mono">${escapeHtml(r.deviceCode)}</td>
+          <td>${r.plan === 'TRIAL' ? 'تجريبي (' + escapeHtml(r.trialDays || '?') + ' يوم)' : 'مدى الحياة'}</td>
+          <td class="mono">${escapeHtml(r.kid)}</td>
           <td><button class="btn" data-copy-idx="${i}">نسخ الرمز</button></td>
         </tr>
       `).join('');
       tbody.querySelectorAll('[data-copy-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
-          navigator.clipboard.writeText(rows[Number(btn.dataset.copyIdx)].token);
-          btn.textContent = 'تم النسخ';
-          setTimeout(() => btn.textContent = 'نسخ الرمز', 1200);
+          copyWithFeedback(btn, rows[Number(btn.dataset.copyIdx)].token, 'نسخ الرمز');
         });
       });
     }
@@ -406,18 +428,20 @@
       } catch (e) { showMsg('issueMsg', e.message, false); }
     });
 
-    document.getElementById('btnCopyToken').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('issuedToken').value);
+    document.getElementById('btnCopyToken').addEventListener('click', (e) => {
+      copyWithFeedback(e.currentTarget, document.getElementById('issuedToken').value, 'نسخ الرمز');
     });
-    document.getElementById('btnCopyWa').addEventListener('click', () => {
-      navigator.clipboard.writeText(state.lastWa);
+    document.getElementById('btnCopyWa').addEventListener('click', (e) => {
+      copyWithFeedback(e.currentTarget, state.lastWa, 'نسخ رسالة واتساب');
     });
     document.getElementById('btnDownloadSlic').addEventListener('click', () => {
       const blob = new Blob([document.getElementById('issuedToken').value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = state.lastFile || 'license.slic';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
     document.getElementById('searchReg').addEventListener('input', renderRegistry);
 

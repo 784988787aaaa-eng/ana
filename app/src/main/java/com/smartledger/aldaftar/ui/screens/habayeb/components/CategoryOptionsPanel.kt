@@ -87,14 +87,14 @@ fun CategoryOptionsPanel(
                 OptionCircularIconButton(
                     onClick = { onMoveRight(categoryKey) },
                     icon = Icons.Default.KeyboardArrowRight,
-                    contentDescription = "تحريك لليمين",
+                    contentDescription = stringResource(R.string.habayeb_category_desc_move_right),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
 
                 OptionCircularIconButton(
                     onClick = { onMoveLeft(categoryKey) },
                     icon = Icons.Default.KeyboardArrowLeft,
-                    contentDescription = "تحريك لليسار",
+                    contentDescription = stringResource(R.string.habayeb_category_desc_move_left),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
 

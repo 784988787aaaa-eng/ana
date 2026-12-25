@@ -59,9 +59,15 @@ function isAllowedHost(req) {
   return host === `${HOST}:${PORT}` || host === `localhost:${PORT}` || host === HOST || host === 'localhost';
 }
 
+function isAllowedOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  return origin === `http://${HOST}:${PORT}` || origin === `http://localhost:${PORT}`;
+}
+
 const server = http.createServer(async (req, res) => {
-  if (!isAllowedHost(req)) {
-    sendJson(res, 403, { error: 'Forbidden host header' });
+  if (!isAllowedHost(req) || (req.method !== 'GET' && !isAllowedOrigin(req))) {
+    sendJson(res, 403, { error: 'Forbidden host or origin header' });
     return;
   }
 

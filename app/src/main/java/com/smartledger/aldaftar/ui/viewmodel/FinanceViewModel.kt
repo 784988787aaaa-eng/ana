@@ -159,21 +159,18 @@ class FinanceViewModel(
     }
 
     fun cleanLedgerTrashItems() {
-                viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
             val period = settingsState.value.trashAutoCleanupPeriod
-            val threshold = when (period) {
-                "1_DAY" -> System.currentTimeMillis() - 86400000L
-                "7_DAYS" -> System.currentTimeMillis() - 86400000L * 7
-                "30_DAYS" -> System.currentTimeMillis() - 86400000L * 30
-                else -> return@launch
-            }
-            trashRepository.removeExpiredBefore(threshold)
+            val duration = com.smartledger.aldaftar.TrashCleanupWorker.getPeriodDurationMillis(period)
+            if (duration <= 0L) return@launch
+            trashRepository.removeExpiredBefore(System.currentTimeMillis() - duration)
         }
     }
     
     fun updateAutoCleanupPeriod(period: String) {
         viewModelScope.launch(Dispatchers.IO) {
             settingsRepository.saveSettings(settingsState.value.copy(trashAutoCleanupPeriod = period))
+            com.smartledger.aldaftar.TrashCleanupWorker.schedulePeriodicCleanup(getApplication(), period)
         }
     }
 

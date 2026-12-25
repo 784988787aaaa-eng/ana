@@ -84,7 +84,39 @@ class HabayebTransactionUseCase(
         isRateCalculated: Boolean = false,
         equivalentAmount: BigDecimal = BigDecimal.ZERO,
         baseCurrencySymbol: String
-    ): Boolean {
+    ): Boolean = addHabayebTransactionReturningId(
+        customerId = customerId,
+        type = type,
+        amount = amount,
+        desc = desc,
+        timestamp = timestamp,
+        editingTxId = editingTxId,
+        linkedMainTxId = linkedMainTxId,
+        isForeign = isForeign,
+        currencyCode = currencyCode,
+        foreignAmount = foreignAmount,
+        exchangeRate = exchangeRate,
+        isRateCalculated = isRateCalculated,
+        equivalentAmount = equivalentAmount,
+        baseCurrencySymbol = baseCurrencySymbol
+    ) != null
+
+    suspend fun addHabayebTransactionReturningId(
+        customerId: String,
+        type: String,
+        amount: BigDecimal,
+        desc: String,
+        timestamp: Long = System.currentTimeMillis() / 1000,
+        editingTxId: String? = null,
+        linkedMainTxId: String? = null,
+        isForeign: Boolean = false,
+        currencyCode: String = "DEFAULT",
+        foreignAmount: BigDecimal = BigDecimal.ZERO,
+        exchangeRate: BigDecimal = BigDecimal.ZERO,
+        isRateCalculated: Boolean = false,
+        equivalentAmount: BigDecimal = BigDecimal.ZERO,
+        baseCurrencySymbol: String
+    ): String? {
         val canonicalTxCurrency = if (currencyCode.isNotBlank() && currencyCode != "DEFAULT") {
             FinancialPolicy.canonicalCurrencySymbol(currencyCode)
         } else {
@@ -122,9 +154,9 @@ class HabayebTransactionUseCase(
         )
         return if (editingTxId != null) {
             habayeb.updateHabayebTransaction(tx)
-            true
+            txId
         } else {
-            habayeb.insertHabayebTransaction(tx)
+            if (habayeb.insertHabayebTransaction(tx)) txId else null
         }
     }
 

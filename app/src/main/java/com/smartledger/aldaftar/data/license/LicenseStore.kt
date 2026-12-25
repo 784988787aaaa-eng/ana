@@ -14,7 +14,8 @@ class LicenseStore(context: Context) {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
-        }.getOrElse {
+        }.getOrElse { e ->
+            android.util.Log.w("LicenseStore", "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
             context.applicationContext.getSharedPreferences("smartledger_license_v1", Context.MODE_PRIVATE)
         }
     }

@@ -233,9 +233,14 @@ class BackupSyncViewModel(
             _busyMessage.value = "جارٍ الرفع إلى Google Drive..."
             val remote = cloud.upload(file, file.name)
             _cloudBackups.value = listOf(remote) + _cloudBackups.value.filterNot { it.id == remote.id }
+            val app = getApplication<Application>()
             backupNotifications.show(
-                "تم رفع النسخة إلى Google Drive",
-                "تم حفظ الأرشيف: ${file.name} في Google Drive / الدفتر الذكي.",
+                app.getString(com.smartledger.aldaftar.R.string.backup_notif_cloud_uploaded_title),
+                app.getString(
+                    com.smartledger.aldaftar.R.string.backup_notif_cloud_uploaded_text,
+                    file.name,
+                    PublicBackupStore.ROOT_FOLDER
+                ),
                 publicUri
             )
             remote to file

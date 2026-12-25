@@ -10,19 +10,19 @@ Permanent engineering constitution for the **Al-Daftar Al-Thaki (الدفتر ا
 - **Background & Paging:** WorkManager `2.10.0`, Paging 3 `3.3.6`, Coroutines `1.10.2`
 - **Security & Auth:** Biometric `1.2.0-alpha05`, Play Services Auth `21.2.0`, Cloudflare Worker proxy (`cloudflare/`) for Google Drive & Account License
 - **Tests:** 100 unit/contract/Robolectric test files under `app/src/test/`, 3 runtime tests under `app/src/androidTest/`, JUnit 4, Robolectric `4.16.1`, Roborazzi `1.59.0`
-- **Typography:** Local static `app/src/main/res/font/cairo.ttf` (33 KB, `OS/2 usWeightClass = 400` — single weight!)
+- **Typography:** 4 local static Google Fonts Cairo v31 `.ttf` weights under `app/src/main/res/font/`: `cairo.ttf` (`400`), `cairo_medium.ttf` (`500`), `cairo_semibold.ttf` (`600`), `cairo_bold.ttf` (`700`) (~366 KB total)
 
 ## Repository Layout
 - `app/src/main/java/com/smartledger/aldaftar/`
-  - `data/` — `local/` (Room entities, DAOs, converters), `repository/`, `backup/` (`.slb`/`.sna` AES-GCM), `cloud/`, `license/`, `account/`, `serialization/` (PDF, Excel XLSX, CSV)
+  - `data/` — `local/` (Room entities, DAOs, converters), `repository/`, `backup/` (`.sna` portable AES-GCM envelope, legacy `.slb` import, `Documents/الدفتر الذكي برو/YYYY-MM/`), `cloud/`, `license/`, `account/`, `serialization/` (PDF, Excel XLSX, CSV)
   - `domain/` — `model/`, `usecase/habayeb/`, `license/`, `business/`, `communication/`, `notifications/`, `HashUtils.kt`, `MathEvaluator.kt`
   - `platform/` — `license/` (`DeviceIdentity`, `LicenseCrypto`), `security/`, `notifications/`, `contacts/`
   - `presentation/formatters/` — `AppDateTimeFormatter.kt`, `WesternDigits.kt`
   - `ui/` — `theme/`, `components/`, `navigation/`, `root/`, `state/`, `viewmodel/`, `helper/`, `screens/` (`habayeb`, `settings`, `security`, `trash`, `business`, `license`, `AppLockScreen`, `BackupRestoreBottomSheet`, `CalculatorDialog`)
-  - `work/` — `DailyBackupWorker.kt`, `LicenseVerificationWorker.kt` (+ `TrashCleanupWorker.kt`)
-- `app/src/main/assets/` — `license_endpoint.txt`, `license_local_ec_public.pem`, `privacy.html`
-- `cloudflare/` — Cloudflare Worker backend for OAuth/Google Drive & ACCOUNT licensing
-- `tools/license-activator/` — *(planned Phase 5)* Standalone Companion License Activator App (isolated from `:app` APK)
+  - `work/` — `DailyBackupWorker.kt`, `LicenseVerificationWorker.kt` (+ root `TrashCleanupWorker.kt`)
+- `app/src/main/assets/` — `license_endpoint.txt`, `license_local_ec_public.pem`, `privacy.html` (100% offline)
+- `cloudflare/` — Cloudflare Worker backend for OAuth/Google Drive & ACCOUNT licensing (`DRIVE_ROOT = "الدفتر الذكي برو"`)
+- `tools/license-activator/` — Completed zero-dependency offline Arabic RTL Companion License Activator App (isolated from `:app` APK; `npm test` 5/5 passing)
 
 ## Non-Negotiable Rules
 1. **Branch discipline:** All changes happen on `audit/production-hardening`. Never push untested code to `main`.
@@ -47,7 +47,11 @@ bash ./gradlew assembleDebug --build-cache --no-daemon
 
 # Release APK (unsigned if keystore props omitted)
 bash ./gradlew assembleRelease --build-cache --no-daemon
+
+# Companion License Activator tests
+npm test --prefix tools/license-activator
 ```
+> **Cloud CI / HTTP 429 note:** If Maven Central returns `HTTP 429`, pass an **external** `--init-script <scratch>/maven-mirror.init.gradle.kts` redirecting `repo.maven.apache.org/maven2` and `repo1.maven.org/maven2` to `https://maven-central.storage-download.googleapis.com/maven2/` without modifying repo Gradle files.
 
 ## Persistent Memory Files
 - Plan & phase tracker: `docs/MASTER_PLAN.md`

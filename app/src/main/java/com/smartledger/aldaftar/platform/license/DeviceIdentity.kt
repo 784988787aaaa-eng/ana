@@ -104,7 +104,8 @@ class DeviceIdentity(private val context: Context) {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
-        }.getOrElse {
+        }.getOrElse { e ->
+            android.util.Log.w("DeviceIdentity", "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
             appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         }
     }

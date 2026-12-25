@@ -652,7 +652,7 @@
     <string name="biz_toast_logo_failed">فشل تحميل الصورة</string>
     <string name="backup_reminder_title">تأمين وحفظ البيانات 🔒</string>
     <string name="biz_zoom_and_pan">تقريب وتحريك الصورة:</string>
-    <string name="backup_folder_name">الدفتر الذكي</string>
+    <string name="backup_folder_name">الدفتر الذكي برو</string>
     <string name="export_backup_title">تصدير ومشاركة الاحتياطي (WhatsApp / Drive)</string>
     <string name="export_backup_chooser">تصدير ومشاركة النسخة الاحتياطية</string>
     <string name="export_backup_failed">فشل تصدير الملف: %1$s</string>
@@ -973,4 +973,10 @@
     <string name="backup_notif_local_cloud_failed_text">تم حفظ الأرشيف: %1$s محلياً، وتعذر إكمال المزامنة السحابية.</string>
     <string name="backup_notif_error_title">تعذر إكمال النسخ الاحتياطي</string>
     <string name="backup_notif_error_text">حدث خطأ أثناء إنشاء نسخة اليوم؛ سيحاول التطبيق مرة أخرى تلقائياً.</string>
+    <string name="backup_notif_cloud_uploaded_title">تم رفع النسخة إلى Google Drive</string>
+    <string name="backup_notif_cloud_uploaded_text">تم حفظ الأرشيف: %1$s في Google Drive / %2$s.</string>
+    <string name="currency_desc_toggle_direction">تبديل الاتجاه</string>
+    <string name="biz_desc_pick_country_code">اختر مفتاح الدولة</string>
+    <string name="habayeb_category_desc_move_right">تحريك لليمين</string>
+    <string name="habayeb_category_desc_move_left">تحريك لليسار</string>
 </resources>

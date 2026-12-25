@@ -211,7 +211,7 @@ class SearchAndCommunicationAutomationTest {
         assertEquals(expectedRich, prefixedRich)
 
         val prefixedPlain = BusinessNamePrefixer.prefix(originalMessage, businessName, isRichText = false)
-        val expectedPlain = "*صيدلية الأقصى للأدوية:*\n🔴 *دين عليكم*\n💰 10,000 ر.ي\n📝 سلفه\n◀ *الإجمالي عليكم:* 10,000 ر.ي"
+        val expectedPlain = "صيدلية الأقصى للأدوية:\n🔴 *دين عليكم*\n💰 10,000 ر.ي\n📝 سلفه\n◀ *الإجمالي عليكم:* 10,000 ر.ي"
         assertEquals(expectedPlain, prefixedPlain)
     }
 

@@ -28,7 +28,7 @@ class CloudArchiveStore(context: Context) {
     private val connection = CloudConnectionStore(appContext)
 
     companion object {
-        private const val BACKUP_FOLDER_NAME = "الدفتر الذكي برو"
+        private const val BACKUP_FOLDER_NAME = com.smartledger.aldaftar.data.backup.PublicBackupStore.ROOT_FOLDER
         private const val DRIVE_SCOPE_FULL = "oauth2:https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata"
         private const val DRIVE_SCOPE_FILE = "oauth2:https://www.googleapis.com/auth/drive.file"
     }

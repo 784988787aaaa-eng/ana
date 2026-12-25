@@ -342,7 +342,8 @@ export function createLocalStorage(baseDir) {
       try {
         const parsed = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
         return Array.isArray(parsed) ? parsed : [];
-      } catch {
+      } catch (err) {
+        console.warn(`Warning: failed to read ${registryPath}: ${err.message}`);
         return [];
       }
     },

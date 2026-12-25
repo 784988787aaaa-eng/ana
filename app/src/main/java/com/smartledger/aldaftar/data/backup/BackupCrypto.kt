@@ -12,8 +12,19 @@ import javax.crypto.spec.SecretKeySpec
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+/**
+ * Portable archive encryption/decryption engine.
+ *
+ * Security note (intentional design trade-off):
+ * [encryptArchive] generates a random per-archive 256-bit AES-GCM key and wraps it using the
+ * embedded [WRAP_SEED] so merchants can restore backups across phones without memorizing a password.
+ * This protects archive integrity/structure against accidental corruption and casual inspection,
+ * but is NOT confidential against someone who extracts the app source/APK. Optional user-supplied
+ * passphrase encryption is tracked as a future enhancement in docs/MASTER_PLAN.md.
+ */
 class BackupCrypto(context: Context) {
     companion object {
+        private const val TAG = "BackupCrypto"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val TAG_BITS = 128
         private const val SECRET_BYTES = 20
@@ -50,7 +61,8 @@ class BackupCrypto(context: Context) {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
-        }.getOrElse {
+        }.getOrElse { e ->
+            android.util.Log.w(TAG, "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
             appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         }
     }
