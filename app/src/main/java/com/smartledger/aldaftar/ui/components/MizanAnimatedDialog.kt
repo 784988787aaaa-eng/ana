@@ -27,9 +27,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Common animated dialog wrapper implementing Mizan Motion Tokens:
- * Enter: 120ms (Fade In + Scale 0.92 -> 1.0)
- * Exit: 90ms (Fade Out + Subtle Scale 1.0 -> 0.98)
+ * Common animated dialog wrapper implementing [MizanDialogTokens] / [MizanAnimationTokens]:
+ * Enter: 160ms fade / 170ms scale (0.94 -> 1.0)
+ * Exit: 120ms fade & scale (1.0 -> 0.96)
  * Ensures exit animation completes gracefully before dismissing composition.
  */
 @Composable

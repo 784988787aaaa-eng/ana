@@ -64,12 +64,14 @@ object AllCustomersExcelEngine {
             accountRows.add(XlsxOpenXmlBuilder.Row(2, 22).apply { cell(0, bizHeader.displayedName + " - " + bizHeader.displayedDesc, 16); cell(3, context.getString(R.string.excel_date_format, docDateText), 17) })
             accountRows.add(XlsxOpenXmlBuilder.Row(3, 22).apply { cell(0, context.getString(R.string.excel_phone_format, bizHeader.phonesStr), 16) })
             accountRows.add(XlsxOpenXmlBuilder.Row(4, 6))
+            val accountLastRow = customers.size + 7
+            val hasCustomers = customers.isNotEmpty()
             accountRows.add(XlsxOpenXmlBuilder.Row(5, 30).apply {
                 cell(0, "ملخص الحسابات", 7)
                 cell(1, "إجمالي له", 1)
-                cell(2, XlsxOpenXmlBuilder.Formula("SUMIF(E8:E${customers.size + 7},\">0\",E8:E${customers.size + 7})"), 12)
+                cell(2, XlsxOpenXmlBuilder.Formula(if (hasCustomers) "SUMIF(E8:E$accountLastRow,\">0\",E8:E$accountLastRow)" else "0"), 12)
                 cell(3, "إجمالي عليه", 1)
-                cell(4, XlsxOpenXmlBuilder.Formula("SUMIF(E8:E${customers.size + 7},\"<0\",E8:E${customers.size + 7})*-1"), 13)
+                cell(4, XlsxOpenXmlBuilder.Formula(if (hasCustomers) "SUMIF(E8:E$accountLastRow,\"<0\",E8:E$accountLastRow)*-1" else "0"), 13)
                 cell(5, "عدد الحسابات: ${customers.size}", 7)
             })
             accountRows.add(XlsxOpenXmlBuilder.Row(6, 6))
@@ -92,10 +94,9 @@ object AllCustomersExcelEngine {
                     cell(5, status, style)
                 })
             }
-            val accountLastRow = customers.size + 7
             accountRows.add(XlsxOpenXmlBuilder.Row(accountLastRow + 1, 28).apply {
                 cell(0, "الرصيد الصافي", 11)
-                cell(4, XlsxOpenXmlBuilder.Formula("SUM(E8:E$accountLastRow)"), 14)
+                cell(4, XlsxOpenXmlBuilder.Formula(if (hasCustomers) "SUM(E8:E$accountLastRow)" else "0"), 14)
             })
 
             val foreignHeaders = listOf("الحساب", "العملة", "له", "عليه", "الصافي")
@@ -162,8 +163,8 @@ object AllCustomersExcelEngine {
                         XlsxOpenXmlBuilder.SheetSpec(
                             name = "الحسابات", columns = accountColumns, rows = accountRows,
                             merges = listOf(XlsxOpenXmlBuilder.MergeRange("A1:F1"), XlsxOpenXmlBuilder.MergeRange("A2:C2"), XlsxOpenXmlBuilder.MergeRange("A3:C3")),
-                            freezeRows = 7, autoFilterRef = "A7:F$accountLastRow",
-                            table = if (customers.isNotEmpty()) XlsxOpenXmlBuilder.TableSpec("AccountsTable", "AccountsTable", "A7:F$accountLastRow", accountHeaders) else null,
+                            freezeRows = 7, autoFilterRef = if (hasCustomers) "A7:F$accountLastRow" else null,
+                            table = if (hasCustomers) XlsxOpenXmlBuilder.TableSpec("AccountsTable", "AccountsTable", "A7:F$accountLastRow", accountHeaders) else null,
                             protected = true
                         ),
                         XlsxOpenXmlBuilder.SheetSpec(

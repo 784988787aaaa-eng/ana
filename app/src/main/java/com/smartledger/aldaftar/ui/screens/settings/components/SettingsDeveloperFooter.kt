@@ -82,10 +82,12 @@ fun SettingsDeveloperFooter(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
+            val supportPhone = stringResource(R.string.support_phone_number)
+            val supportWhatsApp = stringResource(R.string.support_whatsapp_number)
             IconButton(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:774004399"))
-                    context.startActivity(intent)
+                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$supportPhone"))
+                    runCatching { context.startActivity(intent) }
                 },
                 modifier = Modifier
                     .size(36.dp)
@@ -102,9 +104,9 @@ fun SettingsDeveloperFooter(
 
             IconButton(
                 onClick = {
-                    val waUrl = "https://wa.me/967774004399"
+                    val waUrl = "https://wa.me/$supportWhatsApp"
                     val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse(waUrl))
-                    context.startActivity(waIntent)
+                    runCatching { context.startActivity(waIntent) }
                 },
                 modifier = Modifier
                     .size(36.dp)

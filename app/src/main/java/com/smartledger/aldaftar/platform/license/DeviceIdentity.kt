@@ -26,6 +26,7 @@ class DeviceIdentity(private val context: Context) {
     companion object {
         private const val ALIAS = "smartledger_license_device_v1"
         private const val PREFS_NAME = "smartledger_device_identity_v1"
+        private const val FALLBACK_PREFS_NAME = "smartledger_device_identity_fallback_v1"
         private const val KEY_FALLBACK_SEED = "device_seed_v1"
         private const val KEY_FALLBACK_RSA_PUBLIC = "device_rsa_public_v1"
         private const val KEY_FALLBACK_RSA_PRIVATE = "device_rsa_private_v1"
@@ -96,16 +97,25 @@ class DeviceIdentity(private val context: Context) {
 
     private val prefs: SharedPreferences by lazy {
         val appContext = context.applicationContext ?: context
-        runCatching {
-            EncryptedSharedPreferences.create(
-                appContext,
-                PREFS_NAME,
-                MasterKey.Builder(appContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-        }.getOrElse {
-            appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        var encrypted: SharedPreferences? = null
+        repeat(2) { attempt ->
+            if (encrypted == null) {
+                encrypted = runCatching {
+                    EncryptedSharedPreferences.create(
+                        appContext,
+                        PREFS_NAME,
+                        MasterKey.Builder(appContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+                        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                    )
+                }.onFailure { e ->
+                    android.util.Log.w("DeviceIdentity", "EncryptedSharedPreferences init attempt ${attempt + 1} failed", e)
+                }.getOrNull()
+            }
+        }
+        encrypted ?: run {
+            android.util.Log.w("DeviceIdentity", "EncryptedSharedPreferences unavailable; using isolated fallback store '$FALLBACK_PREFS_NAME'")
+            appContext.getSharedPreferences(FALLBACK_PREFS_NAME, Context.MODE_PRIVATE)
         }
     }
 
@@ -221,6 +231,17 @@ class DeviceIdentity(private val context: Context) {
         }.getOrDefault("")
     }
 
+    /**
+     * Generates a stable, typo-checked device code (`SLD-XXXX-XXXX-XXXX`) derived from:
+     * ANDROID_ID (or persisted UUID fallback on broken emulators) + packageName + app signing cert SHA-256.
+     *
+     * Google Play App Signing note:
+     * - Updates distributed via Google Play share the exact same Play App Signing key, so deviceCode()
+     *   remains stable across all Play updates on the same device (and same Android user profile).
+     * - A locally sideloaded debug APK uses the debug keystore, producing a DIFFERENT deviceCode()
+     *   than the Play Store release build. Always issue production customer licenses using the code
+     *   shown by the official signed release/Play Store build.
+     */
     fun deviceCode(): String {
         val appContext = context.applicationContext ?: context
         val seed = stableDeviceSeed()

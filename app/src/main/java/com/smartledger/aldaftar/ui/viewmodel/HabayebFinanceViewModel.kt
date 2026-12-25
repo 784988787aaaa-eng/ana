@@ -398,11 +398,10 @@ class HabayebFinanceViewModel(
             emitScrollToAccount(customerId)
             return@withContext true
         }
-        val created = transactionUseCase.addHabayebTransaction(
+        val createdTxId = transactionUseCase.addHabayebTransactionReturningId(
             customerId, type, amount, desc, timestamp, editingTxId, linkedMainTxId, isForeign, currencyCode,
             foreignAmount, exchangeRate, isRateCalculated, equivalentAmount, historicalOrCurrentBase
-        )
-        if (!created) return@withContext false
+        ) ?: return@withContext false
         resetFiltersToDefault(resetCategory = false)
         VibrationHelper.triggerSuccessVibration(getApplication())
         emitScrollToAccount(customerId)
@@ -416,8 +415,8 @@ class HabayebFinanceViewModel(
                     val allTxs = habayebRepository.getTransactionsForCustomerDirect(customerId)
                     val profile = businessProfileRepository.profileFlow.first()
                     val bName = profile?.name?.takeIf { it.isNotBlank() }
-                    val newTx = allTxs.maxByOrNull { it.timestamp } ?: HabayebTransaction(
-                        id = "tx_${System.currentTimeMillis()}",
+                    val newTx = allTxs.firstOrNull { it.id == createdTxId } ?: HabayebTransaction(
+                        id = createdTxId,
                         customerId = customerId,
                         type = type,
                         amount = amount,
@@ -461,7 +460,9 @@ class HabayebFinanceViewModel(
                         channels = channels
                     )
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                android.util.Log.w("HabayebFinanceVM", "Failed to enqueue auto-communication notice", e)
+            }
         }
 
         true

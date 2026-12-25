@@ -279,7 +279,7 @@ fun CustomerHistoryFilterSheet(
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Text(
-                                    text = "المدة المحددة: $filterDurationLabel",
+                                    text = stringResource(id = R.string.habayeb_filter_selected_duration, filterDurationLabel),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = CairoFontFamily,

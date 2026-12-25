@@ -25,7 +25,7 @@ import com.smartledger.aldaftar.data.local.entities.HabayebCustomer
 import com.smartledger.aldaftar.domain.communication.CustomerCommunicationConfig
 import com.smartledger.aldaftar.domain.communication.CustomerPhoneHelper
 
-private val WhatsAppBrandGreen = Color(0xFF25D366)
+private val WhatsAppBrandGreen = com.smartledger.aldaftar.ui.theme.WhatsAppLightGreen
 
 @Composable
 fun CustomerAutoCommunicationSection(
@@ -77,13 +77,13 @@ fun CustomerAutoCommunicationSection(
 
                 Column {
                     Text(
-                        text = "الإرسال الفوري",
+                        text = stringResource(id = R.string.auto_comm_title),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "إشعار العميل فور حفظ المعاملة",
+                        text = stringResource(id = R.string.auto_comm_subtitle),
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
@@ -126,12 +126,12 @@ fun CustomerAutoCommunicationSection(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Chat,
-                            contentDescription = "WhatsApp",
+                            contentDescription = stringResource(id = R.string.share_whatsapp),
                             tint = if (isWaActive) WhatsAppBrandGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "واتساب",
+                            text = stringResource(id = R.string.share_whatsapp),
                             fontSize = 11.sp,
                             fontWeight = if (isWaActive) FontWeight.Bold else FontWeight.Medium,
                             color = if (isWaActive) WhatsAppBrandGreen else MaterialTheme.colorScheme.onSurfaceVariant

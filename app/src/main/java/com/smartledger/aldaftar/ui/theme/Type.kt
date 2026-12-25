@@ -10,13 +10,13 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
 
-// Local static Cairo font family bundled in res/font/cairo.ttf
+// Local static Cairo font family weights (400/500/600/700) bundled in res/font/ for crisp API 24+ rendering
 val CairoFontFamily = FontFamily(
     Font(resId = R.font.cairo, weight = FontWeight.Normal),
-    Font(resId = R.font.cairo, weight = FontWeight.Medium),
-    Font(resId = R.font.cairo, weight = FontWeight.SemiBold),
-    Font(resId = R.font.cairo, weight = FontWeight.Bold),
-    Font(resId = R.font.cairo, weight = FontWeight.ExtraBold)
+    Font(resId = R.font.cairo_medium, weight = FontWeight.Medium),
+    Font(resId = R.font.cairo_semibold, weight = FontWeight.SemiBold),
+    Font(resId = R.font.cairo_bold, weight = FontWeight.Bold),
+    Font(resId = R.font.cairo_bold, weight = FontWeight.ExtraBold)
 )
 
 private val ArabicPlatformTextStyle = PlatformTextStyle(

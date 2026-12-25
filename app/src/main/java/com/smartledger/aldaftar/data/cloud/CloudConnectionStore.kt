@@ -13,7 +13,8 @@ class CloudConnectionStore(context: Context) {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
-        }.getOrElse {
+        }.getOrElse { e ->
+            android.util.Log.w("CloudConnectionStore", "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
             context.applicationContext.getSharedPreferences("smartledger_cloud_connection", Context.MODE_PRIVATE)
         }
     }

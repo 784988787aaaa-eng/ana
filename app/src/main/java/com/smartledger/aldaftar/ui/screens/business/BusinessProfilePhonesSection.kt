@@ -284,7 +284,7 @@ private fun CountryCodeSelector(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "اختر مفتاح الدولة",
+                    contentDescription = stringResource(R.string.biz_desc_pick_country_code),
                     tint = activeThemeColor,
                     modifier = Modifier.size(18.dp)
                 )

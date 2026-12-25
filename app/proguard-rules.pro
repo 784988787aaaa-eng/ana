@@ -2,7 +2,6 @@
 -optimizationpasses 5
 -allowaccessmodification
 -dontusemixedcaseclassnames
--verbose
 
 # --- Defensive Engineering Keeps ---
 
@@ -33,6 +32,9 @@
 -keep class * extends androidx.work.ListenableWorker {
     <init>(***);
 }
+
+# Keep license domain enums/models intact for valueOf/R8 release safety
+-keep class com.smartledger.aldaftar.domain.license.** { *; }
 
 -dontwarn androidx.room.**
 -dontwarn com.google.errorprone.annotations.**

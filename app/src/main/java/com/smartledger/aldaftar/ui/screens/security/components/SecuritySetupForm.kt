@@ -159,7 +159,7 @@ fun SecuritySetupForm(
                                 .background(
                                     when {
                                         pinsMismatch -> MaterialTheme.colorScheme.error
-                                        pinsMatch -> Color(0xFF10B981)
+                                        pinsMatch -> com.smartledger.aldaftar.ui.theme.FinancialSelectionGreen
                                         filled -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.outlineVariant
                                     }
@@ -255,7 +255,7 @@ fun SecuritySetupForm(
                     Icon(
                         imageVector = Icons.Default.LockReset,
                         contentDescription = null,
-                        tint = if (confirmPasscode.length == 4 && confirmPasscode == passcode) Color(0xFF10B981) else MaterialTheme.colorScheme.primary,
+                        tint = if (confirmPasscode.length == 4 && confirmPasscode == passcode) com.smartledger.aldaftar.ui.theme.FinancialSelectionGreen else MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                 },

@@ -266,7 +266,11 @@ class LicenseCrypto(
 
     private fun accountRsaPublicKey(): PublicKey {
         accountRsaPublicKeyOverride?.let { return it }
-        val pem = context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
+        val pem = runCatching {
+            context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
+        }.getOrElse {
+            throw IllegalStateException("مفتاح التحقق من التراخيص السحابية غير متوفر في هذه النسخة")
+        }
         return parsePemPublicKey(pem, "RSA")
     }
 
@@ -298,6 +302,10 @@ class LicenseCrypto(
         private val LOCAL_EC_KID_REGEX = Regex("^LOCAL[A-Z0-9_-]{1,24}$")
         private val KID_COMMENT_REGEX = Regex("^#\\s*kid\\s*[:=]\\s*(LOCAL[A-Z0-9_-]{1,24})\\s*$", RegexOption.IGNORE_CASE)
 
+        // Development/bootstrap fallback public key ONLY.
+        // Before publishing to Google Play, replace app/src/main/assets/license_local_ec_public.pem
+        // (and update this fallback constant) with the owner's real production ECDSA P-256 PUBLIC key
+        // exported from tools/license-activator-android/ (never put a private key here).
         private const val FALLBACK_LOCAL_EC_PUBLIC_KEY = """
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5508ADz4Kv/5UyjfV5VDO3hgfiRA
 IhvR+kxY7Yu5si9U6yk+62nEEwva3sN0KW6zDbVlZCLTzGpE0ZevF6llQQ==

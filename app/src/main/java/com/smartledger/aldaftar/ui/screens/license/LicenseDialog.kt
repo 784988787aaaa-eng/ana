@@ -116,7 +116,6 @@ import com.smartledger.aldaftar.ui.theme.WhatsAppGreen
 import com.smartledger.aldaftar.ui.viewmodel.LicenseViewModel
 import kotlinx.coroutines.delay
 
-private const val SUPPORT_WHATSAPP = "967774004399"
 private const val MODE_LOCAL = 0
 private const val MODE_CLOUD = 1
 
@@ -138,7 +137,6 @@ fun LicenseDialog(
     var selectedMode by rememberSaveable { mutableIntStateOf(MODE_LOCAL) }
     var activationCode by rememberSaveable { mutableStateOf("") }
     var signedToken by rememberSaveable { mutableStateOf("") }
-    var localRequestIsTrial by rememberSaveable { mutableStateOf(false) }
 
     val deviceCode = remember { WesternDigits.normalize(viewModel.deviceCode()) }
 
@@ -146,22 +144,34 @@ fun LicenseDialog(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        var tooLarge = false
         runCatching {
             context.contentResolver.openInputStream(uri)?.use { stream ->
                 val bytes = stream.readBytes()
-                require(bytes.size <= 64 * 1024) { "حجم ملف الترخيص يتجاوز الحد المسموح" }
-                String(bytes, Charsets.UTF_8).trim()
+                if (bytes.size > 64 * 1024) {
+                    tooLarge = true
+                    ""
+                } else {
+                    String(bytes, Charsets.UTF_8).trim()
+                }
             }.orEmpty()
         }.onSuccess { content ->
-            if (content.isBlank()) {
-                Toast.makeText(
+            when {
+                tooLarge -> Toast.makeText(
+                    context,
+                    context.getString(R.string.license_toast_slic_too_large),
+                    Toast.LENGTH_SHORT
+                ).show()
+                content.isBlank() -> Toast.makeText(
                     context,
                     context.getString(R.string.license_toast_slic_empty),
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
-                signedToken = content
-                viewModel.applyToken(content)
+                else -> {
+                    val cleaned = viewModel.sanitizeToken(content)
+                    signedToken = cleaned
+                    viewModel.applyToken(cleaned)
+                }
             }
         }.onFailure {
             Toast.makeText(
@@ -185,9 +195,10 @@ fun LicenseDialog(
         }.onSuccess { account ->
             viewModel.signInWithGoogle(account, account.serverAuthCode)
         }.onFailure { ex ->
+            val reason = ex.localizedMessage ?: ex.message.orEmpty()
             Toast.makeText(
                 context,
-                WesternDigits.normalize("تعذر تسجيل الدخول بحساب Google: ${ex.localizedMessage ?: ex.message}"),
+                WesternDigits.normalize(context.getString(R.string.license_google_sign_in_error, reason)),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -206,8 +217,8 @@ fun LicenseDialog(
 
     val title = when {
         state.isLifetime -> stringResource(R.string.license_title_lifetime)
-        state.isTrialActive -> stringResource(R.string.license_title_trial_active)
-        state.isTrialExpired -> stringResource(R.string.license_title_trial_expired)
+        state.isTrialActive -> stringResource(R.string.license_title_active)
+        state.isTrialExpired -> stringResource(R.string.license_title_expired)
         state.status == LicenseStatus.VERIFICATION_REQUIRED -> stringResource(R.string.license_title_verification_required)
         state.status == LicenseStatus.REVOKED -> stringResource(R.string.license_title_revoked)
         else -> stringResource(R.string.license_title_activate)
@@ -267,8 +278,6 @@ fun LicenseDialog(
                                 deviceCode = deviceCode,
                                 token = signedToken,
                                 busy = busy,
-                                requestIsTrial = localRequestIsTrial,
-                                onRequestTypeChange = { localRequestIsTrial = it },
                                 onCopyDeviceCode = {
                                     clipboard.setText(AnnotatedString(deviceCode))
                                     Toast.makeText(
@@ -277,7 +286,7 @@ fun LicenseDialog(
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 },
-                                onTokenChange = { signedToken = it },
+                                onTokenChange = { raw -> signedToken = raw },
                                 onPasteFromClipboard = {
                                     val pasted = clipboard.getText()?.text?.trim().orEmpty()
                                     if (pasted.isBlank()) {
@@ -287,7 +296,12 @@ fun LicenseDialog(
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
-                                        signedToken = pasted
+                                        signedToken = viewModel.sanitizeToken(pasted)
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.license_toast_token_pasted),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
                                 },
                                 onImportSlicFile = {
@@ -296,12 +310,13 @@ fun LicenseDialog(
                                 onRequestWhatsAppActivation = {
                                     openLocalActivationWhatsApp(
                                         context = context,
-                                        deviceCode = deviceCode,
-                                        isTrialRequest = localRequestIsTrial
+                                        deviceCode = deviceCode
                                     )
                                 },
                                 onActivate = {
-                                    viewModel.applyToken(signedToken)
+                                    val cleaned = viewModel.sanitizeToken(signedToken)
+                                    signedToken = cleaned
+                                    viewModel.applyToken(cleaned)
                                 }
                             )
                         } else {
@@ -568,20 +583,20 @@ private fun CompactStateBanner(
     } else 0f
 
     val rawDescription = when {
-        isLimitReached -> "استنفدت حد النسخة التجريبية (${snapshot.trialLimit}/${snapshot.trialLimit} عملية). فعّل النسخة الكاملة للمتابعة."
-        isExpired -> "انتهت المهلة التجريبية لهذا الترخيص. فعّل نسختك للمتابعة."
+        isLimitReached -> stringResource(R.string.license_banner_limit_reached, snapshot.trialLimit)
+        isExpired -> stringResource(R.string.license_banner_legacy_expired)
         snapshot.revocationReason == RevocationReason.CLOCK_ROLLED_BACK ->
-            snapshot.revocationMessage ?: "تم اكتشاف تراجع في تاريخ أو وقت الجهاز. يرجى ضبط الساعة للمتابعة."
+            snapshot.revocationMessage ?: stringResource(R.string.license_banner_clock_rolled_back)
         snapshot.isDeviceReplaced ->
-            snapshot.revocationMessage ?: "تم نقل الحساب وتفعيله على جهاز آخر، فتوقف تفعيله على هذا الجهاز."
+            snapshot.revocationMessage ?: stringResource(R.string.license_banner_device_replaced)
         isRevoked ->
-            snapshot.revocationMessage ?: "تعذر اعتماد الترخيص الحالي. يرجى إدخال ترخيص صالح للمتابعة."
-        isVerification -> "يلزم تأكيد الترخيص عبر الاتصال بالإنترنت لمتابعة العمليات."
+            snapshot.revocationMessage ?: stringResource(R.string.license_banner_revoked)
+        isVerification -> stringResource(R.string.license_banner_verification_required)
         snapshot.isTrialPlan && snapshot.trialEndsAt != null -> {
             val days = snapshot.calculateRemainingDays() ?: 0
-            "ترخيص تجريبي نشط (متبقي $days يوماً)."
+            stringResource(R.string.license_banner_legacy_active_days, days)
         }
-        else -> "الرصيد التجريبي المتاح: $remainingCount من أصل ${snapshot.trialLimit} عملية."
+        else -> stringResource(R.string.license_banner_free_remaining, remainingCount, snapshot.trialLimit)
     }
     val description = WesternDigits.normalize(rawDescription)
 
@@ -727,8 +742,6 @@ private fun SignedTokenCompactSection(
     deviceCode: String,
     token: String,
     busy: Boolean,
-    requestIsTrial: Boolean,
-    onRequestTypeChange: (Boolean) -> Unit,
     onCopyDeviceCode: () -> Unit,
     onTokenChange: (String) -> Unit,
     onPasteFromClipboard: () -> Unit,
@@ -839,6 +852,14 @@ private fun SignedTokenCompactSection(
 
                 RequestFocusAndShowKeyboard(focusRequester = tokenFocusRequester, enabled = !busy, autoShow = true)
 
+                Text(
+                    text = stringResource(R.string.license_token_hint_whatsapp),
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = CairoFontFamily,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -911,7 +932,7 @@ private fun SignedTokenCompactSection(
             }
         }
 
-        // 3. WhatsApp License Request Card
+        // 3. WhatsApp Full-Version Activation Request Card
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -923,30 +944,13 @@ private fun SignedTokenCompactSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.license_local_request_type_label),
+                    text = stringResource(R.string.license_whatsapp_request_hint),
                     fontSize = 11.5.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 16.5.sp,
+                    fontWeight = FontWeight.Medium,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PlanChoiceChip(
-                        modifier = Modifier.weight(1f),
-                        selected = !requestIsTrial,
-                        label = stringResource(R.string.license_local_plan_lifetime),
-                        onClick = { onRequestTypeChange(false) }
-                    )
-                    PlanChoiceChip(
-                        modifier = Modifier.weight(1f),
-                        selected = requestIsTrial,
-                        label = stringResource(R.string.license_local_plan_trial),
-                        onClick = { onRequestTypeChange(true) }
-                    )
-                }
 
                 Button(
                     onClick = onRequestWhatsAppActivation,
@@ -969,52 +973,6 @@ private fun SignedTokenCompactSection(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PlanChoiceChip(
-    modifier: Modifier,
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(11.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (selected) 1.2.dp else 0.8.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(15.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.width(5.dp))
-            }
-            Text(
-                text = label,
-                fontSize = 11.5.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                fontFamily = CairoFontFamily,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }
@@ -1453,7 +1411,7 @@ private fun ActiveLicenseCompactCard(
                             text = if (isLifetime) {
                                 stringResource(R.string.license_status_lifetime_active)
                             } else {
-                                stringResource(R.string.license_status_trial_active)
+                                stringResource(R.string.license_status_legacy_active)
                             },
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -1586,14 +1544,14 @@ private fun openDeveloperWhatsApp(
 ) {
     val msg = WesternDigits.normalize(
         buildString {
-            append("مرحباً، أريد تفعيل ترخيص تطبيق الدفتر الذكي.\n")
+            append(context.getString(R.string.license_whatsapp_cloud_msg_header)).append('\n')
             if (!email.isNullOrBlank()) {
-                append("الحساب: ${email.trim()}\n")
+                append(context.getString(R.string.license_whatsapp_cloud_account, email.trim())).append('\n')
             }
             if (!accountCode.isNullOrBlank() && accountCode != "غير مرتبط") {
-                append("كود الحساب: ${accountCode.trim()}\n")
+                append(context.getString(R.string.license_whatsapp_cloud_account_code, accountCode.trim())).append('\n')
             }
-            append("رمز الجهاز: $deviceCode")
+            append(context.getString(R.string.license_whatsapp_cloud_device_code, deviceCode))
         }
     )
     launchWhatsApp(context, msg)
@@ -1601,22 +1559,17 @@ private fun openDeveloperWhatsApp(
 
 private fun openLocalActivationWhatsApp(
     context: Context,
-    deviceCode: String,
-    isTrialRequest: Boolean
+    deviceCode: String
 ) {
-    val requestType = if (isTrialRequest) "ترخيص محلي مؤقت (تجريبي)" else "ترخيص محلي دائم (مدى الحياة)"
     val msg = WesternDigits.normalize(
-        buildString {
-            append("مرحباً، أطلب تفعيل محلي لتطبيق الدفتر الذكي.\n")
-            append("نوع الطلب: $requestType\n")
-            append("رمز الجهاز: $deviceCode")
-        }
+        context.getString(R.string.license_whatsapp_local_msg, deviceCode)
     )
     launchWhatsApp(context, msg)
 }
 
 private fun launchWhatsApp(context: Context, message: String) {
-    val uri = Uri.parse("https://api.whatsapp.com/send?phone=$SUPPORT_WHATSAPP&text=${Uri.encode(message)}")
+    val supportWhatsApp = context.getString(R.string.support_whatsapp_number)
+    val uri = Uri.parse("https://api.whatsapp.com/send?phone=$supportWhatsApp&text=${Uri.encode(message)}")
     val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { context.startActivity(intent) }
         .onFailure {
