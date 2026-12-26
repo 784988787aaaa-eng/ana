@@ -48,20 +48,12 @@ fun MizanDialogCard(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         val sizeModifier = if (maxHeight != Dp.Unspecified) {
             modifier
-<<<<<<< HEAD
                 .fillMaxWidth()
-=======
-                .fillMaxWidth(0.92f)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 .widthIn(max = maxWidth)
                 .heightIn(max = maxHeight)
         } else {
             modifier
-<<<<<<< HEAD
                 .fillMaxWidth()
-=======
-                .fillMaxWidth(0.92f)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 .widthIn(max = maxWidth)
         }
 
@@ -176,7 +168,6 @@ fun MizanDialogHeader(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onCloseClick?.invoke()
                     },
-<<<<<<< HEAD
                     modifier = Modifier.align(closeButtonAlignment)
                 ) {
                     Box(
@@ -193,20 +184,6 @@ fun MizanDialogHeader(
                             modifier = Modifier.size(16.dp)
                         )
                     }
-=======
-                    modifier = Modifier
-                        .align(closeButtonAlignment)
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.desc_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 }
             }
         }
@@ -272,7 +249,6 @@ fun MizanDialogHeader(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onCloseClick()
-<<<<<<< HEAD
                     }
                 ) {
                     Box(
@@ -289,20 +265,6 @@ fun MizanDialogHeader(
                             modifier = Modifier.size(18.dp)
                         )
                     }
-=======
-                    },
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.desc_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 }
             }
         }

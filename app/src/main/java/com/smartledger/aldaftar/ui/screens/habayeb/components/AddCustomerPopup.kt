@@ -54,13 +54,9 @@ fun AddCustomerPopup(
     onDismiss: () -> Unit,
     onCustomerAdded: (String) -> Unit = {},
     activeThemeColor: Color,
-<<<<<<< HEAD
     activeSubColor: Color,
     initialCategoryId: Int? = null,
     customCategories: List<com.smartledger.aldaftar.data.local.entities.CustomCategory> = emptyList()
-=======
-    activeSubColor: Color
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 ) {
     val mizanColors = MaterialTheme.mizanColors
     val context = LocalContext.current
@@ -71,10 +67,7 @@ fun AddCustomerPopup(
     var notesStr by rememberSaveable { mutableStateOf("") }
     var initialAmountStr by rememberSaveable { mutableStateOf("") }
     var initialType by rememberSaveable { mutableStateOf<String?>(null) }
-<<<<<<< HEAD
     var selectedCategoryId by rememberSaveable(initialCategoryId) { mutableStateOf(initialCategoryId) }
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     val settings by viewModel.settingsState.collectAsStateWithLifecycle()
     val debtRed = mizanColors.debt
@@ -163,11 +156,7 @@ fun AddCustomerPopup(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier
                     .widthIn(max = MizanDialogTokens.compactMaxWidth)
-<<<<<<< HEAD
                     .fillMaxWidth()
-=======
-                    .fillMaxWidth(0.94f)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     .imePadding()
                     .padding(2.dp)
             ) {
@@ -218,11 +207,7 @@ fun AddCustomerPopup(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-<<<<<<< HEAD
                                 IconButton(onClick = dismissDialog, modifier = Modifier.size(48.dp)) {
-=======
-                                IconButton(onClick = dismissDialog, modifier = Modifier.size(44.dp)) {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = stringResource(id = R.string.desc_close),
@@ -239,11 +224,7 @@ fun AddCustomerPopup(
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f)
                                 )
-<<<<<<< HEAD
                                 Spacer(modifier = Modifier.size(48.dp))
-=======
-                                Spacer(modifier = Modifier.size(44.dp))
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             }
 
                             val performSave: () -> Unit = {
@@ -259,12 +240,8 @@ fun AddCustomerPopup(
                                     applyExchangeRate = applyExchangeRate,
                                     selectedCalendar = selectedCalendar,
                                     settingsRate = settingsRate,
-<<<<<<< HEAD
                                     isDuplicateName = isDuplicateName,
                                     categoryId = selectedCategoryId
-=======
-                                    isDuplicateName = isDuplicateName
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                 )
                                 coroutineScope.launch {
                                     AddCustomerSaveHelper.handleSave(
@@ -277,11 +254,7 @@ fun AddCustomerPopup(
                                             showRateSetupOverlay = true
                                         },
                                         onSuccess = onCustomerAdded,
-<<<<<<< HEAD
                                         onDismiss = dismissDialog
-=======
-                                        onDismiss = onDismiss
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                     )
                                 }
                             }
@@ -298,15 +271,11 @@ fun AddCustomerPopup(
                                 isDuplicateName = isDuplicateName,
                                 selectedTransactionCurrency = selectedTransactionCurrency,
                                 activeThemeColor = dynamicThemeColor,
-<<<<<<< HEAD
                                 onCalculatorClick = {
                                     focusManager.clearFocus()
                                     softwareKeyboardController?.hide()
                                     showCalculator = true
                                 },
-=======
-                                onCalculatorClick = { showCalculator = true },
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                 onCalendarClick = {
                                     focusManager.clearFocus()
                                     softwareKeyboardController?.hide()
@@ -323,7 +292,6 @@ fun AddCustomerPopup(
                                 phoneFocusRequester = phoneFocusRequester
                             )
 
-<<<<<<< HEAD
                             if (customCategories.isNotEmpty()) {
                                 AddCustomerCategoryRow(
                                     categories = customCategories,
@@ -334,9 +302,6 @@ fun AddCustomerPopup(
                             }
 
                             Spacer(modifier = Modifier.height(2.dp))
-=======
-                            Spacer(modifier = Modifier.height(4.dp))
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
                             AddCustomerTypeAndCurrencySelector(
                                 currencySymbol = currencySymbol,
@@ -386,7 +351,6 @@ fun AddCustomerPopup(
         )
     }
 }
-<<<<<<< HEAD
 
 @Composable
 private fun AddCustomerCategoryRow(
@@ -458,5 +422,3 @@ private fun AddCustomerCategoryRow(
         }
     }
 }
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4

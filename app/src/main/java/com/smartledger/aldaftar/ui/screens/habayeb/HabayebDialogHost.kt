@@ -44,18 +44,11 @@ fun HabayebDialogHost(
         is HabayebDialogState.AddCustomer -> {
             AddCustomerPopup(
                 viewModel = viewModel,
-<<<<<<< HEAD
                 initialCategoryId = dialogState.initialCategoryId,
                 customCategories = customCategories,
                 onDismiss = onDismissDialog,
                 onCustomerAdded = { newCustomerId ->
                     onJumpToAccount(newCustomerId)
-=======
-                onDismiss = onDismissDialog,
-                onCustomerAdded = { newCustomerId ->
-                    onJumpToAccount(newCustomerId)
-                    onDismissDialog()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 },
                 activeThemeColor = activeThemeColor,
                 activeSubColor = activeSubColor
@@ -102,17 +95,10 @@ fun HabayebDialogHost(
         is HabayebDialogState.AddCategory -> {
             MicroAddCategoryDialog(
                 activeThemeColor = activeThemeColor,
-<<<<<<< HEAD
                 existingCategoryNames = customCategories.map { it.name },
                 onDismiss = onDismissDialog,
                 onSave = { categoryName ->
                     viewModel.saveCustomCategory(categoryName)
-=======
-                onDismiss = onDismissDialog,
-                onSave = { categoryName ->
-                    viewModel.saveCustomCategory(categoryName)
-                    onDismissDialog()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 }
             )
         }

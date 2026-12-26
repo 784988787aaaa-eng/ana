@@ -38,18 +38,10 @@ object LockHapticHelper {
                     .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .build()
 
-<<<<<<< HEAD
                 // Use predefined crisp tick haptic on Android 10+ (API 29+) with one-shot fallback on older devices.
                 val effect = when (type) {
                     LockHapticType.KEYPRESS -> {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-=======
-                // Use crisp, universally supported one-shot amplitude pulses so ERM and LRA motors
-                // both produce unmistakable tactile feedback when pressing numbers, with predefined fallback.
-                val effect = when (type) {
-                    LockHapticType.KEYPRESS -> {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && false) {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
                         } else {
                             VibrationEffect.createOneShot(18L, VibrationEffect.DEFAULT_AMPLITUDE)

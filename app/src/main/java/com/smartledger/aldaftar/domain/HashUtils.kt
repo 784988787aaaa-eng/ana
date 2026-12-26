@@ -99,7 +99,6 @@ object HashUtils {
         }
     }
 
-<<<<<<< HEAD
     private val HEX_CHARS = "0123456789abcdef".toCharArray()
 
     private fun ByteArray.toHex(): String {
@@ -111,9 +110,6 @@ object HashUtils {
         }
         return String(out)
     }
-=======
-    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     private fun String.hexToBytes(): ByteArray? {
         if (length % 2 != 0 || any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return null

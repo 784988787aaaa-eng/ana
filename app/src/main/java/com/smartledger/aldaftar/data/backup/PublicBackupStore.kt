@@ -86,14 +86,8 @@ class PublicBackupStore(private val context: Context) {
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", destination)
     }
 
-<<<<<<< HEAD
     internal fun monthFolderName(date: Date): String {
         val yearMonth = SimpleDateFormat("yyyy-MM", Locale.US).format(date)
         return yearMonth
-=======
-    private fun monthFolderName(date: Date): String {
-        val month = SimpleDateFormat("MM", Locale.US).format(date).toInt()
-        return "شهر ${month.toString().padStart(2, '0')}"
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 }

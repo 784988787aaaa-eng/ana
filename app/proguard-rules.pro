@@ -2,10 +2,6 @@
 -optimizationpasses 5
 -allowaccessmodification
 -dontusemixedcaseclassnames
-<<<<<<< HEAD
-=======
--verbose
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
 # --- Defensive Engineering Keeps ---
 
@@ -37,12 +33,9 @@
     <init>(***);
 }
 
-<<<<<<< HEAD
 # Keep license domain enums/models intact for valueOf/R8 release safety
 -keep class com.smartledger.aldaftar.domain.license.** { *; }
 
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 -dontwarn androidx.room.**
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**

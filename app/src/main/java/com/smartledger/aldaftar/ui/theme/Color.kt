@@ -10,12 +10,8 @@ import androidx.compose.ui.graphics.Color
 
 val BrandPrimary = Color(0xFF4B36A2)
 val BrandPrimaryLight = Color(0xFF8C7CFF)
-<<<<<<< HEAD
 val BrandPrimaryDark = Color(0xFF9F90FF)
 val BrandOnPrimaryDark = Color(0xFF1A103D)
-=======
-val BrandPrimaryDark = Color(0xFF4B36A2)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 val BrandPrimaryContainerLight = Color(0xFFEADBFF)
 val BrandPrimaryContainerDark = Color(0xFF352478)
 val BrandOnPrimaryContainerLight = Color(0xFF24005A)
@@ -38,21 +34,12 @@ val NeutralSurfaceContainerLowDark = Color(0xFF181818)
 
 val NeutralTextPrimaryLight = Color(0xFF1A1A1A)
 val NeutralTextSecondaryLight = Color(0xFF555555)
-<<<<<<< HEAD
 val NeutralTextTertiaryLight = Color(0xFF666666)
 val NeutralTextDisabledLight = Color(0xFFBDBDBD)
 
 val NeutralTextPrimaryDark = Color(0xFFF5F5F5)
 val NeutralTextSecondaryDark = Color(0xFFB5B5B5)
 val NeutralTextTertiaryDark = Color(0xFF9E9E9E)
-=======
-val NeutralTextTertiaryLight = Color(0xFF888888)
-val NeutralTextDisabledLight = Color(0xFFBDBDBD)
-
-val NeutralTextPrimaryDark = Color(0xFFF5F5F5)
-val NeutralTextSecondaryDark = Color(0xFFAAAAAA)
-val NeutralTextTertiaryDark = Color(0xFF777777)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 val NeutralTextDisabledDark = Color(0xFF555555)
 
 val NeutralBorderLight = Color(0xFFE0E0E0)
@@ -60,13 +47,10 @@ val NeutralBorderVariantLight = Color(0xFFEAEAEA)
 val NeutralBorderDark = Color(0xFF333333)
 val NeutralBorderVariantDark = Color(0xFF2A2A2A)
 val NeutralBlack = Color(0xFF000000)
-<<<<<<< HEAD
 val SecurityGradientTop = Color(0xFF2E1E7A)
 val SecurityGradientBottom = Color(0xFF0E0922)
 val SecurityErrorAccent = Color(0xFFFF8A80)
 val SecurityErrorContainer = Color(0xFFEF4444)
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
 val Slate50 = Color(0xFFF8FAFC)
 val Slate100 = Color(0xFFF1F5F9)
@@ -471,11 +455,7 @@ val LightMizanColors by lazy {
 val DarkMizanColors by lazy {
     MizanColors(
     brandPrimary = BrandPrimaryDark,
-<<<<<<< HEAD
     onBrandPrimary = BrandOnPrimaryDark,
-=======
-    onBrandPrimary = NeutralSurfaceLight,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     brandPrimaryContainer = BrandPrimaryContainerDark,
     onBrandPrimaryContainer = BrandOnPrimaryContainerDark,
     brandSecondary = BrandSecondaryDark,

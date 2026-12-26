@@ -33,11 +33,8 @@ class SecurityViewModel(
     private val _isBiometricEnabled = MutableStateFlow(false)
     val isBiometricEnabled: StateFlow<Boolean> = _isBiometricEnabled.asStateFlow()
 
-<<<<<<< HEAD
     val lockoutUntilMs: StateFlow<Long> = securityManager.lockoutUntilMs
 
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     val isPrivacyModeEnabled = MutableStateFlow(true)
 
     init {
@@ -74,30 +71,19 @@ class SecurityViewModel(
     }
 
     fun getLockoutTimeRemainingMs(): Long {
-<<<<<<< HEAD
         val until = securityManager.lockoutUntilMs.value
-=======
-        val until = securityManager.getLockoutUntil()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         val now = System.currentTimeMillis()
         return if (until > now) until - now else 0L
     }
 
     fun handleFailedAttempt() {
-<<<<<<< HEAD
         val attempts = securityManager.incrementFailedAttemptsInMemory()
         val lockoutUntil = if (attempts >= 5) {
-=======
-        securityManager.incrementFailedAttempts()
-        val attempts = securityManager.getFailedAttempts()
-        if (attempts >= 5) {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             val lockoutDurationMs = when (attempts) {
                 5 -> 30_000L
                 6 -> 60_000L
                 else -> 300_000L
             }
-<<<<<<< HEAD
             (System.currentTimeMillis() + lockoutDurationMs).also {
                 securityManager.setLockoutUntilInMemory(it)
             }
@@ -109,23 +95,16 @@ class SecurityViewModel(
             if (lockoutUntil != null) {
                 securityManager.persistLockoutUntil(lockoutUntil)
             }
-=======
-            securityManager.setLockoutUntil(System.currentTimeMillis() + lockoutDurationMs)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
     }
 
     fun resetFailedAttempts() {
-<<<<<<< HEAD
         val needsWrite = securityManager.clearLockoutStateInMemory()
         if (needsWrite) {
             viewModelScope.launch(Dispatchers.IO) {
                 securityManager.persistClearedLockoutState()
             }
         }
-=======
-        securityManager.resetFailedAttempts()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 
     fun verifyCredentials(input: String): Boolean {

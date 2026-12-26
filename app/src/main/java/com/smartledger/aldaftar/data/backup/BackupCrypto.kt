@@ -12,7 +12,6 @@ import javax.crypto.spec.SecretKeySpec
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-<<<<<<< HEAD
 /**
  * Portable archive encryption/decryption engine.
  *
@@ -26,10 +25,6 @@ import javax.crypto.spec.PBEKeySpec
 class BackupCrypto(context: Context) {
     companion object {
         private const val TAG = "BackupCrypto"
-=======
-class BackupCrypto(context: Context) {
-    companion object {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val TAG_BITS = 128
         private const val SECRET_BYTES = 20
@@ -66,12 +61,8 @@ class BackupCrypto(context: Context) {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
-<<<<<<< HEAD
         }.getOrElse { e ->
             android.util.Log.w(TAG, "EncryptedSharedPreferences unavailable; falling back to MODE_PRIVATE", e)
-=======
-        }.getOrElse {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         }
     }

@@ -72,7 +72,6 @@ fun AppLockScreen(
     val currentIsCheckingPasscode by rememberUpdatedState(isCheckingPasscode)
     val currentPasscodeHash by rememberUpdatedState(settings.passcodeHash.orEmpty())
 
-<<<<<<< HEAD
     val lockoutUntilMs by viewModel.lockoutUntilMs.collectAsStateWithLifecycle()
     var lockoutTimeRemainingSec by remember { mutableStateOf(0L) }
 
@@ -84,23 +83,12 @@ fun AppLockScreen(
                 break
             }
             lockoutTimeRemainingSec = (remainingMs + 999L) / 1000L
-=======
-    var lockoutTimeRemainingSec by remember { mutableStateOf(0L) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            val ms = viewModel.getLockoutTimeRemainingMs()
-            lockoutTimeRemainingSec = if (ms > 0) (ms + 999) / 1000 else 0L
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             delay(1000L)
         }
     }
 
-<<<<<<< HEAD
     val isLockedOut = lockoutTimeRemainingSec > 0L
 
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     val triggerErrorAnimationAndHaptic = {
         scope.launch {
             LockHapticHelper.performLockHaptic(vibrator, LockHapticType.ERROR)
@@ -115,26 +103,16 @@ fun AppLockScreen(
 
     val triggerBiometricPrompt = {
         val activity = context as? FragmentActivity
-<<<<<<< HEAD
         if (activity != null && isBiometricSupported && !isLockedOut) {
-=======
-        if (activity != null && isBiometricSupported && lockoutTimeRemainingSec <= 0L) {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             BiometricAuthHelper.authenticate(
                 activity = activity,
                 title = context.getString(R.string.lock_ledger_locked),
                 subtitle = context.getString(R.string.lock_enter_pin_prompt),
                 negativeButtonText = context.getString(R.string.lock_cancel_btn),
                 onSuccess = {
-<<<<<<< HEAD
                     LockHapticHelper.performLockHaptic(vibrator, LockHapticType.SUCCESS)
                     onUnlockSuccess()
                     viewModel.resetFailedAttempts()
-=======
-                    viewModel.resetFailedAttempts()
-                    LockHapticHelper.performLockHaptic(vibrator, LockHapticType.SUCCESS)
-                    onUnlockSuccess()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 },
                 onError = { _, _ -> },
                 onFailed = {
@@ -144,13 +122,8 @@ fun AppLockScreen(
         }
     }
 
-<<<<<<< HEAD
     LaunchedEffect(isBiometricSupported, isBiometricEnabled, isLockedOut, showRecoveryView) {
         if (isBiometricSupported && isBiometricEnabled && !showRecoveryView && !isLockedOut) {
-=======
-    LaunchedEffect(isBiometricSupported, isBiometricEnabled, lockoutTimeRemainingSec) {
-        if (isBiometricSupported && isBiometricEnabled && !showRecoveryView && lockoutTimeRemainingSec <= 0L) {
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             triggerBiometricPrompt()
         }
     }
@@ -177,27 +150,14 @@ fun AppLockScreen(
                             }
                         }
                         if (isMatch) {
-<<<<<<< HEAD
                             LockHapticHelper.performLockHaptic(vibrator, LockHapticType.SUCCESS)
                             onUnlockSuccess()
                             viewModel.resetFailedAttempts()
-=======
-                            viewModel.resetFailedAttempts()
-                            LockHapticHelper.performLockHaptic(vibrator, LockHapticType.SUCCESS)
-                            onUnlockSuccess()
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         } else {
                             // Immediately clear passcode & unlock keypad before running 250ms shake
                             enteredPasscode = ""
                             isCheckingPasscode = false
                             viewModel.handleFailedAttempt()
-<<<<<<< HEAD
-=======
-                            val newMs = viewModel.getLockoutTimeRemainingMs()
-                            if (newMs > 0) {
-                                lockoutTimeRemainingSec = (newMs + 999) / 1000
-                            }
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             errorMessage = context.getString(R.string.lock_incorrect_pin)
                             triggerErrorAnimationAndHaptic()
                         }
@@ -262,15 +222,9 @@ fun AppLockScreen(
     val bgGradient = remember(mizanColors.securityBackground) {
         androidx.compose.ui.graphics.Brush.verticalGradient(
             colors = listOf(
-<<<<<<< HEAD
                 com.smartledger.aldaftar.ui.theme.SecurityGradientTop,
                 mizanColors.securityBackground,
                 com.smartledger.aldaftar.ui.theme.SecurityGradientBottom
-=======
-                androidx.compose.ui.graphics.Color(0xFF2E1E7A),
-                mizanColors.securityBackground,
-                androidx.compose.ui.graphics.Color(0xFF0E0922)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             )
         )
     }

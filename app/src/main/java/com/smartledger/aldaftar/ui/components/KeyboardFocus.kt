@@ -38,7 +38,6 @@ suspend fun requestFocusAndShowKeyboard(
     repeat(boundedAttempts) { attempt ->
         awaitFrame()
 
-<<<<<<< HEAD
         // If hosting inside a separate Dialog Window, give the window up to the
         // bounded retry budget to actually become attached and focused before
         // issuing the IME show request so Android does not drop or bounce it.
@@ -49,8 +48,6 @@ suspend fun requestFocusAndShowKeyboard(
             return@repeat
         }
 
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         // Compose versions used by this project expose requestFocus() with a
         // return type that may be Unit rather than Boolean. Keep the helper
         // source-compatible with that API while still honoring a Boolean
@@ -62,7 +59,6 @@ suspend fun requestFocusAndShowKeyboard(
             ((focusResult.getOrNull() as? Boolean) ?: true)
 
         if (focused) {
-<<<<<<< HEAD
             keyboardController?.show()
             if (keyboardController == null) {
                 val view = imeTargetView
@@ -76,21 +72,6 @@ suspend fun requestFocusAndShowKeyboard(
             return
         }
 
-=======
-            runCatching { keyboardController?.show() }
-
-            val view = imeTargetView
-            if (view != null && view.isAttachedToWindow && view.isShown) {
-                runCatching {
-                    ViewCompat.getWindowInsetsController(view)
-                        ?.show(WindowInsetsCompat.Type.ime())
-                }
-            }
-        }
-
-        if (focused) return
-
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         // The next frame is the retry boundary. This keeps the fallback
         // deterministic and gives Compose/Android one more frame to attach
         // the input connection.

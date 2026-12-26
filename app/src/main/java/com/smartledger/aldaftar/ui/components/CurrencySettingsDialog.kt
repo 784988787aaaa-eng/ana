@@ -598,11 +598,7 @@ private fun CompactExchangeRateCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Sync,
-<<<<<<< HEAD
                         contentDescription = stringResource(R.string.currency_desc_toggle_direction),
-=======
-                        contentDescription = "تبديل الاتجاه",
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(15.dp)
                     )

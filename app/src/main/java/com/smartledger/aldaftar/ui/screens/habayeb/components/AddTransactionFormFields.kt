@@ -182,12 +182,7 @@ fun AddTransactionFormFields(
                         onClick = {
                             focusManager.clearFocus()
                             onOpenDatePicker()
-<<<<<<< HEAD
                         }
-=======
-                        },
-                        modifier = Modifier.size(34.dp)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     ) {
                         Icon(
                             imageVector = Icons.Default.CalendarToday,

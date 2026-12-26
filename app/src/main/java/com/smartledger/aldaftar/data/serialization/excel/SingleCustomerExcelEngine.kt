@@ -279,7 +279,6 @@ object SingleCustomerExcelEngine {
             }
 
             val txLastDataRow = (txRow - 1).coerceAtLeast(8)
-<<<<<<< HEAD
             val txTotalsRow = txRow
             txRows.add(XlsxOpenXmlBuilder.Row(txTotalsRow, 28).apply {
                 cell(0, "الإجماليات", 11)
@@ -287,15 +286,6 @@ object SingleCustomerExcelEngine {
                 cell(8, XlsxOpenXmlBuilder.Formula("SUM(I8:I$txLastDataRow)"), 13)
                 cell(9, XlsxOpenXmlBuilder.Formula("H$txTotalsRow-I$txTotalsRow"), 14)
             })
-=======
-            txRows.add(XlsxOpenXmlBuilder.Row(txRow, 28).apply {
-                cell(0, "الإجماليات", 11)
-                cell(7, XlsxOpenXmlBuilder.Formula("SUM(H8:H$txLastDataRow)"), 12)
-                cell(8, XlsxOpenXmlBuilder.Formula("SUM(I8:I$txLastDataRow)"), 13)
-                cell(9, XlsxOpenXmlBuilder.Formula("H$txLastDataRow-I$txLastDataRow"), 14)
-            })
-            val txTotalsRow = txRow
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
             // -----------------------------
             // ملخص العملات — داخل ورقة الحركات نفسها

@@ -117,23 +117,15 @@ class LicenseCrypto(
 
     private fun decodeBase64Url(segment: String): ByteArray {
         require(BASE64URL_SEGMENT_REGEX.matches(segment)) { "صيغة كود التفعيل غير مكتملة أو غير صالحة" }
-<<<<<<< HEAD
         val normalized = segment.trimEnd('=')
         val decoded = runCatching {
-=======
-        return runCatching {
-            val normalized = segment.trimEnd('=')
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             Base64.decode(normalized, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         }.getOrElse {
             throw IllegalArgumentException("صيغة كود التفعيل غير مكتملة أو غير صالحة")
         }
-<<<<<<< HEAD
         val canonical = Base64.encodeToString(decoded, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         require(canonical == normalized) { "صيغة كود التفعيل غير مكتملة أو غير صالحة" }
         return decoded
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 
     private fun toDerEcdsaSignature(sig: ByteArray): ByteArray {
@@ -277,15 +269,11 @@ class LicenseCrypto(
 
     private fun accountRsaPublicKey(): PublicKey {
         accountRsaPublicKeyOverride?.let { return it }
-<<<<<<< HEAD
         val pem = runCatching {
             context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
         }.getOrElse {
             throw IllegalStateException("مفتاح التحقق من التراخيص السحابية غير متوفر في هذه النسخة")
         }
-=======
-        val pem = context.assets.open(ACCOUNT_KEY_ASSET).bufferedReader().use { it.readText() }
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         return parsePemPublicKey(pem, "RSA")
     }
 
@@ -317,17 +305,11 @@ class LicenseCrypto(
         private val LOCAL_EC_KID_REGEX = Regex("^LOCAL[A-Z0-9_-]{1,24}$")
         private val KID_COMMENT_REGEX = Regex("^#\\s*kid\\s*[:=]\\s*(LOCAL[A-Z0-9_-]{1,24})\\s*$", RegexOption.IGNORE_CASE)
 
-<<<<<<< HEAD
         // Synced with app/src/main/assets/license_local_ec_public.pem (kid: LOCAL2, SHA-256 fingerprint: 5FD5ADB8B44848F0).
         // Public key ONLY — private key is held offline by the owner and never committed to Git.
         private const val FALLBACK_LOCAL_EC_PUBLIC_KEY = """
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkF0gIGF5RgKo2CyXZIC5PB+NFUNB
 T6IZ0y8WcJXDuUUl3hyDkYz0uSki+8/4KEOMuGhFws8Za1iyltc1HMPOVw==
-=======
-        private const val FALLBACK_LOCAL_EC_PUBLIC_KEY = """
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5508ADz4Kv/5UyjfV5VDO3hgfiRA
-IhvR+kxY7Yu5si9U6yk+62nEEwva3sN0KW6zDbVlZCLTzGpE0ZevF6llQQ==
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 """
 
         private const val FALLBACK_LOCAL_PUBLIC_KEY = """

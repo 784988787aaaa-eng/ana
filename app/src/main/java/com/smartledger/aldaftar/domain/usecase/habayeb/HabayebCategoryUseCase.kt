@@ -36,23 +36,15 @@ class HabayebCategoryUseCase(
     suspend fun assignCategoryToCustomers(customerIds: List<String>, categoryId: Int?) =
         data.assignCategory(customerIds, categoryId)
 
-<<<<<<< HEAD
     suspend fun renameClosedCategory(newName: String): HabayebCategoryDataRepository.CategorySaveResult {
         val current = categories.getAllCustomCategoriesDirect().find { it.isSystemClosed }
         val base = current ?: CustomCategory(
             name = newName.trim(),
-=======
-    suspend fun renameClosedCategory(newName: String) {
-        val current = categories.getAllCustomCategoriesDirect().find { it.isSystemClosed }
-        val base = current ?: CustomCategory(
-            name = newName,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             tabType = TAB_TYPE_HABAYEB,
             iconEmoji = DEFAULT_EMOJI,
             displayOrder = 0,
             isSystemClosed = true
         )
-<<<<<<< HEAD
         return data.renameCategory(base, newName)
     }
 
@@ -63,18 +55,6 @@ class HabayebCategoryUseCase(
         category: CustomCategory,
         newName: String
     ): HabayebCategoryDataRepository.CategorySaveResult = data.renameCategory(category, newName)
-=======
-        data.saveCategory(base.copy(name = newName))
-    }
-
-    suspend fun saveCustomCategory(name: String) = data.createCategory(name, TAB_TYPE_HABAYEB, "")
-
-    suspend fun renameCustomCategory(category: CustomCategory, newName: String) {
-        if (category.name != newName) {
-            data.saveCategory(category.copy(name = newName))
-        }
-    }
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     suspend fun deleteCustomCategoryWithChoice(category: CustomCategory, deleteLinkedAccounts: Boolean) =
         data.deleteCategory(category, deleteLinkedAccounts)

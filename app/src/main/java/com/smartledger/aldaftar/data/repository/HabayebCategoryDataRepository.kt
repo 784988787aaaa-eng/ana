@@ -71,7 +71,6 @@ class HabayebCategoryDataRepository(
         categories.saveCustomCategory(category)
     }
 
-<<<<<<< HEAD
     suspend fun createCategory(name: String, tabType: String, icon: String): CategorySaveResult = database.withTransaction {
         val trimmed = name.trim()
         if (trimmed.isBlank()) return@withTransaction CategorySaveResult.EmptyName
@@ -103,11 +102,6 @@ class HabayebCategoryDataRepository(
             categories.saveCustomCategory(category.copy(name = trimmed))
         }
         CategorySaveResult.Success
-=======
-    suspend fun createCategory(name: String, tabType: String, icon: String) = database.withTransaction {
-        val nextOrder = (categories.getAllCustomCategoriesDirect().maxOfOrNull { it.displayOrder } ?: -1) + 1
-        categories.saveCustomCategory(CustomCategory(name = name, tabType = tabType, iconEmoji = icon, displayOrder = nextOrder))
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 
     suspend fun updateOrder(categoryIds: List<Int>) = database.withTransaction {
@@ -120,23 +114,17 @@ class HabayebCategoryDataRepository(
         return categories.getAllCustomCategoriesDirect().firstOrNull { it.id == id }?.name
     }
 
-<<<<<<< HEAD
     sealed interface CategorySaveResult {
         data object Success : CategorySaveResult
         data object EmptyName : CategorySaveResult
         data object DuplicateName : CategorySaveResult
     }
 
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     companion object {
         const val GLOBAL_SCOPE_CATEGORY_ID = 0
         const val MAX_PINNED_COUNT = 3
         fun scopeCategoryId(categoryId: Int?): Int = categoryId ?: GLOBAL_SCOPE_CATEGORY_ID
-<<<<<<< HEAD
         fun normalizeCategoryName(name: String): String =
             com.smartledger.aldaftar.platform.contacts.StringUtils.normalizeArabic(name.trim()).lowercase()
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 }

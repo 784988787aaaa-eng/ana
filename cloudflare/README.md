@@ -127,11 +127,7 @@ https://www.googleapis.com/auth/drive.file
 البنية داخل Drive:
 
 ```text
-<<<<<<< HEAD
 الدفتر الذكي برو/
-=======
-الدفتر الذكي/
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 └── YYYY-MM/
     └── SNA_YYYY-MM-DD_HH-mm.sna
 ```

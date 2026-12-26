@@ -30,17 +30,11 @@ fun CategoryOptionsPanel(
     closedCategoryName: String,
     customCategories: List<CustomCategory>,
     activeThemeColor: Color,
-<<<<<<< HEAD
     accountCount: Int = 0,
     canMoveRight: Boolean = true,
     canMoveLeft: Boolean = true,
     onDismiss: () -> Unit,
     onRequestRename: (categoryKey: String, displayName: String, isSystem: Boolean, customCat: CustomCategory?) -> Unit,
-=======
-    onDismiss: () -> Unit,
-    onRename: (CustomCategory, String) -> Unit,
-    onRenameClosed: (String) -> Unit,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     onDelete: (CustomCategory) -> Unit,
     onMoveLeft: (String) -> Unit,
     onMoveRight: (String) -> Unit
@@ -56,11 +50,7 @@ fun CategoryOptionsPanel(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-<<<<<<< HEAD
             .padding(horizontal = 4.dp, vertical = 2.dp),
-=======
-            .padding(horizontal = 12.dp, vertical = 2.dp),
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -70,25 +60,17 @@ fun CategoryOptionsPanel(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-<<<<<<< HEAD
                 .padding(horizontal = 8.dp, vertical = 2.dp),
-=======
-                .padding(horizontal = 10.dp, vertical = 4.dp),
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
-<<<<<<< HEAD
                 modifier = Modifier.weight(1f),
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(
                     modifier = Modifier
-<<<<<<< HEAD
                         .size(7.dp)
                         .background(activeThemeColor, CircleShape)
                 )
@@ -113,23 +95,10 @@ fun CategoryOptionsPanel(
                         maxLines = 1
                     )
                 }
-=======
-                        .size(6.dp)
-                        .background(activeThemeColor, CircleShape)
-                )
-                Text(
-                    text = stringResource(R.string.habayeb_category_edit_prefix, displayName),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = CairoFontFamily,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-<<<<<<< HEAD
                 horizontalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 if (!isSystem) {
@@ -157,62 +126,12 @@ fun CategoryOptionsPanel(
                     tint = activeThemeColor
                 )
 
-=======
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                OptionCircularIconButton(
-                    onClick = { onMoveRight(categoryKey) },
-                    icon = Icons.Default.KeyboardArrowRight,
-                    contentDescription = "تحريك لليمين",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-
-                OptionCircularIconButton(
-                    onClick = { onMoveLeft(categoryKey) },
-                    icon = Icons.Default.KeyboardArrowLeft,
-                    contentDescription = "تحريك لليسار",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-
-                var showRenameDialog by remember { mutableStateOf(false) }
-                OptionCircularIconButton(
-                    onClick = { showRenameDialog = true },
-                    icon = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.habayeb_category_edit_title),
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-
-                if (showRenameDialog) {
-                    MicroRenameCategoryDialog(
-                        initialName = displayName,
-                        activeThemeColor = activeThemeColor,
-                        onDismiss = { showRenameDialog = false },
-                        onSave = { newName ->
-                            if (newName.isNotBlank()) {
-                                if (isSystem) {
-                                    onRenameClosed(newName.trim())
-                                } else if (customCat != null) {
-                                    onRename(customCat, newName.trim())
-                                }
-                            }
-                            showRenameDialog = false
-                            onDismiss()
-                        }
-                    )
-                }
-
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 if (!isSystem && customCat != null) {
                     OptionCircularIconButton(
                         onClick = { onDelete(customCat) },
                         icon = Icons.Default.Delete,
                         contentDescription = stringResource(R.string.habayeb_delete),
-<<<<<<< HEAD
                         tint = MaterialTheme.colorScheme.error
-=======
-                        tint = MaterialTheme.colorScheme.error,
-                        backgroundColor = Color.Transparent
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     )
                 }
 
@@ -233,32 +152,18 @@ private fun OptionCircularIconButton(
     icon: ImageVector,
     contentDescription: String?,
     tint: Color,
-<<<<<<< HEAD
     enabled: Boolean = true
 ) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(48.dp)
-=======
-    backgroundColor: Color = MaterialTheme.colorScheme.surface
-) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .size(36.dp)
-            .background(backgroundColor, CircleShape)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = tint,
-<<<<<<< HEAD
             modifier = Modifier.size(19.dp)
-=======
-            modifier = Modifier.size(18.dp)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         )
     }
 }

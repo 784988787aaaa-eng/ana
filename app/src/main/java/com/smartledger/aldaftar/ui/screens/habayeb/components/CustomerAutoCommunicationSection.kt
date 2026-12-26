@@ -25,11 +25,7 @@ import com.smartledger.aldaftar.data.local.entities.HabayebCustomer
 import com.smartledger.aldaftar.domain.communication.CustomerCommunicationConfig
 import com.smartledger.aldaftar.domain.communication.CustomerPhoneHelper
 
-<<<<<<< HEAD
 private val WhatsAppBrandGreen = com.smartledger.aldaftar.ui.theme.WhatsAppLightGreen
-=======
-private val WhatsAppBrandGreen = Color(0xFF25D366)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
 @Composable
 fun CustomerAutoCommunicationSection(
@@ -81,21 +77,13 @@ fun CustomerAutoCommunicationSection(
 
                 Column {
                     Text(
-<<<<<<< HEAD
                         text = stringResource(id = R.string.auto_comm_title),
-=======
-                        text = "الإرسال الفوري",
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-<<<<<<< HEAD
                         text = stringResource(id = R.string.auto_comm_subtitle),
-=======
-                        text = "إشعار العميل فور حفظ المعاملة",
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
@@ -138,20 +126,12 @@ fun CustomerAutoCommunicationSection(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Chat,
-<<<<<<< HEAD
                             contentDescription = stringResource(id = R.string.share_whatsapp),
-=======
-                            contentDescription = "WhatsApp",
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             tint = if (isWaActive) WhatsAppBrandGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-<<<<<<< HEAD
                             text = stringResource(id = R.string.share_whatsapp),
-=======
-                            text = "واتساب",
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             fontSize = 11.sp,
                             fontWeight = if (isWaActive) FontWeight.Bold else FontWeight.Medium,
                             color = if (isWaActive) WhatsAppBrandGreen else MaterialTheme.colorScheme.onSurfaceVariant

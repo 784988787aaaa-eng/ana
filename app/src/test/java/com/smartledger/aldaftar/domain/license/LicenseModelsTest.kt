@@ -16,11 +16,7 @@ class LicenseModelsTest {
     @Test
     fun paidLifetimeLicenseAllowsCreation() {
         val lifetime = LicenseSnapshot(
-<<<<<<< HEAD
             type = LicenseType.LOCAL,
-=======
-            type = LicenseType.ACCOUNT,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             plan = LicensePlan.LIFETIME,
             status = LicenseStatus.ACTIVE,
             trialUsed = 100
@@ -36,11 +32,7 @@ class LicenseModelsTest {
     fun activeTrialLicenseCalculatesRemainingDays() {
         val future = System.currentTimeMillis() + 5L * 24 * 60 * 60 * 1000
         val trial = LicenseSnapshot(
-<<<<<<< HEAD
             type = LicenseType.LOCAL,
-=======
-            type = LicenseType.ACCOUNT,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             plan = LicensePlan.TRIAL,
             status = LicenseStatus.ACTIVE,
             trialEndsAt = future
@@ -54,11 +46,7 @@ class LicenseModelsTest {
     fun expiredTrialLicenseBlocksCreation() {
         val past = System.currentTimeMillis() - 1000L
         val trialExpired = LicenseSnapshot(
-<<<<<<< HEAD
             type = LicenseType.LOCAL,
-=======
-            type = LicenseType.ACCOUNT,
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             plan = LicensePlan.TRIAL,
             status = LicenseStatus.TRIAL_EXPIRED,
             trialEndsAt = past
@@ -69,7 +57,6 @@ class LicenseModelsTest {
     }
 
     @Test
-<<<<<<< HEAD
     fun revokedLicenseBlocksCreation() {
         val revoked = LicenseSnapshot(
             type = LicenseType.LOCAL,
@@ -78,17 +65,6 @@ class LicenseModelsTest {
             revocationMessage = "تم اكتشاف تراجع في ساعة الجهاز."
         )
         assertFalse(revoked.isPaid)
-=======
-    fun deviceReplacedRevocation() {
-        val revoked = LicenseSnapshot(
-            type = LicenseType.ACCOUNT,
-            status = LicenseStatus.REVOKED,
-            revocationReason = RevocationReason.DEVICE_REPLACED,
-            revocationMessage = "تم تفعيل حساب SmartLedger على جهاز آخر، وتم إلغاء تفعيل هذا الجهاز."
-        )
-        assertFalse(revoked.isPaid)
-        assertTrue(revoked.isDeviceReplaced)
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         assertFalse(revoked.canCreate)
     }
 }
