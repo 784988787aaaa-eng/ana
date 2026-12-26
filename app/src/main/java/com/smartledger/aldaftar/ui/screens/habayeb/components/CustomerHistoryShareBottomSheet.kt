@@ -38,6 +38,8 @@ import com.smartledger.aldaftar.ui.theme.CreditGreen
 import com.smartledger.aldaftar.ui.theme.DebtContainerLight
 import com.smartledger.aldaftar.ui.theme.DebtRed
 import com.smartledger.aldaftar.ui.theme.WhatsAppGreen
+import com.smartledger.aldaftar.ui.theme.isDark
+import com.smartledger.aldaftar.ui.theme.mizanColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +68,9 @@ fun CustomerHistoryShareBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        containerColor = MaterialTheme.colorScheme.surface,
+        scrimColor = MaterialTheme.mizanColors.dialogScrim,
+        tonalElevation = 0.dp,
+        containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         dragHandle = { BottomSheetDefaults.DragHandle() }
     ) {

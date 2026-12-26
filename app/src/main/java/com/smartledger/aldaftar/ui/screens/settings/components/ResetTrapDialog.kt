@@ -1,20 +1,18 @@
 package com.smartledger.aldaftar.ui.screens.settings.components
 
-import androidx.compose.material3.MaterialTheme
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.theme.BrandPrimary
 import com.smartledger.aldaftar.ui.theme.DebtRed
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
@@ -24,20 +22,14 @@ fun ResetTrapDialog(
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit
 ) {
-    Dialog(
+    MizanAnimatedDialog(
         onDismissRequest = onDismiss
-    ) {
-        Card(
-            shape = MizanDialogTokens.shape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+    ) { dismiss ->
+        MizanDialogCard(
+            maxWidth = MizanDialogTokens.compactMaxWidth
         ) {
             Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
@@ -62,7 +54,7 @@ fun ResetTrapDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Button(
-                    onClick = onDismiss,
+                    onClick = dismiss,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = MizanDialogTokens.buttonShape,
                     modifier = Modifier

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.theme.mizanColors
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
@@ -264,14 +265,23 @@ fun AddTransactionPopup(
         }
     }
 
+    val isDark = MaterialTheme.isDark
+    val dialogContainerColor = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
+    val dialogBorderColor = if (isDark) {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+    }
+
     com.smartledger.aldaftar.ui.components.MizanAnimatedDialog(
         onDismissRequest = onDismiss
     ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = dialogContainerColor),
+                border = BorderStroke(1.dp, dialogBorderColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = MizanDialogTokens.maxWidth)
@@ -326,12 +336,13 @@ fun AddTransactionPopup(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    val headerAccentColor = if (isDark) MaterialTheme.colorScheme.onSurface else activeThemeColor
                                     Text(
                                         text = if (editingTransaction != null) stringResource(id = R.string.add_transaction_title_edit) else stringResource(id = R.string.add_transaction_title_new),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontFamily = CairoFontFamily,
-                                        color = activeThemeColor
+                                        color = headerAccentColor
                                     )
                                     Text(
                                         text = stringResource(id = R.string.add_transaction_account_label, "${customer.name.take(15)}${if (customer.name.length > 15) ".." else ""}"),
@@ -351,7 +362,7 @@ fun AddTransactionPopup(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = stringResource(id = R.string.habayeb_go_back),
-                                        tint = activeThemeColor,
+                                        tint = if (isDark) MaterialTheme.colorScheme.onSurfaceVariant else activeThemeColor,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }

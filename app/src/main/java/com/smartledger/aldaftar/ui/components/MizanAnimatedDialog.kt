@@ -1,5 +1,6 @@
 package com.smartledger.aldaftar.ui.components
 
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -9,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.mizanColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -42,6 +48,7 @@ import kotlinx.coroutines.launch
  * Exit: 120ms fade & scale (1.0 -> 0.97)
  * Uses a single [WindowInsets.safeDrawing] pass with decorFitsSystemWindows = false
  * so Android does not double-resize the dialog window and cause IME jitter.
+ * Renders a deterministic edge-to-edge dim scrim so every dialog has crisp visual focus.
  */
 @Composable
 fun MizanAnimatedDialog(
@@ -58,6 +65,7 @@ fun MizanAnimatedDialog(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val scrimColor = MaterialTheme.mizanColors.dialogScrim
 
     val dismissWithAnimation: () -> Unit = {
         hideKeyboardAndClearFocus(focusManager, keyboardController)
@@ -92,40 +100,29 @@ fun MizanAnimatedDialog(
         // so IME resize is deterministic.
         ConfigureDialogImeWindow()
 
+        // Disable Android's inconsistent native dim behind decorFitsSystemWindows=false
+        // dialogs so our edge-to-edge Compose scrim provides one uniform, crisp backdrop.
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        DisposableEffect(dialogWindow) {
+            dialogWindow?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            dialogWindow?.setDimAmount(0f)
+            onDispose { }
+        }
+
         BackHandler(enabled = true) {
             dismissWithAnimation()
         }
 
+        // Full-screen root owns the edge-to-edge dim scrim (including behind status/nav/IME bars).
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            if (properties.dismissOnClickOutside) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = dismissWithAnimation
-                        )
-                )
-            }
-
             AnimatedVisibility(
                 visible = isVisible,
                 enter = fadeIn(
                     animationSpec = tween(
                         durationMillis = MizanDialogTokens.enterDuration,
-                        easing = FastOutSlowInEasing
-                    )
-                ) + scaleIn(
-                    initialScale = 0.97f,
-                    animationSpec = tween(
-                        durationMillis = MizanDialogTokens.scaleEnterDuration,
                         easing = FastOutSlowInEasing
                     )
                 ),
@@ -134,24 +131,71 @@ fun MizanAnimatedDialog(
                         durationMillis = MizanDialogTokens.exitDuration,
                         easing = FastOutLinearInEasing
                     )
-                ) + scaleOut(
-                    targetScale = 0.97f,
-                    animationSpec = tween(
-                        durationMillis = MizanDialogTokens.exitDuration,
-                        easing = FastOutLinearInEasing
-                    )
-                ),
-                modifier = modifier
+                )
             ) {
                 Box(
-                    modifier = Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {}
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(scrimColor)
+                        .then(
+                            if (properties.dismissOnClickOutside) {
+                                Modifier.clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = dismissWithAnimation
+                                )
+                            } else {
+                                Modifier
+                            }
+                        )
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AnimatedVisibility(
+                    visible = isVisible,
+                    enter = fadeIn(
+                        animationSpec = tween(
+                            durationMillis = MizanDialogTokens.enterDuration,
+                            easing = FastOutSlowInEasing
+                        )
+                    ) + scaleIn(
+                        initialScale = 0.97f,
+                        animationSpec = tween(
+                            durationMillis = MizanDialogTokens.scaleEnterDuration,
+                            easing = FastOutSlowInEasing
+                        )
                     ),
-                    contentAlignment = Alignment.Center
+                    exit = fadeOut(
+                        animationSpec = tween(
+                            durationMillis = MizanDialogTokens.exitDuration,
+                            easing = FastOutLinearInEasing
+                        )
+                    ) + scaleOut(
+                        targetScale = 0.97f,
+                        animationSpec = tween(
+                            durationMillis = MizanDialogTokens.exitDuration,
+                            easing = FastOutLinearInEasing
+                        )
+                    ),
+                    modifier = modifier
                 ) {
-                    content(dismissWithAnimation)
+                    Box(
+                        modifier = Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {}
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        content(dismissWithAnimation)
+                    }
                 }
             }
         }

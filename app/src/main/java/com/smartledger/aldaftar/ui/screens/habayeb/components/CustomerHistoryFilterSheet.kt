@@ -23,6 +23,8 @@ import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.DateTimeA
 import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.RangeTab
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.isDark
+import com.smartledger.aldaftar.ui.theme.mizanColors
 import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,8 +116,10 @@ fun CustomerHistoryFilterSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        scrimColor = MaterialTheme.mizanColors.dialogScrim,
+        tonalElevation = 0.dp,
         shape = RoundedCornerShape(topStart = MizanDialogTokens.sheetTopRadius, topEnd = MizanDialogTokens.sheetTopRadius),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier

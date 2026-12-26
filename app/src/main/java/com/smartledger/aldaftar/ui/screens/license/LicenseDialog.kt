@@ -95,6 +95,7 @@ import com.smartledger.aldaftar.ui.components.RequestFocusAndShowKeyboard
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.ui.theme.WhatsAppGreen
+import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.viewmodel.LicenseViewModel
 import kotlinx.coroutines.delay
 
@@ -338,18 +339,19 @@ private fun CompactLicenseHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                val accentContent = if (MaterialTheme.isDark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
                 Surface(
                     modifier = Modifier.size(42.dp),
                     shape = RoundedCornerShape(13.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
+                    color = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.isDark) 0.55f else 0.22f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (active) Icons.Default.VerifiedUser else Icons.Default.Shield,
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = accentContent
                         )
                     }
                 }
@@ -369,7 +371,7 @@ private fun CompactLicenseHeader(
                         },
                         fontSize = 11.5.sp,
                         fontFamily = CairoFontFamily,
-                        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (active) accentContent else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -596,6 +598,7 @@ private fun SignedTokenCompactSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
+                val accentContent = if (MaterialTheme.isDark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -609,7 +612,8 @@ private fun SignedTokenCompactSection(
                             .testTag("license_paste_btn"),
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentContent),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f))
                     ) {
                         Icon(Icons.Default.ContentPaste, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
@@ -632,7 +636,8 @@ private fun SignedTokenCompactSection(
                             .testTag("license_import_slic_btn"),
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = accentContent),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f))
                     ) {
                         Icon(Icons.Default.UploadFile, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
@@ -746,18 +751,19 @@ private fun CompactDeviceCodeRow(
             modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val accentContent = if (MaterialTheme.isDark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(9.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.isDark) 0.25f else 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.PhoneAndroid,
                     contentDescription = null,
                     modifier = Modifier.size(17.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = accentContent
                 )
             }
             Spacer(Modifier.width(10.dp))
@@ -794,7 +800,7 @@ private fun CompactDeviceCodeRow(
                     imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                     contentDescription = stringResource(R.string.license_copy_desc),
                     modifier = Modifier.size(19.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = accentContent
                 )
             }
         }
@@ -806,11 +812,14 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
     val isLifetime = snapshot.isLifetime
     val isTrial = snapshot.isTrialPlan
 
+    val isDark = MaterialTheme.isDark
+    val accentContent = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+        color = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.20f else 0.08f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.55f else 0.25f))
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -824,7 +833,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
                     Icons.Default.Verified,
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = accentContent
                 )
                 Column {
                     Text(
@@ -845,7 +854,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = CairoFontFamily,
-                            color = MaterialTheme.colorScheme.primary
+                            color = accentContent
                         )
                     }
                 }
@@ -881,15 +890,17 @@ private fun CompactMessageBanner(
     message: String,
     isError: Boolean
 ) {
+    val isDark = MaterialTheme.isDark
+    val okContent = if (isDark) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
-        color = if (isError) MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
-        else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+        color = if (isError) MaterialTheme.colorScheme.error.copy(alpha = if (isDark) 0.16f else 0.1f)
+        else MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.22f else 0.1f),
         border = BorderStroke(
             0.8.dp,
-            if (isError) MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
-            else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            if (isError) MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
+            else MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.55f else 0.3f)
         )
     ) {
         Row(
@@ -901,13 +912,13 @@ private fun CompactMessageBanner(
                 imageVector = if (isError) Icons.Default.ErrorOutline else Icons.Default.CheckCircle,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                tint = if (isError) MaterialTheme.colorScheme.error else okContent
             )
             Text(
                 text = WesternDigits.normalize(message),
                 fontSize = 11.5.sp,
                 fontFamily = CairoFontFamily,
-                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                color = if (isError) MaterialTheme.colorScheme.error else okContent,
                 fontWeight = FontWeight.Medium
             )
         }

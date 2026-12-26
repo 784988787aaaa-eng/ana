@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.isDark
 
 /**
  * Standard Dialog Container Surface
@@ -57,18 +58,23 @@ fun MizanDialogCard(
                 .widthIn(max = maxWidth)
         }
 
+        val isDark = MaterialTheme.isDark
         Surface(
             modifier = sizeModifier
                 .navigationBarsPadding()
                 .imePadding(),
             shape = RoundedCornerShape(MizanDialogTokens.dialogRadius),
-            color = MaterialTheme.colorScheme.surface,
+            color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
             border = BorderStroke(
                 1.dp,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                if (isDark) {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+                }
             ),
-            shadowElevation = 8.dp,
-            tonalElevation = 2.dp
+            shadowElevation = 12.dp,
+            tonalElevation = 0.dp
         ) {
             Column(
                 modifier = Modifier
@@ -115,17 +121,22 @@ fun MizanDialogHeader(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (icon != null) {
+                    val badgeTint = if (MaterialTheme.isDark && iconTint == MaterialTheme.colorScheme.primary) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        iconTint
+                    }
                     Box(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(iconTint.copy(alpha = 0.12f)),
+                            .background(iconTint.copy(alpha = if (MaterialTheme.isDark) 0.24f else 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = iconTint,
+                            tint = badgeTint,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -201,17 +212,22 @@ fun MizanDialogHeader(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (icon != null) {
+                    val badgeTint = if (MaterialTheme.isDark && iconTint == MaterialTheme.colorScheme.primary) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        iconTint
+                    }
                     Box(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(iconTint.copy(alpha = 0.12f)),
+                            .background(iconTint.copy(alpha = if (MaterialTheme.isDark) 0.24f else 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = iconTint,
+                            tint = badgeTint,
                             modifier = Modifier.size(20.dp)
                         )
                     }

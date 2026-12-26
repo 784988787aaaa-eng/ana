@@ -10,12 +10,12 @@ import androidx.compose.ui.graphics.Color
 
 val BrandPrimary = Color(0xFF4B36A2)
 val BrandPrimaryLight = Color(0xFF8C7CFF)
-val BrandPrimaryDark = Color(0xFF9F90FF)
-val BrandOnPrimaryDark = Color(0xFF1A103D)
+val BrandPrimaryDark = BrandPrimary
+val BrandOnPrimaryDark = Color(0xFFFFFFFF)
 val BrandPrimaryContainerLight = Color(0xFFEADBFF)
-val BrandPrimaryContainerDark = Color(0xFF352478)
+val BrandPrimaryContainerDark = Color(0xFF261E4A)
 val BrandOnPrimaryContainerLight = Color(0xFF24005A)
-val BrandOnPrimaryContainerDark = Color(0xFFEADBFF)
+val BrandOnPrimaryContainerDark = Color(0xFFE4DFFF)
 
 val BrandSecondary = Color(0xFF00B2FE)
 val BrandSecondaryDark = Color(0xFF00B2FE)
@@ -393,7 +393,7 @@ val LightMizanColors by lazy {
     floatingControlContent = NeutralSurfaceLight,
     floatingControlContentMuted = Color(0xCCFFFFFF),
 
-    dialogScrim = Color(0x80000000),
+    dialogScrim = Color(0x8C000000),
     dialogActionContent = NeutralSurfaceLight,
     dialogDestructiveContent = NeutralSurfaceLight,
 
@@ -467,7 +467,7 @@ val DarkMizanColors by lazy {
     appSurface = NeutralSurfaceDark,
     appSurfaceContainer = NeutralSurfaceDark,
     appSurfaceContainerLow = NeutralSurfaceContainerLowDark,
-    appSurfaceContainerHigh = NeutralSurfaceVariantDark,
+    appSurfaceContainerHigh = Color(0xFF232327),
     appSurfaceVariant = NeutralSurfaceVariantDark,
 
     contentPrimary = NeutralTextPrimaryDark,
@@ -527,12 +527,12 @@ val DarkMizanColors by lazy {
     floatingControlContent = NeutralSurfaceLight,
     floatingControlContentMuted = Color(0xCCFFFFFF),
 
-    dialogScrim = Color(0x99000000),
+    dialogScrim = Color(0xB8000000),
     dialogActionContent = NeutralSurfaceLight,
     dialogDestructiveContent = NeutralSurfaceLight,
 
     inputBorder = NeutralBorderDark,
-    inputBorderFocused = BrandPrimaryLight,
+    inputBorderFocused = BrandPrimary,
     inputContent = NeutralTextPrimaryDark,
     inputLabel = NeutralTextSecondaryDark,
     inputPlaceholder = NeutralTextTertiaryDark,

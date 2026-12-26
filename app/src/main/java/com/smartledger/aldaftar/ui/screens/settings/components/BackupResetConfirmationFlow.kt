@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.viewmodel.BackupSyncViewModel
 
 @Composable
@@ -26,7 +27,8 @@ fun BackupResetConfirmationFlow(
     if (currentStep == 1) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
             shape = MizanDialogTokens.shape,
             title = {
                 Text(
@@ -72,7 +74,8 @@ fun BackupResetConfirmationFlow(
     } else if (currentStep == 2) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
             shape = MizanDialogTokens.shape,
             title = {
                 Text(

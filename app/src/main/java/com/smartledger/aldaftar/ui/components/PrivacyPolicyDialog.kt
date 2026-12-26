@@ -23,7 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.unit.dp
+import com.smartledger.aldaftar.ui.theme.isDark
+import com.smartledger.aldaftar.ui.theme.mizanColors
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -39,10 +42,11 @@ fun PrivacyPolicyDialog(
             decorFitsSystemWindows = false
         )
     ) {
+        val isDark = MaterialTheme.isDark
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.55f))
+                .background(MaterialTheme.mizanColors.dialogScrim)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -62,9 +66,14 @@ fun PrivacyPolicyDialog(
                         onClick = {} // Consume click inside dialog
                     ),
                 shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    1.dp,
+                    if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+                ),
                 shadowElevation = 14.dp,
-                tonalElevation = 2.dp
+                tonalElevation = 0.dp
             ) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),

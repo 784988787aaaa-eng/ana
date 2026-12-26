@@ -3,12 +3,21 @@ package com.smartledger.aldaftar.ui.screens.habayeb.components
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,6 +51,13 @@ import com.smartledger.aldaftar.ui.theme.mizanColors
 import com.smartledger.aldaftar.ui.viewmodel.HabayebFinanceViewModel
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import com.smartledger.aldaftar.presentation.formatters.WesternDigits
+import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.MizanDialogCard
+import com.smartledger.aldaftar.ui.components.MizanDialogHeader
+import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.screens.habayeb.utils.CurrencyConfig
 import java.math.BigDecimal
 import java.util.Calendar
@@ -147,13 +163,23 @@ fun AddCustomerPopup(
         if (phone.isNotBlank()) phoneStr = phone
     }
 
-    com.smartledger.aldaftar.ui.components.MizanAnimatedDialog(
+    val isDark = MaterialTheme.isDark
+    val dialogContainerColor = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
+    val dialogBorderColor = if (isDark) {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+    }
+
+    MizanAnimatedDialog(
         onDismissRequest = onDismiss
     ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Card(
                 shape = MizanDialogTokens.shape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = CardDefaults.cardColors(containerColor = dialogContainerColor),
+                border = BorderStroke(1.dp, dialogBorderColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
                 modifier = Modifier
                     .widthIn(max = MizanDialogTokens.compactMaxWidth)
                     .fillMaxWidth()
@@ -215,12 +241,17 @@ fun AddCustomerPopup(
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
+                                val headerTitleColor = if (isDark && dynamicThemeColor == defaultPrimary) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    dynamicThemeColor
+                                }
                                 Text(
                                     text = stringResource(id = R.string.dialog_title_add_account),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 16.sp,
                                     fontFamily = CairoFontFamily,
-                                    color = dynamicThemeColor,
+                                    color = headerTitleColor,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -297,6 +328,10 @@ fun AddCustomerPopup(
                                     categories = customCategories,
                                     selectedCategoryId = selectedCategoryId,
                                     activeThemeColor = dynamicThemeColor,
+                                    onBeforeOpenPicker = {
+                                        focusManager.clearFocus()
+                                        softwareKeyboardController?.hide()
+                                    },
                                     onSelectCategory = { selectedCategoryId = it }
                                 )
                             }
@@ -357,66 +392,230 @@ private fun AddCustomerCategoryRow(
     categories: List<com.smartledger.aldaftar.data.local.entities.CustomCategory>,
     selectedCategoryId: Int?,
     activeThemeColor: Color,
+    onBeforeOpenPicker: () -> Unit,
     onSelectCategory: (Int?) -> Unit
 ) {
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    val isDark = MaterialTheme.isDark
+    val selectedCategory = remember(categories, selectedCategoryId) {
+        selectedCategoryId?.let { id -> categories.find { it.id == id } }
+    }
+    val hasSelection = selectedCategory != null
+    val defaultPrimary = MaterialTheme.colorScheme.primary
+    val accentContent = if (isDark && activeThemeColor == defaultPrimary) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        activeThemeColor
+    }
+    val displayLabel = selectedCategory?.name ?: stringResource(id = R.string.habayeb_category_none)
+    val selectorBg = if (hasSelection) {
+        activeThemeColor.copy(alpha = if (isDark) 0.22f else 0.10f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isDark) 0.55f else 0.65f)
+    }
+    val selectorBorder = if (hasSelection) {
+        if (isDark && activeThemeColor == defaultPrimary) {
+            MaterialTheme.colorScheme.outline
+        } else {
+            activeThemeColor.copy(alpha = 0.45f)
+        }
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = stringResource(id = R.string.habayeb_category_assign_label),
-            fontSize = 11.sp,
+            fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold,
             fontFamily = CairoFontFamily,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        androidx.compose.foundation.lazy.LazyRow(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .minimumInteractiveComponentSize()
+                .clip(MizanDialogTokens.inputShape)
+                .clickable {
+                    onBeforeOpenPicker()
+                    showPicker = true
+                },
+            contentAlignment = Alignment.Center
         ) {
-            item {
-                val isSelected = selectedCategoryId == null
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { onSelectCategory(null) },
-                    label = {
-                        Text(
-                            text = stringResource(id = R.string.habayeb_category_none),
-                            fontSize = 11.sp,
-                            fontFamily = CairoFontFamily,
-                            maxLines = 1
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeThemeColor.copy(alpha = 0.16f),
-                        selectedLabelColor = activeThemeColor
-                    ),
-                    modifier = Modifier.height(48.dp)
-                )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                shape = MizanDialogTokens.inputShape,
+                color = selectorBg,
+                border = BorderStroke(1.dp, selectorBorder)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = if (hasSelection) Icons.Default.Folder else Icons.Outlined.FolderOff,
+                        contentDescription = null,
+                        tint = if (hasSelection) accentContent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = displayLabel,
+                        fontSize = 12.5.sp,
+                        fontWeight = if (hasSelection) FontWeight.Bold else FontWeight.Medium,
+                        fontFamily = CairoFontFamily,
+                        color = if (hasSelection) accentContent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = if (hasSelection) accentContent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
-            items(categories.size, key = { categories[it].id }) { idx ->
-                val cat = categories[idx]
-                val isSelected = selectedCategoryId == cat.id
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { onSelectCategory(cat.id) },
-                    label = {
-                        Text(
-                            text = cat.name,
-                            fontSize = 11.sp,
-                            fontFamily = CairoFontFamily,
-                            maxLines = 1
+        }
+    }
+
+    if (showPicker) {
+        MizanAnimatedDialog(
+            onDismissRequest = { showPicker = false }
+        ) { dismissPicker ->
+            MizanDialogCard(
+                maxWidth = MizanDialogTokens.compactMaxWidth,
+                maxHeight = 400.dp,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                MizanDialogHeader(
+                    title = stringResource(id = R.string.habayeb_category_assign_label).trimEnd(':'),
+                    subtitle = WesternDigits.normalize("${categories.size}"),
+                    icon = Icons.Default.Folder,
+                    iconTint = activeThemeColor,
+                    onCloseClick = dismissPicker
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isDark) 0.35f else 0.7f)
+                )
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 280.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    item(key = "cat_none") {
+                        CategoryPickerRowItem(
+                            label = stringResource(id = R.string.habayeb_category_none),
+                            isNone = true,
+                            selected = selectedCategoryId == null,
+                            activeThemeColor = activeThemeColor,
+                            onClick = {
+                                onSelectCategory(null)
+                                dismissPicker()
+                            }
                         )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = activeThemeColor.copy(alpha = 0.16f),
-                        selectedLabelColor = activeThemeColor
-                    ),
-                    modifier = Modifier.height(48.dp)
+                    }
+                    items(categories, key = { it.id }) { cat ->
+                        CategoryPickerRowItem(
+                            label = cat.name,
+                            isNone = false,
+                            selected = selectedCategoryId == cat.id,
+                            activeThemeColor = activeThemeColor,
+                            onClick = {
+                                onSelectCategory(cat.id)
+                                dismissPicker()
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryPickerRowItem(
+    label: String,
+    isNone: Boolean,
+    selected: Boolean,
+    activeThemeColor: Color,
+    onClick: () -> Unit
+) {
+    val isDark = MaterialTheme.isDark
+    val defaultPrimary = MaterialTheme.colorScheme.primary
+    val accentContent = if (isDark && activeThemeColor == defaultPrimary) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        activeThemeColor
+    }
+    val rowBg = when {
+        selected -> activeThemeColor.copy(alpha = if (isDark) 0.28f else 0.12f)
+        else -> Color.Transparent
+    }
+    val rowBorder = if (selected) {
+        BorderStroke(
+            1.dp,
+            if (isDark && activeThemeColor == defaultPrimary) {
+                MaterialTheme.colorScheme.outline
+            } else {
+                activeThemeColor.copy(alpha = 0.40f)
+            }
+        )
+    } else {
+        null
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(MizanDialogTokens.inputShape)
+            .clickable(onClick = onClick),
+        shape = MizanDialogTokens.inputShape,
+        color = rowBg,
+        border = rowBorder
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = if (isNone) Icons.Outlined.FolderOff else Icons.Default.Folder,
+                contentDescription = null,
+                tint = if (selected) accentContent else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(19.dp)
+            )
+            Text(
+                text = label,
+                fontSize = 13.5.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                fontFamily = CairoFontFamily,
+                color = if (selected) accentContent else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = accentContent,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

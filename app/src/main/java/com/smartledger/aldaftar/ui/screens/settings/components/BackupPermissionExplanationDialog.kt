@@ -22,6 +22,7 @@ import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.ui.theme.BrandPrimary
 import com.smartledger.aldaftar.ui.theme.StatusInfoBlue
 import com.smartledger.aldaftar.ui.theme.StatusWarningAmber
+import com.smartledger.aldaftar.ui.theme.isDark
 
 @Composable
 fun BackupPermissionExplanationDialog(
@@ -31,6 +32,8 @@ fun BackupPermissionExplanationDialog(
 ) {
     AlertDialog(
         shape = MizanDialogTokens.shape,
+        containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         title = {
             Text(

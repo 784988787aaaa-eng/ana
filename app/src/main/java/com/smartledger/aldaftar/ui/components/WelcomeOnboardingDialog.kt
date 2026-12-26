@@ -34,9 +34,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.view.WindowManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.theme.isDark
+import com.smartledger.aldaftar.ui.theme.mizanColors
 
 private const val LABEL_ONBOARDING_SCALE = "onboarding_scale"
 private const val LABEL_ONBOARDING_ALPHA = "onboarding_alpha"
@@ -78,7 +83,8 @@ fun WelcomeOnboardingDialog(
         label = LABEL_BUTTON_SCALE
     )
 
-    val cardBg = MaterialTheme.colorScheme.surface
+    val isDark = MaterialTheme.isDark
+    val cardBg = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
     val isShortScreen = screenHeightDp in 1..640
     val logoTitleGap = if (isShortScreen) 10.dp else 12.dp
@@ -86,17 +92,33 @@ fun WelcomeOnboardingDialog(
     val featuresButtonGap = if (isShortScreen) 12.dp else 20.dp
     val buttonHeight = maxOf(48.dp, if (isShortScreen) 50.dp else 54.dp)
     val itemBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-    val itemBorder = MaterialTheme.colorScheme.outlineVariant
+    val itemBorder = if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f) else MaterialTheme.colorScheme.outlineVariant
     val primaryColor = MaterialTheme.colorScheme.primary
+    val scrimColor = MaterialTheme.mizanColors.dialogScrim
 
     Dialog(
         onDismissRequest = { },
         properties = DialogProperties(
             dismissOnBackPress = false,
             dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
         )
     ) {
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        DisposableEffect(dialogWindow) {
+            dialogWindow?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            dialogWindow?.setDimAmount(0f)
+            onDispose { }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(scrimColor)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.Center
+        ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
@@ -287,6 +309,7 @@ fun WelcomeOnboardingDialog(
                     }
                 }
             }
+        }
         }
     }
 }

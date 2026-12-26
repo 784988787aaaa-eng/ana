@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.habayeb.components
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -372,13 +373,20 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
                     .wrapContentHeight(),
                 shape = RoundedCornerShape(MizanDialogTokens.dialogRadius),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
+                color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    1.dp,
+                    if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+                ),
+                shadowElevation = 12.dp,
+                tonalElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -421,13 +429,20 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
                     .wrapContentHeight(),
                 shape = MizanDialogTokens.shape,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
+                color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    1.dp,
+                    if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
+                ),
+                shadowElevation = 12.dp,
+                tonalElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),

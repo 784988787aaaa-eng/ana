@@ -41,6 +41,7 @@ import com.smartledger.aldaftar.ui.components.MizanDialogHeader
 import com.smartledger.aldaftar.ui.components.RequestFocusAndShowKeyboard
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.isDark
 
 @Composable
 fun MicroAddCategoryDialog(
@@ -93,6 +94,13 @@ fun MicroAddCategoryDialog(
                     onCloseClick = dismiss
                 )
 
+                val isDark = MaterialTheme.isDark
+                val fieldFocusColor = if (isDark && activeThemeColor == MaterialTheme.colorScheme.primary) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    activeThemeColor
+                }
+
                 OutlinedTextField(
                     value = categoryName,
                     onValueChange = { categoryName = it },
@@ -117,10 +125,11 @@ fun MicroAddCategoryDialog(
                     ),
                     shape = MizanDialogTokens.inputShape,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = activeThemeColor,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                        focusedLabelColor = activeThemeColor,
+                        focusedBorderColor = fieldFocusColor,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = if (isDark) 0.7f else 0.55f),
+                        focusedLabelColor = fieldFocusColor,
                         unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        cursorColor = fieldFocusColor,
                         errorBorderColor = MaterialTheme.colorScheme.error
                     ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
