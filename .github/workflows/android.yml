@@ -1,0 +1,294 @@
+name: Build Mizan Al Dar App
+
+on:
+  push:
+    branches:
+      - main
+      - surgical-ui-clipping-audit-2026-09-21
+      - 'audit/**'
+      - 'feature/**'
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Main App (Signed Release)
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      GRADLE_OPTS: >-
+        -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC"
+        -Dkotlin.compiler.execution.strategy=in-process
+        -Dorg.gradle.parallel=true
+        -Dorg.gradle.caching=true
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          gradle-home-cache-cleanup: true
+
+      - name: Prepare public service configuration
+        env:
+          LICENSE_ENDPOINT: ${{ vars.LICENSE_ENDPOINT }}
+          ACCOUNT_PUBLIC_KEY: ${{ vars.ACCOUNT_LICENSE_PUBLIC_KEY }}
+          LOCAL_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          if [ -n "$LICENSE_ENDPOINT" ]; then
+            printf '%s\n' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
+            echo "Injected LICENSE_ENDPOINT into license_endpoint.txt"
+          else
+            echo "Using repository app/src/main/assets/license_endpoint.txt for Google Drive backup."
+          fi
+          if [ -n "$ACCOUNT_PUBLIC_KEY" ]; then
+            printf '%s\n' "$ACCOUNT_PUBLIC_KEY" > app/src/main/assets/license_account_public.pem
+          fi
+          if [ -n "$LOCAL_PUBLIC_KEY" ]; then
+            printf '%s\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
+          fi
+          if [ -n "$LOCAL_EC_PUBLIC_KEY" ]; then
+            printf '%s\n' "$LOCAL_EC_PUBLIC_KEY" > app/src/main/assets/license_local_ec_public.pem
+            echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY into license_local_ec_public.pem"
+          else
+            echo "Using repository app/src/main/assets/license_local_ec_public.pem for offline SLK1 licensing."
+          fi
+          test -s app/src/main/assets/license_endpoint.txt
+          test -s app/src/main/assets/license_local_ec_public.pem
+          grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
+          ! grep -q "PRIVATE KEY" app/src/main/assets/license_local_ec_public.pem
+
+      - name: Verify Gradle Wrapper
+        run: |
+          set -euo pipefail
+          test -s ./gradlew
+          test -s gradle/wrapper/gradle-wrapper.jar
+          jar tf gradle/wrapper/gradle-wrapper.jar >/dev/null
+          bash ./gradlew --version
+
+      - name: Setup Release Keystore
+        env:
+          ALDAFTAR_KEYSTORE_BASE64: ${{ secrets.ALDAFTAR_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS_INPUT: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD_INPUT: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEYSTORE_DEST: "app/aldaftar.keystore"
+        run: |
+          set -euo pipefail
+          B64="${ALDAFTAR_KEYSTORE_BASE64:-${KEYSTORE_BASE64:-}}"
+          if [ -z "$B64" ]; then
+            echo "::error::Missing keystore secret. Add ALDAFTAR_KEYSTORE_BASE64 (or KEYSTORE_BASE64) in GitHub Secrets."
+            exit 1
+          fi
+          if [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Missing RELEASE_STORE_PASSWORD in GitHub Secrets."
+            exit 1
+          fi
+
+          printf '%s' "$B64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_DEST"
+          test -s "$KEYSTORE_DEST"
+
+          if ! keytool -list -keystore "$KEYSTORE_DEST" -storepass "$STORE_PASSWORD" >/tmp/ks_list.txt 2>&1; then
+            echo "::error::Failed to open keystore with RELEASE_STORE_PASSWORD. Verify ALDAFTAR_KEYSTORE_BASE64 and RELEASE_STORE_PASSWORD."
+            cat /tmp/ks_list.txt
+            rm -f /tmp/ks_list.txt
+            exit 1
+          fi
+
+          RESOLVED_ALIAS="$KEY_ALIAS_INPUT"
+          if [ -z "$RESOLVED_ALIAS" ]; then
+            DETECTED_ALIAS="$(grep -i 'PrivateKeyEntry' /tmp/ks_list.txt | head -n1 | cut -d',' -f1 | xargs || true)"
+            if [ -n "$DETECTED_ALIAS" ]; then
+              RESOLVED_ALIAS="$DETECTED_ALIAS"
+              echo "Auto-detected keystore alias from PrivateKeyEntry."
+            else
+              RESOLVED_ALIAS="aldaftar"
+            fi
+          fi
+
+          if ! keytool -list -keystore "$KEYSTORE_DEST" -storepass "$STORE_PASSWORD" -alias "$RESOLVED_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Key alias '$RESOLVED_ALIAS' not found in keystore. Set RELEASE_KEY_ALIAS to one of the aliases below:"
+            grep -i 'Entry' /tmp/ks_list.txt || true
+            rm -f /tmp/ks_list.txt
+            exit 1
+          fi
+          rm -f /tmp/ks_list.txt
+
+          printf '%s' "$RESOLVED_ALIAS" > "$RUNNER_TEMP/release_alias.txt"
+          if [ -n "$KEY_PASSWORD_INPUT" ]; then
+            echo "RELEASE_KEY_PASSWORD is set."
+          else
+            echo "RELEASE_KEY_PASSWORD not set; falling back to RELEASE_STORE_PASSWORD."
+          fi
+
+      - name: Run Unit Tests
+        run: bash ./gradlew testDebugUnitTest --build-cache --no-daemon
+
+      - name: Build Signed Release APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID || vars.GOOGLE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          RELEASE_KEY_ALIAS="$(cat "$RUNNER_TEMP/release_alias.txt")"
+          EFFECTIVE_KEY_PASSWORD="${RELEASE_KEY_PASSWORD:-$RELEASE_STORE_PASSWORD}"
+          bash ./gradlew assembleRelease \
+            -PRELEASE_STORE_FILE="aldaftar.keystore" \
+            -PRELEASE_STORE_PASSWORD="$RELEASE_STORE_PASSWORD" \
+            -PRELEASE_KEY_ALIAS="$RELEASE_KEY_ALIAS" \
+            -PRELEASE_KEY_PASSWORD="$EFFECTIVE_KEY_PASSWORD" \
+            --build-cache --stacktrace --parallel --max-workers=4 --no-daemon
+
+          APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name '*unsigned*' | head -n1 || true)"
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::No signed release APK produced in app/build/outputs/apk/release/."
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Produced signed release APK: $APK_FILE"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_FILE"
+          else
+            keytool -printcert -jarfile "$APK_FILE" >/dev/null
+          fi
+
+      - name: Cleanup Keystore
+        if: always()
+        run: rm -f app/aldaftar.keystore "$RUNNER_TEMP/release_alias.txt" /tmp/ks_list.txt
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  build-activator:
+    name: Activator App (Random Ephemeral Signed Release)
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      GRADLE_OPTS: >-
+        -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+UseG1GC"
+        -Dorg.gradle.caching=true
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check Activator Folder
+        id: check
+        run: |
+          if [ -d "tools/license-activator-android" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "tools/license-activator-android not found on this branch."
+          fi
+
+      - name: Set up JDK 21
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        if: steps.check.outputs.exists == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          gradle-home-cache-cleanup: true
+
+      - name: Test & Build Random-Signed Release Activator APK
+        if: steps.check.outputs.exists == 'true'
+        working-directory: tools/license-activator-android
+        run: |
+          set -euo pipefail
+          EPHEMERAL_KS="$RUNNER_TEMP/activator-ephemeral.jks"
+          EPHEMERAL_ALIAS="activator"
+          EPHEMERAL_PASS="$(openssl rand -hex 24)"
+          echo "::add-mask::$EPHEMERAL_PASS"
+          trap 'rm -f "$EPHEMERAL_KS"' EXIT
+
+          keytool -genkeypair -noprompt \
+            -keystore "$EPHEMERAL_KS" \
+            -storetype PKCS12 \
+            -alias "$EPHEMERAL_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=AlDaftar Activator, O=SmartLedger, C=SA" \
+            -storepass "$EPHEMERAL_PASS" \
+            -keypass "$EPHEMERAL_PASS"
+
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            G="./gradlew"
+          else
+            chmod +x ../../gradlew
+            G="../../gradlew"
+          fi
+          bash "$G" -p . testDebugUnitTest assembleRelease \
+            -PACTIVATOR_STORE_FILE="$EPHEMERAL_KS" \
+            -PACTIVATOR_STORE_PASSWORD="$EPHEMERAL_PASS" \
+            -PACTIVATOR_KEY_ALIAS="$EPHEMERAL_ALIAS" \
+            -PACTIVATOR_KEY_PASSWORD="$EPHEMERAL_PASS" \
+            --build-cache --no-daemon
+
+          APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name '*unsigned*' | head -n1 || true)"
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::No signed activator release APK produced."
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Produced random-signed activator release APK: $APK_FILE"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_FILE"
+          else
+            keytool -printcert -jarfile "$APK_FILE" >/dev/null
+          fi
+
+      - name: Cleanup Ephemeral Activator Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/activator-ephemeral.jks"
+
+      - name: Upload Activator Signed Release APK
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: activator-release-signed-apk
+          path: tools/license-activator-android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
