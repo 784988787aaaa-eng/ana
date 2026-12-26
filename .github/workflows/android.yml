@@ -55,10 +55,18 @@ jobs:
           LICENSE_ENDPOINT: ${{ vars.LICENSE_ENDPOINT }}
           ACCOUNT_PUBLIC_KEY: ${{ vars.ACCOUNT_LICENSE_PUBLIC_KEY }}
           LOCAL_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_PUBLIC_KEY }}
-          LOCAL_EC_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PRIVATE_KEY: ${{ secrets.LOCAL_LICENSE_EC_PRIVATE_KEY }}
+          LOCAL_EC_PUBLIC_KEY_SECRET: ${{ secrets.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY_VAR: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_KID_INPUT: ${{ vars.LOCAL_LICENSE_EC_KID }}
         run: |
           set -euo pipefail
+          TMP_PRIV="$RUNNER_TEMP/main_local_priv.pem"
+          TMP_PUB="$RUNNER_TEMP/main_local_pub.pem"
+          TMP_EXP_PUB="$RUNNER_TEMP/main_explicit_pub.pem"
+          trap 'rm -f "$TMP_PRIV" "$TMP_PUB" "$TMP_EXP_PUB"' EXIT
           mkdir -p app/src/main/assets
+
           if [ -n "$LICENSE_ENDPOINT" ]; then
             printf '%s\n' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
             echo "Injected LICENSE_ENDPOINT into license_endpoint.txt"
@@ -71,12 +79,48 @@ jobs:
           if [ -n "$LOCAL_PUBLIC_KEY" ]; then
             printf '%s\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
           fi
-          if [ -n "$LOCAL_EC_PUBLIC_KEY" ]; then
-            printf '%s\n' "$LOCAL_EC_PUBLIC_KEY" > app/src/main/assets/license_local_ec_public.pem
+
+          EXPLICIT_PUB="${LOCAL_EC_PUBLIC_KEY_SECRET:-${LOCAL_EC_PUBLIC_KEY_VAR:-}}"
+          RESOLVED_KID="$(printf '%s' "${LOCAL_EC_KID_INPUT:-}" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9_-')"
+          if [ -z "$RESOLVED_KID" ] && [ -n "$EXPLICIT_PUB" ]; then
+            DETECTED_KID="$(printf '%s\n' "$EXPLICIT_PUB" | sed -nE 's/^#[[:space:]]*kid[[:space:]]*[:=][[:space:]]*(LOCAL[A-Za-z0-9_-]{1,24}).*/\1/Ip' | head -n1 | tr '[:lower:]' '[:upper:]' || true)"
+            RESOLVED_KID="$DETECTED_KID"
+          fi
+          RESOLVED_KID="${RESOLVED_KID:-LOCAL2}"
+
+          if [ -n "$LOCAL_EC_PRIVATE_KEY" ]; then
+            printf '%s\n' "$LOCAL_EC_PRIVATE_KEY" > "$TMP_PRIV"
+            openssl pkey -in "$TMP_PRIV" -pubout -out "$TMP_PUB"
+            if [ -n "$EXPLICIT_PUB" ]; then
+              printf '%s\n' "$EXPLICIT_PUB" | grep -v '^#' > "$TMP_EXP_PUB"
+              DERIVED_NORM="$(openssl pkey -pubin -in "$TMP_PUB" -outform DER | sha256sum | cut -d' ' -f1)"
+              EXPLICIT_NORM="$(openssl pkey -pubin -in "$TMP_EXP_PUB" -outform DER | sha256sum | cut -d' ' -f1)"
+              rm -f "$TMP_EXP_PUB"
+              if [ "$DERIVED_NORM" != "$EXPLICIT_NORM" ]; then
+                echo "::error::LOCAL_LICENSE_EC_PUBLIC_KEY does not match LOCAL_LICENSE_EC_PRIVATE_KEY!"
+                exit 1
+              fi
+              echo "Verified mathematical match between GitHub private and public keys ($RESOLVED_KID)."
+            fi
+            {
+              printf '# kid: %s\n' "$RESOLVED_KID"
+              cat "$TMP_PUB"
+            } > app/src/main/assets/license_local_ec_public.pem
+            echo "Injected unified public key ($RESOLVED_KID) derived from GitHub Secrets into main app."
+          elif [ -n "$EXPLICIT_PUB" ]; then
+            if printf '%s\n' "$EXPLICIT_PUB" | grep -qiE '^#[[:space:]]*kid[[:space:]]*[:=]'; then
+              printf '%s\n' "$EXPLICIT_PUB" > app/src/main/assets/license_local_ec_public.pem
+            else
+              {
+                printf '# kid: %s\n' "$RESOLVED_KID"
+                printf '%s\n' "$EXPLICIT_PUB"
+              } > app/src/main/assets/license_local_ec_public.pem
+            fi
             echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY into license_local_ec_public.pem"
           else
             echo "Using repository app/src/main/assets/license_local_ec_public.pem for offline SLK1 licensing."
           fi
+
           test -s app/src/main/assets/license_endpoint.txt
           test -s app/src/main/assets/license_local_ec_public.pem
           grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
@@ -233,13 +277,55 @@ jobs:
       - name: Test & Build Random-Signed Release Activator APK
         if: steps.check.outputs.exists == 'true'
         working-directory: tools/license-activator-android
+        env:
+          LOCAL_EC_PRIVATE_KEY: ${{ secrets.LOCAL_LICENSE_EC_PRIVATE_KEY }}
+          LOCAL_EC_PUBLIC_KEY_SECRET: ${{ secrets.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY_VAR: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_KID_INPUT: ${{ vars.LOCAL_LICENSE_EC_KID }}
         run: |
           set -euo pipefail
           EPHEMERAL_KS="$RUNNER_TEMP/activator-ephemeral.jks"
           EPHEMERAL_ALIAS="activator"
           EPHEMERAL_PASS="$(openssl rand -hex 24)"
+          TMP_RAW_PRIV="$RUNNER_TEMP/act_raw_priv.pem"
+          TMP_PKCS8_PRIV="$RUNNER_TEMP/act_pkcs8_priv.pem"
+          TMP_PUB="$RUNNER_TEMP/act_pub.pem"
+          TMP_EXP_PUB="$RUNNER_TEMP/act_exp_pub.pem"
           echo "::add-mask::$EPHEMERAL_PASS"
-          trap 'rm -f "$EPHEMERAL_KS"' EXIT
+          trap 'rm -f "$EPHEMERAL_KS" "$TMP_RAW_PRIV" "$TMP_PKCS8_PRIV" "$TMP_PUB" "$TMP_EXP_PUB"' EXIT
+
+          SEED_KID="$(printf '%s' "${LOCAL_EC_KID_INPUT:-}" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9_-')"
+          EXPLICIT_PUB="${LOCAL_EC_PUBLIC_KEY_SECRET:-${LOCAL_EC_PUBLIC_KEY_VAR:-}}"
+          if [ -z "$SEED_KID" ] && [ -n "$EXPLICIT_PUB" ]; then
+            DETECTED_KID="$(printf '%s\n' "$EXPLICIT_PUB" | sed -nE 's/^#[[:space:]]*kid[[:space:]]*[:=][[:space:]]*(LOCAL[A-Za-z0-9_-]{1,24}).*/\1/Ip' | head -n1 | tr '[:lower:]' '[:upper:]' || true)"
+            SEED_KID="$DETECTED_KID"
+          fi
+          SEED_KID="${SEED_KID:-LOCAL2}"
+          SEED_PRIV_B64=""
+          SEED_PUB_B64=""
+
+          if [ -n "$LOCAL_EC_PRIVATE_KEY" ]; then
+            printf '%s\n' "$LOCAL_EC_PRIVATE_KEY" > "$TMP_RAW_PRIV"
+            # Normalize any EC private key format (SEC1 or PKCS#8) to PKCS#8 for Java KeyFactory
+            openssl pkcs8 -topk8 -nocrypt -in "$TMP_RAW_PRIV" -out "$TMP_PKCS8_PRIV"
+            openssl pkey -in "$TMP_PKCS8_PRIV" -pubout -out "$TMP_PUB"
+            if [ -n "$EXPLICIT_PUB" ]; then
+              printf '%s\n' "$EXPLICIT_PUB" | grep -v '^#' > "$TMP_EXP_PUB"
+              DERIVED_NORM="$(openssl pkey -pubin -in "$TMP_PUB" -outform DER | sha256sum | cut -d' ' -f1)"
+              EXPLICIT_NORM="$(openssl pkey -pubin -in "$TMP_EXP_PUB" -outform DER | sha256sum | cut -d' ' -f1)"
+              if [ "$DERIVED_NORM" != "$EXPLICIT_NORM" ]; then
+                echo "::error::LOCAL_LICENSE_EC_PUBLIC_KEY does not match LOCAL_LICENSE_EC_PRIVATE_KEY!"
+                exit 1
+              fi
+            fi
+            SEED_PRIV_B64="$(base64 -w0 "$TMP_PKCS8_PRIV")"
+            SEED_PUB_B64="$(base64 -w0 "$TMP_PUB")"
+            echo "::add-mask::$SEED_PRIV_B64"
+            echo "::add-mask::$SEED_PUB_B64"
+            echo "Injected unified signing keypair ($SEED_KID) from GitHub Secrets into activator build."
+          else
+            echo "LOCAL_LICENSE_EC_PRIVATE_KEY not set; activator will build without a pre-seeded build keypair."
+          fi
 
           keytool -genkeypair -noprompt \
             -keystore "$EPHEMERAL_KS" \
@@ -264,6 +350,9 @@ jobs:
             -PACTIVATOR_STORE_PASSWORD="$EPHEMERAL_PASS" \
             -PACTIVATOR_KEY_ALIAS="$EPHEMERAL_ALIAS" \
             -PACTIVATOR_KEY_PASSWORD="$EPHEMERAL_PASS" \
+            -PACTIVATOR_SEED_KEY_KID="$SEED_KID" \
+            -PACTIVATOR_SEED_PRIVATE_KEY_B64="$SEED_PRIV_B64" \
+            -PACTIVATOR_SEED_PUBLIC_KEY_B64="$SEED_PUB_B64" \
             --build-cache --no-daemon
 
           APK_FILE="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' ! -name '*unsigned*' | head -n1 || true)"
@@ -282,7 +371,7 @@ jobs:
 
       - name: Cleanup Ephemeral Activator Keystore
         if: always()
-        run: rm -f "$RUNNER_TEMP/activator-ephemeral.jks"
+        run: rm -f "$RUNNER_TEMP/activator-ephemeral.jks" "$RUNNER_TEMP/act_raw_priv.pem" "$RUNNER_TEMP/act_pkcs8_priv.pem" "$RUNNER_TEMP/act_pub.pem" "$RUNNER_TEMP/act_exp_pub.pem"
 
       - name: Upload Activator Signed Release APK
         if: steps.check.outputs.exists == 'true'

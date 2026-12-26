@@ -16,7 +16,9 @@ import javax.crypto.spec.SecretKeySpec
  */
 object BackupEnvelopeCrypto {
     const val FORMAT_KEY_BACKUP = "SMARTLEDGER_KEY_BACKUP"
+    const val FORMAT_KEYRING_PAIR_BACKUP = "SMARTLEDGER_KEYRING_PAIR_BACKUP"
     const val FORMAT_REGISTRY_BACKUP = "SMARTLEDGER_REGISTRY_BACKUP"
+    const val FORMAT_FULL_BACKUP = "SMARTLEDGER_FULL_BACKUP"
     private const val KDF_ALGO = "PBKDF2WithHmacSHA256"
     private const val DEFAULT_ITERATIONS = 120_000
     private const val KEY_LENGTH_BITS = 256
@@ -24,6 +26,9 @@ object BackupEnvelopeCrypto {
     private const val IV_BYTES = 12
     private const val TAG_LENGTH_BITS = 128
     private val secureRandom = SecureRandom()
+
+    fun peekFormat(envelopeJson: String): String? =
+        runCatching { JSONObject(envelopeJson).optString("format").takeIf { it.isNotBlank() } }.getOrNull()
 
     fun encrypt(
         format: String,

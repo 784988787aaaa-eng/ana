@@ -170,7 +170,7 @@ private fun ActivatorRoot(viewModel: ActivatorViewModel) {
                     searchQuery = searchQuery,
                     onSearchChange = viewModel::updateSearchQuery,
                     onDelete = viewModel::deleteLicenseRecord,
-                    onExportRegistry = viewModel::exportEncryptedRegistry,
+                    onExportFullBackup = viewModel::exportFullUnifiedBackup,
                     onImportRegistry = viewModel::importEncryptedRegistry,
                     onError = { viewModel.emitStatus(it, true) }
                 )
@@ -189,6 +189,8 @@ private fun ActivatorRoot(viewModel: ActivatorViewModel) {
                     onSetActiveKey = viewModel::setActiveKey,
                     onArchiveKey = viewModel::archiveKey,
                     onExportKeyring = viewModel::exportPublicKeyringPem,
+                    onExportAllKeys = viewModel::exportAllKeysBackup,
+                    onExportFullBackup = viewModel::exportFullUnifiedBackup,
                     onExportEncryptedKey = viewModel::exportEncryptedKeyBackup,
                     onImportEncryptedKey = viewModel::importEncryptedKeyBackup,
                     onBiometricToggle = viewModel::setBiometricEnabled,

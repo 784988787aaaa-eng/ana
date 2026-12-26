@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.smartledger.activator.ActivatorApp
 import com.smartledger.activator.core.LicenseProtocol
 import com.smartledger.activator.data.local.IssuedLicenseEntity
+import com.smartledger.activator.data.security.KeyImportReport
 import com.smartledger.activator.data.security.SigningKeyMeta
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +58,10 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         if (!_isPinConfigured.value) {
             _isLocked.value = true
         }
-        refreshKeys()
+        viewModelScope.launch {
+            repository.seedBuildKeyIfConfigured()
+            refreshKeys()
+        }
     }
 
     fun lockApp() {
@@ -182,13 +186,43 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun exportAllKeysBackup(passphrase: String, onReady: (Int, String) -> Unit) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            try {
+                val (count, envelope) = repository.exportAllKeysBackup(passphrase)
+                onReady(count, envelope)
+                emitStatus("تم تشفير كل أزواج المفاتيح (خاص + عام): $count زوج")
+            } catch (e: Exception) {
+                emitStatus(e.message ?: "تعذر تصدير أزواج المفاتيح", true)
+            } finally {
+                _isBusy.value = false
+            }
+        }
+    }
+
+    fun exportFullUnifiedBackup(passphrase: String, onReady: (Int, Int, String) -> Unit) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            try {
+                val (keyCount, licCount, envelope) = repository.exportFullUnifiedBackup(passphrase)
+                onReady(keyCount, licCount, envelope)
+                emitStatus("تم تشفير النسخة الشاملة ($keyCount زوج مفاتيح + $licCount ترخيص)")
+            } catch (e: Exception) {
+                emitStatus(e.message ?: "تعذر تصدير النسخة الشاملة", true)
+            } finally {
+                _isBusy.value = false
+            }
+        }
+    }
+
     fun exportEncryptedKeyBackup(kid: String, passphrase: String, onReady: (String) -> Unit) {
         viewModelScope.launch {
             _isBusy.value = true
             try {
                 val envelope = repository.exportEncryptedKeyBackup(kid, passphrase)
                 onReady(envelope)
-                emitStatus("تم تشفير النسخة الاحتياطية للمفتاح $kid بنجاح")
+                emitStatus("تم تشفير النسخة الاحتياطية لزوج المفتاح $kid (خاص + عام)")
             } catch (e: Exception) {
                 emitStatus(e.message ?: "تعذر تشفير المفتاح", true)
             } finally {
@@ -201,16 +235,31 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _isBusy.value = true
             try {
-                val meta = repository.importEncryptedKeyBackup(envelopeJson, passphrase)
+                val report = repository.importEncryptedKeyBackup(envelopeJson, passphrase)
                 refreshKeys()
-                emitStatus("تمت استعادة المفتاح ${meta.kid} وتفعيله بنجاح")
+                emitStatus(formatKeyImportSummary(report), isError = report.conflictKids.isNotEmpty() && report.addedCount == 0 && report.skippedCount == 0)
                 onDone(true)
             } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر استعادة المفتاح المشفّر", true)
+                emitStatus(e.message ?: "تعذر استعادة المفاتيح المشفّرة", true)
                 onDone(false)
             } finally {
                 _isBusy.value = false
             }
+        }
+    }
+
+    private fun formatKeyImportSummary(report: KeyImportReport): String {
+        val parts = mutableListOf<String>()
+        if (report.addedCount > 0) parts.add("تمت إضافة ${report.addedCount} زوج جديد")
+        if (report.skippedCount > 0) parts.add("${report.skippedCount} موجود مسبقاً")
+        if (report.licensesRestored > 0) parts.add("واستُعيد ${report.licensesRestored} ترخيص")
+        if (report.conflictKids.isNotEmpty()) {
+            parts.add("تعارض بصمة في: ${report.conflictKids.joinToString(", ")}")
+        }
+        return if (parts.isEmpty()) {
+            "لا توجد مفاتيح جديدة للاستعادة (الإجمالي: ${report.totalCount})"
+        } else {
+            parts.joinToString(" • ") + " (الإجمالي: ${report.totalCount})"
         }
     }
 
@@ -287,10 +336,15 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             _isBusy.value = true
             try {
-                val count = repository.importEncryptedRegistryBackup(envelopeJson, passphrase)
-                emitStatus("تمت استعادة $count ترخيص إلى السجل بنجاح")
+                val report = repository.importEncryptedRegistryBackup(envelopeJson, passphrase)
+                if (report.keyReport != null) {
+                    refreshKeys()
+                    emitStatus(formatKeyImportSummary(report.keyReport))
+                } else {
+                    emitStatus("تمت استعادة ${report.licensesRestored} ترخيص إلى السجل بنجاح")
+                }
             } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر استعادة السجل المشفّر", true)
+                emitStatus(e.message ?: "تعذر استعادة النسخة المشفّرة", true)
             } finally {
                 _isBusy.value = false
             }

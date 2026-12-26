@@ -69,7 +69,7 @@ fun HistoryScreen(
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     onDelete: (String) -> Unit,
-    onExportRegistry: (passphrase: String, onReady: (Int, String) -> Unit) -> Unit,
+    onExportFullBackup: (passphrase: String, onReady: (Int, Int, String) -> Unit) -> Unit,
     onImportRegistry: (envelopeJson: String, passphrase: String) -> Unit,
     onError: (String) -> Unit
 ) {
@@ -247,14 +247,14 @@ fun HistoryScreen(
 
     if (showExportDialog) {
         PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_export_title),
+            title = stringResource(R.string.keys_passphrase_export_full_title),
             requireConfirmation = true,
             onDismiss = { showExportDialog = false },
             onConfirm = { pass ->
                 showExportDialog = false
-                onExportRegistry(pass) { _, envelope ->
+                onExportFullBackup(pass) { _, _, envelope ->
                     pendingExportContent = envelope
-                    saveBackupLauncher.launch("smartledger_registry_${System.currentTimeMillis() / 1000}.slreg")
+                    saveBackupLauncher.launch("smartledger_full_backup_${System.currentTimeMillis() / 1000}.slfull")
                 }
             }
         )

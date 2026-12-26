@@ -14,6 +14,21 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+
+        val seedKid = (providers.gradleProperty("ACTIVATOR_SEED_KEY_KID").orNull ?: "LOCAL2")
+            .trim()
+            .uppercase()
+            .replace(Regex("[^A-Z0-9_-]"), "")
+            .ifEmpty { "LOCAL2" }
+        val seedPrivB64 = (providers.gradleProperty("ACTIVATOR_SEED_PRIVATE_KEY_B64").orNull ?: "")
+            .replace(Regex("\\s+"), "")
+            .replace("\"", "")
+        val seedPubB64 = (providers.gradleProperty("ACTIVATOR_SEED_PUBLIC_KEY_B64").orNull ?: "")
+            .replace(Regex("\\s+"), "")
+            .replace("\"", "")
+        buildConfigField("String", "SEED_KEY_KID", "\"$seedKid\"")
+        buildConfigField("String", "SEED_PRIVATE_KEY_B64", "\"$seedPrivB64\"")
+        buildConfigField("String", "SEED_PUBLIC_KEY_B64", "\"$seedPubB64\"")
     }
 
     androidResources {

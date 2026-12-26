@@ -1,10 +1,12 @@
 package com.smartledger.activator.data.repository
 
+import com.smartledger.activator.BuildConfig
 import com.smartledger.activator.core.BackupEnvelopeCrypto
 import com.smartledger.activator.core.DeviceCodeValidator
 import com.smartledger.activator.core.LicenseProtocol
 import com.smartledger.activator.data.local.IssuedLicenseDao
 import com.smartledger.activator.data.local.IssuedLicenseEntity
+import com.smartledger.activator.data.security.KeyImportReport
 import com.smartledger.activator.data.security.SigningKeyMeta
 import com.smartledger.activator.data.security.SigningKeyStore
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +14,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+
+data class RegistryImportReport(
+    val licensesRestored: Int,
+    val keyReport: KeyImportReport? = null
+)
 
 class ActivatorRepository(
     private val dao: IssuedLicenseDao,
@@ -22,18 +29,28 @@ class ActivatorRepository(
         return if (trimmed.isEmpty()) dao.observeAll() else dao.search(trimmed)
     }
 
+    suspend fun seedBuildKeyIfConfigured(): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            keyStore.seedBuildKeyIfConfigured(
+                kid = BuildConfig.SEED_KEY_KID,
+                privateKeyB64 = BuildConfig.SEED_PRIVATE_KEY_B64,
+                publicKeyB64 = BuildConfig.SEED_PUBLIC_KEY_B64
+            )
+        }.getOrDefault(false)
+    }
+
     suspend fun listKeys(): List<SigningKeyMeta> = withContext(Dispatchers.IO) {
         keyStore.listKeys()
     }
 
     suspend fun generateAndSaveKey(kid: String): SigningKeyMeta = withContext(Dispatchers.IO) {
         val pair = LicenseProtocol.generateKeyPair(kid)
-        keyStore.saveKeyPair(pair)
+        keyStore.saveKeyPair(pair, source = SigningKeyStore.KEY_SOURCE_GENERATED)
     }
 
     suspend fun importPrivateKeyPem(kid: String, pem: String): SigningKeyMeta = withContext(Dispatchers.IO) {
         val pair = LicenseProtocol.importPrivateKeyPem(kid, pem)
-        keyStore.saveKeyPair(pair)
+        keyStore.saveKeyPair(pair, source = SigningKeyStore.KEY_SOURCE_IMPORTED)
     }
 
     suspend fun setActiveKey(kid: String) = withContext(Dispatchers.IO) {
@@ -48,13 +65,55 @@ class ActivatorRepository(
         keyStore.exportPublicKeyringPem()
     }
 
+    suspend fun exportAllKeysBackup(passphrase: String): Pair<Int, String> = withContext(Dispatchers.IO) {
+        keyStore.exportAllKeysBackup(passphrase)
+    }
+
     suspend fun exportEncryptedKeyBackup(kid: String, passphrase: String): String = withContext(Dispatchers.IO) {
         keyStore.exportEncryptedKeyBackup(kid, passphrase)
     }
 
-    suspend fun importEncryptedKeyBackup(envelopeJson: String, passphrase: String): SigningKeyMeta = withContext(Dispatchers.IO) {
-        keyStore.importEncryptedKeyBackup(envelopeJson, passphrase)
-    }
+    suspend fun importEncryptedKeyBackup(envelopeJson: String, passphrase: String): KeyImportReport =
+        withContext(Dispatchers.IO) {
+            val format = BackupEnvelopeCrypto.peekFormat(envelopeJson)
+                ?: throw IllegalArgumentException("ملف النسخة الاحتياطية غير صالح أو تالف")
+            if (format == BackupEnvelopeCrypto.FORMAT_FULL_BACKUP) {
+                val plain = BackupEnvelopeCrypto.decrypt(
+                    expectedFormat = BackupEnvelopeCrypto.FORMAT_FULL_BACKUP,
+                    envelopeJson = envelopeJson,
+                    passphrase = passphrase
+                )
+                val root = JSONObject(plain)
+                val restoredLicenses = restoreLicensesFromArray(root.optJSONArray("licenses") ?: JSONArray())
+                return@withContext keyStore.importKeyPairsFromPlainJson(
+                    plainJson = plain,
+                    format = format,
+                    licensesRestored = restoredLicenses
+                )
+            }
+            keyStore.importEncryptedKeyBackup(envelopeJson, passphrase)
+        }
+
+    suspend fun exportFullUnifiedBackup(passphrase: String): Triple<Int, Int, String> =
+        withContext(Dispatchers.IO) {
+            val records = dao.getAllDirect()
+            val licensesArray = serializeLicenses(records)
+            val keysArray = keyStore.exportAllKeysExportArray()
+            val payload = JSONObject()
+                .put("schemaVersion", 2)
+                .put("exportedAt", System.currentTimeMillis())
+                .put("keyCount", keysArray.length())
+                .put("licenseCount", licensesArray.length())
+                .put("keys", keysArray)
+                .put("licenses", licensesArray)
+                .toString()
+            val envelope = BackupEnvelopeCrypto.encrypt(
+                format = BackupEnvelopeCrypto.FORMAT_FULL_BACKUP,
+                plaintext = payload,
+                passphrase = passphrase
+            )
+            Triple(keysArray.length(), records.size, envelope)
+        }
 
     suspend fun issueAndSaveFullLicense(
         deviceCode: String,
@@ -121,6 +180,50 @@ class ActivatorRepository(
 
     suspend fun exportEncryptedRegistryBackup(passphrase: String): Pair<Int, String> = withContext(Dispatchers.IO) {
         val records = dao.getAllDirect()
+        val array = serializeLicenses(records)
+        val envelope = BackupEnvelopeCrypto.encrypt(
+            format = BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP,
+            plaintext = array.toString(),
+            passphrase = passphrase
+        )
+        records.size to envelope
+    }
+
+    suspend fun importEncryptedRegistryBackup(
+        envelopeJson: String,
+        passphrase: String
+    ): RegistryImportReport = withContext(Dispatchers.IO) {
+        val format = BackupEnvelopeCrypto.peekFormat(envelopeJson)
+            ?: throw IllegalArgumentException("ملف النسخة الاحتياطية غير صالح أو تالف")
+        if (format == BackupEnvelopeCrypto.FORMAT_FULL_BACKUP) {
+            val plain = BackupEnvelopeCrypto.decrypt(
+                expectedFormat = BackupEnvelopeCrypto.FORMAT_FULL_BACKUP,
+                envelopeJson = envelopeJson,
+                passphrase = passphrase
+            )
+            val root = JSONObject(plain)
+            val licensesCount = restoreLicensesFromArray(root.optJSONArray("licenses") ?: JSONArray())
+            val keyReport = keyStore.importKeyPairsFromPlainJson(
+                plainJson = plain,
+                format = format,
+                licensesRestored = licensesCount
+            )
+            return@withContext RegistryImportReport(
+                licensesRestored = licensesCount,
+                keyReport = keyReport
+            )
+        }
+        val plain = BackupEnvelopeCrypto.decrypt(
+            expectedFormat = BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP,
+            envelopeJson = envelopeJson,
+            passphrase = passphrase
+        )
+        val array = runCatching { JSONArray(plain) }
+            .getOrElse { throw IllegalArgumentException("محتوى ملف السجل غير صالح") }
+        RegistryImportReport(licensesRestored = restoreLicensesFromArray(array))
+    }
+
+    private fun serializeLicenses(records: List<IssuedLicenseEntity>): JSONArray {
         val array = JSONArray()
         records.forEach { rec ->
             array.put(
@@ -136,22 +239,10 @@ class ActivatorRepository(
                     .put("issuedAt", rec.issuedAt)
             )
         }
-        val envelope = BackupEnvelopeCrypto.encrypt(
-            format = BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP,
-            plaintext = array.toString(),
-            passphrase = passphrase
-        )
-        records.size to envelope
+        return array
     }
 
-    suspend fun importEncryptedRegistryBackup(envelopeJson: String, passphrase: String): Int = withContext(Dispatchers.IO) {
-        val plain = BackupEnvelopeCrypto.decrypt(
-            expectedFormat = BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP,
-            envelopeJson = envelopeJson,
-            passphrase = passphrase
-        )
-        val array = runCatching { JSONArray(plain) }
-            .getOrElse { throw IllegalArgumentException("محتوى ملف السجل غير صالح") }
+    private suspend fun restoreLicensesFromArray(array: JSONArray): Int {
         val entities = mutableListOf<IssuedLicenseEntity>()
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
@@ -177,7 +268,7 @@ class ActivatorRepository(
         if (entities.isNotEmpty()) {
             dao.upsertAll(entities)
         }
-        entities.size
+        return entities.size
     }
 
     private fun parseExternalKeyring(pemText: String): Map<String, java.security.PublicKey> {
