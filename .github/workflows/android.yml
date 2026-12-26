@@ -5,10 +5,7 @@ on:
     branches:
       - main
       - surgical-ui-clipping-audit-2026-09-21
-<<<<<<< HEAD
       - 'audit/**'
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
       - 'feature/**'
       - 'fix/**'
   pull_request:
@@ -25,10 +22,7 @@ permissions:
 
 jobs:
   build:
-<<<<<<< HEAD
     name: Main App (Signed Release)
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -61,7 +55,6 @@ jobs:
           LICENSE_ENDPOINT: ${{ vars.LICENSE_ENDPOINT }}
           ACCOUNT_PUBLIC_KEY: ${{ vars.ACCOUNT_LICENSE_PUBLIC_KEY }}
           LOCAL_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_PUBLIC_KEY }}
-<<<<<<< HEAD
           LOCAL_EC_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
         run: |
           set -euo pipefail
@@ -88,17 +81,6 @@ jobs:
           test -s app/src/main/assets/license_local_ec_public.pem
           grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
           ! grep -q "PRIVATE KEY" app/src/main/assets/license_local_ec_public.pem
-=======
-        run: |
-          set -euo pipefail
-          mkdir -p app/src/main/assets
-          printf '%s' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
-          printf '%s\\n' "$ACCOUNT_PUBLIC_KEY" > app/src/main/assets/license_account_public.pem
-          printf '%s\\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
-          test -s app/src/main/assets/license_endpoint.txt
-          test -s app/src/main/assets/license_account_public.pem
-          test -s app/src/main/assets/license_local_public.pem
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
       - name: Verify Gradle Wrapper
         run: |
@@ -110,7 +92,6 @@ jobs:
 
       - name: Setup Release Keystore
         env:
-<<<<<<< HEAD
           ALDAFTAR_KEYSTORE_BASE64: ${{ secrets.ALDAFTAR_KEYSTORE_BASE64 }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -202,33 +183,6 @@ jobs:
         if: always()
         run: rm -f app/aldaftar.keystore "$RUNNER_TEMP/release_alias.txt" /tmp/ks_list.txt
 
-=======
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          KEYSTORE_DEST: "app/aldaftar.keystore"
-        run: |
-          set -euo pipefail
-          test -n "$KEYSTORE_BASE64"
-          test -n "$STORE_PASSWORD"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_DEST"
-          test -s "$KEYSTORE_DEST"
-
-      - name: Build Release APK
-        env:
-          RELEASE_STORE_FILE: ${{ secrets.RELEASE_STORE_FILE || 'aldaftar.keystore' }}
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS || 'aldaftar' }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          bash ./gradlew assembleRelease \
-            -PRELEASE_STORE_FILE="$RELEASE_STORE_FILE" \
-            -PRELEASE_STORE_PASSWORD="$RELEASE_STORE_PASSWORD" \
-            -PRELEASE_KEY_ALIAS="$RELEASE_KEY_ALIAS" \
-            -PRELEASE_KEY_PASSWORD="$RELEASE_KEY_PASSWORD" \
-            --build-cache --stacktrace --parallel --max-workers=4 --no-daemon
-
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
@@ -236,7 +190,6 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 7
-<<<<<<< HEAD
 
   build-activator:
     name: Activator App (Random Ephemeral Signed Release)
@@ -339,5 +292,3 @@ jobs:
           path: tools/license-activator-android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 7
-=======
->>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
