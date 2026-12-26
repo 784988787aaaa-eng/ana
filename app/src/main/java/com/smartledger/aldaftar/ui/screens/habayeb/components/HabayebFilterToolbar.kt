@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.habayeb.components
 
 import androidx.activity.compose.BackHandler
+<<<<<<< HEAD
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -9,6 +10,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,9 +35,17 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+<<<<<<< HEAD
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+=======
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import com.smartledger.aldaftar.ui.theme.isDark
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -46,6 +57,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+<<<<<<< HEAD
+=======
+import androidx.compose.ui.graphics.luminance
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -56,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.data.local.entities.CustomCategory
+<<<<<<< HEAD
 import com.smartledger.aldaftar.presentation.formatters.WesternDigits
 import com.smartledger.aldaftar.ui.viewmodel.FinanceConstants
 import kotlin.math.abs
@@ -66,6 +82,11 @@ private data class CategoryRenameTarget(
     val customCat: CustomCategory?
 )
 
+=======
+import com.smartledger.aldaftar.ui.viewmodel.FinanceConstants
+import kotlin.math.abs
+
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HabayebFilterToolbar(
@@ -96,7 +117,10 @@ fun HabayebFilterToolbar(
     var isSortMenuExpanded by remember { mutableStateOf(false) }
     var activeCategoryOptions by remember { mutableStateOf<String?>(null) }
     var categoryToDelete by remember { mutableStateOf<CustomCategory?>(null) }
+<<<<<<< HEAD
     var renameTarget by remember { mutableStateOf<CategoryRenameTarget?>(null) }
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     BackHandler(enabled = activeCategoryOptions != null) {
         activeCategoryOptions = null
@@ -104,6 +128,7 @@ fun HabayebFilterToolbar(
 
     var draggedCategoryKey by remember { mutableStateOf<String?>(null) }
     var dragOffsetX by remember { mutableStateOf(0f) }
+<<<<<<< HEAD
     var totalDragMovedPx by remember { mutableStateOf(0f) }
     var pendingCustomOrder by remember { mutableStateOf<List<String>?>(null) }
     var lastOptionsKey by remember { mutableStateOf<String?>(null) }
@@ -141,6 +166,13 @@ fun HabayebFilterToolbar(
         customCategories.map { it.name } + closedCategoryName
     }
 
+=======
+    val itemPositions = remember { mutableStateMapOf<String, Float>() }
+    val itemWidths = remember { mutableStateMapOf<String, Float>() }
+
+    val isDark = MaterialTheme.isDark
+    val surfaceContainer = if (isDark) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surface
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     val neutralWhite = MaterialTheme.colorScheme.surface
     val textPrimary = MaterialTheme.colorScheme.onSurface
     val backgroundLight = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -148,11 +180,16 @@ fun HabayebFilterToolbar(
     Column(
         modifier = modifier
             .fillMaxWidth()
+<<<<<<< HEAD
             .padding(start = 6.dp, top = 0.dp, end = 6.dp, bottom = 0.dp)
+=======
+            .padding(start = 8.dp, top = 2.dp, end = 8.dp, bottom = 0.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+<<<<<<< HEAD
                 .height(48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -161,6 +198,18 @@ fun HabayebFilterToolbar(
             CustomCategoryChip(
                 selected = isAllSelected,
                 label = WesternDigits.normalize(stringResource(id = R.string.habayeb_filter_all) + " " + activeCustomersCount),
+=======
+                .height(32.dp)
+                .padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val isAllSelected = selectedCategory == null
+            val allCount = activeCustomersCount
+            CustomCategoryChip(
+                selected = isAllSelected,
+                label = stringResource(id = R.string.habayeb_filter_all) + " " + allCount,
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 activeThemeColor = activeThemeColor,
                 onClick = {
                     onCategorySelected(null)
@@ -176,8 +225,22 @@ fun HabayebFilterToolbar(
                     .weight(1f)
                     .horizontalScroll(scrollState),
                 verticalAlignment = Alignment.CenterVertically,
+<<<<<<< HEAD
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
+=======
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val fullCategoryList = remember(orderedCategories, customCategories) {
+                    val customNames = customCategories.map { it.name }
+                    val list = mutableListOf<String>()
+                    list.addAll(orderedCategories.filter { it in customNames })
+                    customNames.forEach { if (it !in list) list.add(it) }
+                    list.add(FinanceConstants.CATEGORY_CLOSED)
+                    list
+                }
+
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 fullCategoryList.forEach { categoryKey ->
                     key(categoryKey) {
                         val isClosed = categoryKey == FinanceConstants.CATEGORY_CLOSED
@@ -185,7 +248,13 @@ fun HabayebFilterToolbar(
                         val isSelected = selectedCategory == categoryKey
                         val isBeingDragged = draggedCategoryKey == categoryKey
                         val count = categoryCounts[categoryKey] ?: 0
+<<<<<<< HEAD
                         val customCat = if (!isClosed) customCategories.find { it.name == categoryKey } else null
+=======
+
+                        val isCustomCat = !isClosed
+                        val customCat = if (isCustomCat) customCategories.find { it.name == categoryKey } else null
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
                         Box(
                             modifier = Modifier
@@ -197,6 +266,7 @@ fun HabayebFilterToolbar(
                                 .graphicsLayer {
                                     if (isBeingDragged) {
                                         translationX = dragOffsetX
+<<<<<<< HEAD
                                         scaleX = 1.06f
                                         scaleY = 1.06f
                                         shadowElevation = 6f
@@ -213,10 +283,26 @@ fun HabayebFilterToolbar(
                                                     dragOffsetX = 0f
                                                     totalDragMovedPx = 0f
                                                     pendingCustomOrder = baseCustomOrder
+=======
+                                        scaleX = 1.08f
+                                        scaleY = 1.08f
+                                        shadowElevation = 8f
+                                    }
+                                }
+                                .then(
+                                    if (isCustomCat && customCat != null) {
+                                        Modifier.pointerInput(categoryKey, fullCategoryList) {
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                    draggedCategoryKey = categoryKey
+                                                    dragOffsetX = 0f
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                                 },
                                                 onDrag = { change, dragAmount ->
                                                     change.consume()
                                                     dragOffsetX += dragAmount.x
+<<<<<<< HEAD
                                                     totalDragMovedPx += abs(dragAmount.x)
 
                                                     val workingOrder = pendingCustomOrder ?: baseCustomOrder
@@ -261,18 +347,50 @@ fun HabayebFilterToolbar(
                                                     } else if (finalOrder != null && finalOrder != baseCustomOrder) {
                                                         onReorderCategories(finalOrder)
                                                     }
+=======
+
+                                                    val currentPos = (itemPositions[categoryKey] ?: 0f) + dragOffsetX
+                                                    val currentIdx = fullCategoryList.indexOf(categoryKey)
+
+                                                    fullCategoryList.forEachIndexed { targetIdx, targetKey ->
+                                                        if (targetKey != categoryKey && targetKey != FinanceConstants.CATEGORY_CLOSED) {
+                                                            val targetPos = itemPositions[targetKey] ?: 0f
+                                                            val targetWidth = itemWidths[targetKey] ?: 0f
+                                                            val targetCenter = targetPos + targetWidth / 2
+
+                                                            if (abs(currentPos - targetCenter) < targetWidth / 2) {
+                                                                if (currentIdx != targetIdx && targetIdx >= 0 && targetIdx < fullCategoryList.size - 1) {
+                                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                                    val mutable = fullCategoryList.toMutableList()
+                                                                    mutable.removeAt(currentIdx)
+                                                                    mutable.add(targetIdx, categoryKey)
+                                                                    val customOnly = mutable.filter { it != FinanceConstants.CATEGORY_CLOSED }
+                                                                    onReorderCategories(customOnly)
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                onDragEnd = {
+                                                    draggedCategoryKey = null
+                                                    dragOffsetX = 0f
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                                 },
                                                 onDragCancel = {
                                                     draggedCategoryKey = null
                                                     dragOffsetX = 0f
+<<<<<<< HEAD
                                                     totalDragMovedPx = 0f
                                                     pendingCustomOrder = null
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                                 }
                                             )
                                         }
                                     } else Modifier
                                 )
                         ) {
+<<<<<<< HEAD
                             CustomCategoryChip(
                                 selected = isSelected,
                                 label = WesternDigits.normalize("$displayName $count"),
@@ -293,6 +411,47 @@ fun HabayebFilterToolbar(
                                     }
                                 } else null
                             )
+=======
+                            if (isCustomCat) {
+                                CustomCategoryChip(
+                                    selected = isSelected,
+                                    label = "$displayName $count",
+                                    activeThemeColor = activeThemeColor,
+                                    onClick = {
+                                        if (isSelected) {
+                                            activeCategoryOptions = if (activeCategoryOptions == categoryKey) null else categoryKey
+                                        } else {
+                                            onCategorySelected(categoryKey)
+                                            activeCategoryOptions = null
+                                            onScrollToTop()
+                                        }
+                                    },
+                                    onLongClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        activeCategoryOptions = categoryKey
+                                    }
+                                )
+                            } else {
+                                CustomCategoryChip(
+                                    selected = isSelected,
+                                    label = "$displayName $count",
+                                    activeThemeColor = activeThemeColor,
+                                    onClick = {
+                                        if (isSelected) {
+                                            activeCategoryOptions = if (activeCategoryOptions == categoryKey) null else categoryKey
+                                        } else {
+                                            onCategorySelected(categoryKey)
+                                            activeCategoryOptions = null
+                                            onScrollToTop()
+                                        }
+                                    },
+                                    onLongClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        activeCategoryOptions = categoryKey
+                                    }
+                                )
+                            }
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         }
                     }
                 }
@@ -300,6 +459,7 @@ fun HabayebFilterToolbar(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+<<<<<<< HEAD
                 horizontalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 IconButton(
@@ -311,13 +471,35 @@ fun HabayebFilterToolbar(
                             .size(28.dp)
                             .clip(CircleShape)
                             .background(activeThemeColor.copy(alpha = 0.14f)),
+=======
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            onAddCategoryClick()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .background(activeThemeColor.copy(alpha = 0.12f)),
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(id = R.string.habayeb_category_add_desc),
                             tint = activeThemeColor,
+<<<<<<< HEAD
                             modifier = Modifier.size(17.dp)
+=======
+                            modifier = Modifier.size(16.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         )
                     }
                 }
@@ -327,6 +509,7 @@ fun HabayebFilterToolbar(
                     val sortBtnBg = if (isSortActive) activeThemeColor else MaterialTheme.colorScheme.surfaceVariant
                     val sortIconTint = if (isSortActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 
+<<<<<<< HEAD
                     IconButton(
                         onClick = { isSortMenuExpanded = true },
                         modifier = Modifier.size(48.dp)
@@ -334,6 +517,20 @@ fun HabayebFilterToolbar(
                         Box(
                             modifier = Modifier
                                 .size(28.dp)
+=======
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                isSortMenuExpanded = true
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(26.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(sortBtnBg),
                             contentAlignment = Alignment.Center
@@ -342,7 +539,11 @@ fun HabayebFilterToolbar(
                                 imageVector = Icons.Default.SwapVert,
                                 contentDescription = stringResource(id = R.string.filter_sort_default),
                                 tint = sortIconTint,
+<<<<<<< HEAD
                                 modifier = Modifier.size(17.dp)
+=======
+                                modifier = Modifier.size(16.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                             )
                         }
                     }
@@ -363,6 +564,7 @@ fun HabayebFilterToolbar(
             }
         }
 
+<<<<<<< HEAD
         AnimatedVisibility(
             visible = activeCategoryOptions != null,
             enter = expandVertically(
@@ -426,6 +628,25 @@ fun HabayebFilterToolbar(
         )
     }
 
+=======
+        activeCategoryOptions?.let { categoryKey ->
+            Spacer(modifier = Modifier.height(2.dp))
+            CategoryOptionsPanel(
+                categoryKey = categoryKey,
+                closedCategoryName = closedCategoryName,
+                customCategories = customCategories,
+                activeThemeColor = activeThemeColor,
+                onDismiss = { activeCategoryOptions = null },
+                onRename = onRenameCategory,
+                onRenameClosed = onRenameClosedCategory,
+                onDelete = { cat -> categoryToDelete = cat },
+                onMoveLeft = onMoveCategoryLeft,
+                onMoveRight = onMoveCategoryRight
+            )
+        }
+    }
+
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     categoryToDelete?.let { cat ->
         CategoryDeleteConfirmationDialog(
             categoryName = cat.name,

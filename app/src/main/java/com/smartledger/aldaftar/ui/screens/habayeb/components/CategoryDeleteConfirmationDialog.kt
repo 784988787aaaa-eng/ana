@@ -51,7 +51,11 @@ fun CategoryDeleteConfirmationDialog(
             ) {
                 OutlinedButton(
                     onClick = { onConfirmDelete(false); dismiss() },
+<<<<<<< HEAD
                     modifier = Modifier.fillMaxWidth().height(48.dp),
+=======
+                    modifier = Modifier.fillMaxWidth().height(42.dp),
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     shape = MizanDialogTokens.buttonShape,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     contentPadding = PaddingValues(horizontal = 12.dp)
@@ -67,7 +71,11 @@ fun CategoryDeleteConfirmationDialog(
                 }
                 Button(
                     onClick = { onConfirmDelete(true); dismiss() },
+<<<<<<< HEAD
                     modifier = Modifier.fillMaxWidth().height(48.dp),
+=======
+                    modifier = Modifier.fillMaxWidth().height(42.dp),
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     shape = MizanDialogTokens.buttonShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
@@ -86,7 +94,11 @@ fun CategoryDeleteConfirmationDialog(
                 }
                 OutlinedButton(
                     onClick = dismiss,
+<<<<<<< HEAD
                     modifier = Modifier.fillMaxWidth().height(48.dp),
+=======
+                    modifier = Modifier.fillMaxWidth().height(40.dp),
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     shape = MizanDialogTokens.buttonShape,
                     border = BorderStroke(1.dp, activeThemeColor.copy(alpha = 0.45f)),
                     contentPadding = PaddingValues(horizontal = 12.dp)

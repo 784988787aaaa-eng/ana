@@ -39,8 +39,17 @@ class FinanceApplication : Application(), Configuration.Provider {
                 com.smartledger.aldaftar.platform.security.AppSecurityManager.getInstance(this@FinanceApplication).warmupStorage()
                 BackupScheduler(this@FinanceApplication).scheduleDaily()
                 val workManager = WorkManager.getInstance(this@FinanceApplication)
+<<<<<<< HEAD
                 // Retire legacy periodic cloud license verification work on upgraded installs.
                 workManager.cancelUniqueWork(LICENSE_VERIFICATION_WORK_NAME)
+=======
+                workManager.enqueueUniquePeriodicWork(
+                    LICENSE_VERIFICATION_WORK_NAME,
+                    androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                    androidx.work.PeriodicWorkRequestBuilder<com.smartledger.aldaftar.work.LicenseVerificationWorker>(24, TimeUnit.HOURS)
+                        .setConstraints(Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build()
+                )
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 kotlinx.coroutines.delay(5_000L)
                 runCatching { container.automaticBackup.runDailyIfDue(this@FinanceApplication) }
             } catch (e: Exception) {
@@ -54,6 +63,10 @@ class FinanceApplication : Application(), Configuration.Provider {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters): ListenableWorker? =
                 when (workerClassName) {
                     TrashCleanupWorker::class.java.name -> TrashCleanupWorker(appContext, workerParameters, container.settings, container.trash)
+<<<<<<< HEAD
+=======
+                    com.smartledger.aldaftar.work.LicenseVerificationWorker::class.java.name -> com.smartledger.aldaftar.work.LicenseVerificationWorker(appContext, workerParameters)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     com.smartledger.aldaftar.work.DailyBackupWorker::class.java.name -> com.smartledger.aldaftar.work.DailyBackupWorker(appContext, workerParameters, container.automaticBackup)
                     else -> null
                 }

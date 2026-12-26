@@ -3,9 +3,12 @@ package com.smartledger.aldaftar.ui.screens.habayeb.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+<<<<<<< HEAD
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.testTag
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,13 +48,17 @@ import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 @Composable
 fun MicroAddCategoryDialog(
     activeThemeColor: Color,
+<<<<<<< HEAD
     existingCategoryNames: List<String> = emptyList(),
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
     var categoryName by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+<<<<<<< HEAD
 
     val normalizedExisting = remember(existingCategoryNames) {
         existingCategoryNames.map {
@@ -63,13 +70,20 @@ fun MicroAddCategoryDialog(
         com.smartledger.aldaftar.data.repository.HabayebCategoryDataRepository.normalizeCategoryName(trimmed) in normalizedExisting
     val canSave = trimmed.isNotBlank() && !isDuplicate
 
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     MizanAnimatedDialog(
         onDismissRequest = onDismiss
     ) { dismiss ->
         RequestFocusAndShowKeyboard(focusRequester = focusRequester, autoShow = true)
 
         val handleSave = {
+<<<<<<< HEAD
             if (canSave) {
+=======
+            val trimmed = categoryName.trim()
+            if (trimmed.isNotBlank()) {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 keyboardController?.hide()
                 onSave(trimmed)
                 dismiss()
@@ -78,6 +92,7 @@ fun MicroAddCategoryDialog(
 
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth,
+<<<<<<< HEAD
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Column(
@@ -93,11 +108,27 @@ fun MicroAddCategoryDialog(
                     onCloseClick = dismiss
                 )
 
+=======
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            MizanDialogHeader(
+                title = stringResource(R.string.habayeb_category_add_title),
+                icon = Icons.Default.Category,
+                iconTint = activeThemeColor,
+                onCloseClick = dismiss
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 OutlinedTextField(
                     value = categoryName,
                     onValueChange = { categoryName = it },
                     placeholder = { Text(stringResource(R.string.habayeb_category_add_placeholder), fontSize = 13.5.sp, fontFamily = CairoFontFamily) },
                     singleLine = true,
+<<<<<<< HEAD
                     isError = isDuplicate,
                     supportingText = if (isDuplicate) {
                         {
@@ -109,6 +140,8 @@ fun MicroAddCategoryDialog(
                             )
                         }
                     } else null,
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     textStyle = LocalTextStyle.current.copy(
                         fontSize = 14.sp,
                         fontFamily = CairoFontFamily,
@@ -120,6 +153,7 @@ fun MicroAddCategoryDialog(
                         focusedBorderColor = activeThemeColor,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                         focusedLabelColor = activeThemeColor,
+<<<<<<< HEAD
                         unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         errorBorderColor = MaterialTheme.colorScheme.error
                     ),
@@ -129,6 +163,15 @@ fun MicroAddCategoryDialog(
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .testTag("category_add_name_input")
+=======
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 )
 
                 Spacer(modifier = Modifier.height(2.dp))
@@ -136,8 +179,12 @@ fun MicroAddCategoryDialog(
                 MizanDialogActions(
                     confirmText = stringResource(R.string.habayeb_category_save),
                     onConfirm = handleSave,
+<<<<<<< HEAD
                     confirmEnabled = canSave,
                     confirmColor = activeThemeColor,
+=======
+                    confirmEnabled = categoryName.trim().isNotBlank(),
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     cancelText = stringResource(R.string.habayeb_category_cancel),
                     onCancel = dismiss
                 )

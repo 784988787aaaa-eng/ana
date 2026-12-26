@@ -44,6 +44,7 @@ class CategoryRepository(private val dao: CustomCategoryDao) {
 
     suspend fun updateCustomCategoriesOrder(categoryIds: List<Int>) {
         val current = dao.getAllCustomCategoriesDirect()
+<<<<<<< HEAD
         val distinctIds = categoryIds.distinct()
         val order = distinctIds.withIndex().associate { it.value to it.index }
         val customOrdered = current.filter { it.id in order }
@@ -54,6 +55,10 @@ class CategoryRepository(private val dao: CustomCategoryDao) {
             cat.copy(displayOrder = idx)
         }
         dao.updateCategories(normalized)
+=======
+        val order = categoryIds.withIndex().associate { it.value to it.index }
+        dao.updateCategories(current.map { c -> c.copy(displayOrder = order[c.id] ?: c.displayOrder) })
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 }
 

@@ -62,6 +62,28 @@ class UnifiedAccountSessionRepository(
         val lastGoogleAccount = googleAuth.getLastSignedInAccount()
         val storedEmail = cloudConnectionStore.email() ?: lastGoogleAccount?.email
         val isSignedIn = !storedEmail.isNullOrBlank() || lastGoogleAccount != null
+<<<<<<< HEAD
+=======
+        var licenseSnap = licenseRepository.snapshot()
+
+        // إذا كان المستخدم مسجلاً بحساب Google والترخيص غير مفعل بعد، نحاول التفعيل التلقائي إن كان الحساب مرخصاً في السحابة
+        if (isSignedIn && !storedEmail.isNullOrBlank() && !licenseSnap.isPaid) {
+            val autoActivated = runCatching {
+                licenseRepository.checkAndAutoActivateCloudAccount(storedEmail)
+            }.getOrNull()
+            if (autoActivated != null) {
+                licenseSnap = autoActivated
+            }
+        }
+
+        // إذا كان المستخدم مسجلاً بحساب Google ومعه ترخيص حساب، نحاول تحديث التحقق
+        if (isSignedIn && licenseSnap.type == LicenseType.ACCOUNT && !licenseSnap.accountCode.isNullOrBlank()) {
+            runCatching {
+                licenseSnap = licenseRepository.verifyAccountOnline()
+            }
+        }
+
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         val updatedSnap = licenseRepository.snapshot()
         val updated = UnifiedAccountSession(
             isSignedIn = isSignedIn,
@@ -91,6 +113,27 @@ class UnifiedAccountSessionRepository(
             runCatching { cloudArchiveStore.connectWithServerAuthCode(serverAuthCode) }
         }
 
+<<<<<<< HEAD
+=======
+        // 1. التحقق التلقائي والتفعيل السحابي الفوري بمجرد تسجيل الدخول بنفس الحساب المرخص
+        var finalSnap = licenseRepository.snapshot()
+        if (!email.isNullOrBlank()) {
+            val autoActivatedSnap = runCatching {
+                licenseRepository.checkAndAutoActivateCloudAccount(email)
+            }.getOrNull()
+            if (autoActivatedSnap != null) {
+                finalSnap = autoActivatedSnap
+            }
+        }
+
+        // 2. التحقق من وجود ترخيص حساب مسبق مرتبط إن وُجد
+        if (!finalSnap.isPaid && finalSnap.type == LicenseType.ACCOUNT && !finalSnap.accountCode.isNullOrBlank()) {
+            runCatching {
+                finalSnap = licenseRepository.verifyAccountOnline()
+            }
+        }
+
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         val updatedSnap = licenseRepository.snapshot()
         val newSession = UnifiedAccountSession(
             isSignedIn = true,

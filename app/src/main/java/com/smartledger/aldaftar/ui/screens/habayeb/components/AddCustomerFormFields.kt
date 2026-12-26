@@ -123,7 +123,11 @@ fun AddCustomerFormFields(
                 .testTag("customer_initial_amount_input"),
             colors = fieldColors,
             leadingIcon = {
+<<<<<<< HEAD
                 IconButton(onClick = onCalculatorClick, modifier = Modifier.size(48.dp)) {
+=======
+                IconButton(onClick = onCalculatorClick, modifier = Modifier.size(36.dp)) {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     Icon(
                         imageVector = Icons.Default.Calculate,
                         contentDescription = stringResource(id = R.string.habayeb_calculator),
@@ -162,7 +166,11 @@ fun AddCustomerFormFields(
             trailingIcon = {
                 IconButton(
                     onClick = onCalendarClick,
+<<<<<<< HEAD
                     modifier = Modifier.size(48.dp)
+=======
+                    modifier = Modifier.size(36.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 ) {
                     Icon(
                         imageVector = Icons.Default.CalendarToday,
@@ -190,7 +198,11 @@ fun AddCustomerFormFields(
                 .testTag("customer_phone_input"),
             colors = fieldColors,
             trailingIcon = {
+<<<<<<< HEAD
                 IconButton(onClick = onContactPickerClick, modifier = Modifier.size(48.dp)) {
+=======
+                IconButton(onClick = onContactPickerClick, modifier = Modifier.size(36.dp)) {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     Icon(
                         imageVector = Icons.Default.Contacts,
                         contentDescription = stringResource(id = R.string.habayeb_contact_picker),

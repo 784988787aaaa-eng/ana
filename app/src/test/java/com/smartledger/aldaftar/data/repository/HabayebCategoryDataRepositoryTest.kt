@@ -1,5 +1,6 @@
 package com.smartledger.aldaftar.data.repository
 
+<<<<<<< HEAD
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -106,4 +107,17 @@ class HabayebCategoryDataRepositoryTest {
         assertEquals("c-linked-1", linked.first().id)
         assertEquals("تجار السوق", repo.customerCategoryName("c-linked-1"))
     }
+=======
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class HabayebCategoryDataRepositoryTest {
+    @Test fun nullCategoryMapsToSingleInternalGlobalScope() {
+        assertEquals(HabayebCategoryDataRepository.GLOBAL_SCOPE_CATEGORY_ID, HabayebCategoryDataRepository.scopeCategoryId(null))
+    }
+
+    @Test fun categoryScopeIsPreserved() {
+        assertEquals(17, HabayebCategoryDataRepository.scopeCategoryId(17))
+    }
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 }

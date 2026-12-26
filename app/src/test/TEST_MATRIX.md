@@ -55,7 +55,11 @@ Run the complete `testDebugUnitTest` suite repeatedly. Any failure—especially 
 
 The keyboard contract applies only to intentional text-entry surfaces, not arbitrary windows or read-only dialogs.
 
+<<<<<<< HEAD
 Covered input surfaces (18 source components): currency rate, backup search, business profile name/phone, add customer, add/edit transaction, customer edit, customer-history search, exchange-rate entry, add/rename category, date/time dial entry, main search, license activation/token, security PIN/recovery, and trash search. (`GeneralSettingsCard` now uses 3 fixed canonical currency choices `ر.ي` / `ر.س` / `$` instead of free text.)
+=======
+Covered input surfaces (19 source components): currency rate, backup search, business profile name/phone, add customer, add/edit transaction, customer edit, customer-history search, exchange-rate entry, add/rename category, date/time dial entry, main search, license activation/token, security PIN/recovery, currency-symbol settings, and trash search.
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
 For every covered text field the contract requires:
 - explicit `keyboardOptions`;

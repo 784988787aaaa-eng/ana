@@ -71,9 +71,13 @@ object TrashJsonSerializer {
         if (valueStr.isNotBlank() && valueStr != "null") {
             try {
                 return java.math.BigDecimal(valueStr.trim())
+<<<<<<< HEAD
             } catch (e: NumberFormatException) {
                 android.util.Log.w("TrashJsonSerializer", "Invalid BigDecimal for key=$key, using fallback", e)
             }
+=======
+            } catch (_: Exception) {}
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
         return java.math.BigDecimal(fallback)
     }

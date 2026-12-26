@@ -1,10 +1,14 @@
 package com.smartledger.aldaftar.ui.screens.settings.components
 
+<<<<<<< HEAD
 import androidx.compose.foundation.BorderStroke
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+<<<<<<< HEAD
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,15 +22,34 @@ import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.domain.model.FinancialPolicy
 import com.smartledger.aldaftar.ui.screens.habayeb.utils.CurrencyConfig
 import com.smartledger.aldaftar.ui.theme.MizanTouchTarget
+=======
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import com.smartledger.aldaftar.R
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
 @Composable
 fun GeneralSettingsCard(
     currencySymbol: String,
     onCurrencySymbolChange: (String) -> Unit
 ) {
+<<<<<<< HEAD
     val context = LocalContext.current
     val currencies = remember(context) { CurrencyConfig.getCurrencies(context) }
     val selectedCanonical = FinancialPolicy.canonicalCurrencySymbol(currencySymbol)
+=======
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     ElevatedCard(
         shape = RoundedCornerShape(14.dp),
@@ -34,10 +57,15 @@ fun GeneralSettingsCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
+<<<<<<< HEAD
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.Start
+=======
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.End
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         ) {
             Text(
                 text = stringResource(R.string.settings_currency_title),
@@ -45,6 +73,7 @@ fun GeneralSettingsCard(
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 14.sp
             )
+<<<<<<< HEAD
             Spacer(modifier = Modifier.height(10.dp))
 
             Row(
@@ -105,6 +134,23 @@ fun GeneralSettingsCard(
                     }
                 }
             }
+=======
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = currencySymbol,
+                onValueChange = onCurrencySymbolChange,
+                label = { Text(stringResource(R.string.settings_currency_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                }),
+                textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Right)
+            )
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
     }
 }

@@ -391,6 +391,7 @@ fun HabayebScreen(
                     if (!viewModel.isEligibleToCreate()) {
                         viewModel.triggerLicensePrompt()
                     } else {
+<<<<<<< HEAD
                         val activeCustomCat = uiState.selectedCategory
                             ?.takeIf { it != com.smartledger.aldaftar.ui.viewmodel.FinanceConstants.CATEGORY_CLOSED }
                             ?.let { catName -> uiState.customCategories.firstOrNull { it.name == catName } }
@@ -398,6 +399,9 @@ fun HabayebScreen(
                             initialCategoryId = activeCustomCat?.id,
                             initialCategoryName = activeCustomCat?.name
                         )
+=======
+                        activeDialogState = HabayebDialogState.AddCustomer
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     }
                 },
                 onAddTransactionForCustomer = { c ->

@@ -5,6 +5,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 class LicenseStore(context: Context) {
+<<<<<<< HEAD
     private val appContext = context.applicationContext ?: context
 
     @Volatile
@@ -54,6 +55,20 @@ class LicenseStore(context: Context) {
         private const val TAG = "LicenseStore"
         private const val PREFS_NAME = "smartledger_license_v1"
         private const val FALLBACK_PREFS_NAME = "smartledger_license_fallback_v1"
+=======
+    private val prefs by lazy {
+        runCatching {
+            EncryptedSharedPreferences.create(
+                context.applicationContext,
+                "smartledger_license_v1",
+                MasterKey.Builder(context.applicationContext).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        }.getOrElse {
+            context.applicationContext.getSharedPreferences("smartledger_license_v1", Context.MODE_PRIVATE)
+        }
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 
     var token: String?
@@ -115,7 +130,11 @@ class LicenseStore(context: Context) {
         trialEndsAt = 0L
         maxDevices = 1
         lastVerifiedAt = 0L
+<<<<<<< HEAD
         // Keep lastSeenAt monotonic across sign-out to prevent clock-rollback bypass on trial licenses.
+=======
+        lastSeenAt = 0L
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         serverRevoked = false
         revocationReason = null
         revocationMessage = null

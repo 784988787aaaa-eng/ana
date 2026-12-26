@@ -7,10 +7,14 @@ import com.smartledger.aldaftar.ui.state.CustomerUiState
 
 sealed interface HabayebDialogState {
     object None : HabayebDialogState
+<<<<<<< HEAD
     data class AddCustomer(
         val initialCategoryId: Int? = null,
         val initialCategoryName: String? = null
     ) : HabayebDialogState
+=======
+    object AddCustomer : HabayebDialogState
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     data class AddTransaction(
         val customer: HabayebCustomer,
         val defaultType: String = TransactionType.OWED_BY_THEM.value,

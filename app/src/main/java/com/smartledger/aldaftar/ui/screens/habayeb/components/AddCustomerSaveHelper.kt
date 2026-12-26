@@ -25,8 +25,12 @@ data class AddCustomerFormData(
     val applyExchangeRate: Boolean,
     val selectedCalendar: Calendar,
     val settingsRate: BigDecimal,
+<<<<<<< HEAD
     val isDuplicateName: Boolean,
     val categoryId: Int? = null
+=======
+    val isDuplicateName: Boolean
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 )
 
 object AddCustomerSaveHelper {
@@ -100,8 +104,12 @@ object AddCustomerSaveHelper {
                         phone = phoneStr.trim(),
                         notes = notesStr.trim(),
                         createdAt = transactionTimestamp,
+<<<<<<< HEAD
                         initialType = currentType,
                         categoryId = formData.categoryId
+=======
+                        initialType = currentType
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     )
                     val exchangeRateBd = if (isForeignSelected && applyExchangeRate) {
                         settingsRate

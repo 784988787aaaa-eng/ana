@@ -28,7 +28,11 @@ class CloudArchiveStore(context: Context) {
     private val connection = CloudConnectionStore(appContext)
 
     companion object {
+<<<<<<< HEAD
         private const val BACKUP_FOLDER_NAME = com.smartledger.aldaftar.data.backup.PublicBackupStore.ROOT_FOLDER
+=======
+        private const val BACKUP_FOLDER_NAME = "الدفتر الذكي برو"
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         private const val DRIVE_SCOPE_FULL = "oauth2:https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata"
         private const val DRIVE_SCOPE_FILE = "oauth2:https://www.googleapis.com/auth/drive.file"
     }
@@ -216,6 +220,7 @@ class CloudArchiveStore(context: Context) {
                     connection.saveFolderId(folderId)
                     return folderId
                 }
+<<<<<<< HEAD
             } else {
                 throw CloudOperationException(
                     statusCode = code,
@@ -234,6 +239,10 @@ class CloudArchiveStore(context: Context) {
                 cause = e
             )
         } finally {
+=======
+            }
+        } catch (_: Exception) {} finally {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             conn.disconnect()
         }
 
@@ -473,9 +482,13 @@ class CloudArchiveStore(context: Context) {
                 if (code in 200..299 || code == 404) {
                     count++
                 }
+<<<<<<< HEAD
             } catch (e: Exception) {
                 android.util.Log.w("CloudArchiveStore", "Drive delete failed for fileId=$fileId", e)
             } finally {
+=======
+            } catch (_: Exception) {} finally {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 conn.disconnect()
             }
         }

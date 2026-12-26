@@ -229,6 +229,7 @@ class HabayebFinanceViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, 
             getApplication<Application>().getString(com.smartledger.aldaftar.R.string.category_system_closed))
 
+<<<<<<< HEAD
     fun renameClosedCategory(newName: String) {
         viewModelScope.launch {
             val result = categoryUseCase.renameClosedCategory(newName)
@@ -291,19 +292,37 @@ class HabayebFinanceViewModel(
             val customOnly = customCategoriesState.value.sortedBy { it.displayOrder }
             val id = customOnly.firstOrNull { it.name == categoryName }?.id ?: return@launch
             categoryUseCase.moveCategoryRight(customOnly.map { it.id }, id)
+=======
+    fun renameClosedCategory(newName: String) { viewModelScope.launch { categoryUseCase.renameClosedCategory(newName) } }
+    fun saveCustomCategory(name: String) { viewModelScope.launch { categoryUseCase.saveCustomCategory(name) } }
+    fun renameCustomCategory(category: CustomCategory, newName: String) { viewModelScope.launch { categoryUseCase.renameCustomCategory(category, newName) } }
+    fun deleteCustomCategoryWithChoice(category: CustomCategory, deleteLinked: Boolean) { viewModelScope.launch { categoryUseCase.deleteCustomCategoryWithChoice(category, deleteLinked) } }
+    fun moveCategoryLeft(categoryName: String) {
+        viewModelScope.launch {
+            val list = categoriesRepository.getAllCustomCategoriesDirect().sortedBy { it.displayOrder }
+            val id = list.firstOrNull { it.name == categoryName }?.id ?: return@launch
+            categoryUseCase.moveCategoryLeft(list.map { it.id }, id)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
     }
 
     fun moveCategoryRight(categoryName: String) {
         viewModelScope.launch {
+<<<<<<< HEAD
             val customOnly = customCategoriesState.value.sortedBy { it.displayOrder }
             val id = customOnly.firstOrNull { it.name == categoryName }?.id ?: return@launch
             categoryUseCase.moveCategoryLeft(customOnly.map { it.id }, id)
+=======
+            val list = categoriesRepository.getAllCustomCategoriesDirect().sortedBy { it.displayOrder }
+            val id = list.firstOrNull { it.name == categoryName }?.id ?: return@launch
+            categoryUseCase.moveCategoryRight(list.map { it.id }, id)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
     }
 
     fun reorderCategories(newList: List<String>) {
         viewModelScope.launch {
+<<<<<<< HEAD
             val all = customCategoriesState.value.ifEmpty {
                 categoriesRepository.getAllCustomCategoriesDirect().filter { !it.isSystemClosed }
             }
@@ -311,6 +330,11 @@ class HabayebFinanceViewModel(
             if (ids.isNotEmpty()) {
                 categoryUseCase.reorderCategories(ids)
             }
+=======
+            val all = categoriesRepository.getAllCustomCategoriesDirect()
+            val ids = newList.mapNotNull { name -> all.firstOrNull { it.name == name }?.id }
+            categoryUseCase.reorderCategories(ids)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
     }
 
@@ -455,10 +479,18 @@ class HabayebFinanceViewModel(
             emitScrollToAccount(customerId)
             return@withContext true
         }
+<<<<<<< HEAD
         val createdTxId = transactionUseCase.addHabayebTransactionReturningId(
             customerId, type, amount, desc, timestamp, editingTxId, linkedMainTxId, isForeign, currencyCode,
             foreignAmount, exchangeRate, isRateCalculated, equivalentAmount, historicalOrCurrentBase
         ) ?: return@withContext false
+=======
+        val created = transactionUseCase.addHabayebTransaction(
+            customerId, type, amount, desc, timestamp, editingTxId, linkedMainTxId, isForeign, currencyCode,
+            foreignAmount, exchangeRate, isRateCalculated, equivalentAmount, historicalOrCurrentBase
+        )
+        if (!created) return@withContext false
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         resetFiltersToDefault(resetCategory = false)
         VibrationHelper.triggerSuccessVibration(getApplication())
         emitScrollToAccount(customerId)
@@ -472,8 +504,13 @@ class HabayebFinanceViewModel(
                     val allTxs = habayebRepository.getTransactionsForCustomerDirect(customerId)
                     val profile = businessProfileRepository.profileFlow.first()
                     val bName = profile?.name?.takeIf { it.isNotBlank() }
+<<<<<<< HEAD
                     val newTx = allTxs.firstOrNull { it.id == createdTxId } ?: HabayebTransaction(
                         id = createdTxId,
+=======
+                    val newTx = allTxs.maxByOrNull { it.timestamp } ?: HabayebTransaction(
+                        id = "tx_${System.currentTimeMillis()}",
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                         customerId = customerId,
                         type = type,
                         amount = amount,
@@ -517,9 +554,13 @@ class HabayebFinanceViewModel(
                         channels = channels
                     )
                 }
+<<<<<<< HEAD
             } catch (e: Exception) {
                 android.util.Log.w("HabayebFinanceVM", "Failed to enqueue auto-communication notice", e)
             }
+=======
+            } catch (_: Exception) {}
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         }
 
         true

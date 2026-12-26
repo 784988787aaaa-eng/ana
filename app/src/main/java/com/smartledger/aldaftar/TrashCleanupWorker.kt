@@ -67,7 +67,11 @@ class TrashCleanupWorker(
             Log.w(TAG, "تعذر الوصول المؤقت إلى التخزين", e)
             Result.retry()
         } catch (e: Exception) {
+<<<<<<< HEAD
             Log.e(TAG, "فشل تنظيف سلة المحذوفات", e)
+=======
+            Log.e(TAG, "فشل تنظيف سلة المهملات", e)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             Result.failure()
         }
     }

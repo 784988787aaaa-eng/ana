@@ -134,11 +134,15 @@ object MasterBookletPdfEngine {
                     totalPagesInDryRun = dryCtx.currentPageNumber - 1
                 } finally {
                     dryCtx?.closeSafely() ?: run {
+<<<<<<< HEAD
                         try {
                             dryDoc.close()
                         } catch (t: Throwable) {
                             android.util.Log.w("MasterBookletPdfEngine", "Failed to close dry-run PDF document", t)
                         }
+=======
+                        try { dryDoc.close() } catch (t: Throwable) {}
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                     }
                 }
             }
@@ -195,11 +199,15 @@ object MasterBookletPdfEngine {
                 file
             } finally {
                 realCtx?.closeSafely() ?: run {
+<<<<<<< HEAD
                     try {
                         pdfDocument.close()
                     } catch (t: Throwable) {
                         android.util.Log.w("MasterBookletPdfEngine", "Failed to close PDF document", t)
                     }
+=======
+                    try { pdfDocument.close() } catch (t: Throwable) {}
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 }
             }
 

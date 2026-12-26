@@ -15,7 +15,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+<<<<<<< HEAD
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+=======
+import androidx.compose.material.icons.filled.ArrowBack
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.HorizontalDivider
@@ -59,6 +63,7 @@ fun CustomerCategoryPickerSection(
             IconButton(
                 onClick = onBack,
                 modifier = Modifier
+<<<<<<< HEAD
                     .size(48.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
             ) {
@@ -67,6 +72,16 @@ fun CustomerCategoryPickerSection(
                     contentDescription = stringResource(R.string.context_menu_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp)
+=======
+                    .size(32.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f), CircleShape)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = stringResource(R.string.context_menu_back),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(16.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                 )
             }
             Text(

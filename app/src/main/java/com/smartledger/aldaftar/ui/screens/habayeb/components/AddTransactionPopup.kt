@@ -274,10 +274,16 @@ fun AddTransactionPopup(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .fillMaxWidth()
+<<<<<<< HEAD
                     .widthIn(max = MizanDialogTokens.maxWidth)
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(2.dp)
+=======
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             ) {
                 Crossfade(
                     targetState = showRateSetupOverlay,
@@ -346,6 +352,10 @@ fun AddTransactionPopup(
                                     onClick = onDismiss,
                                     modifier = Modifier
                                         .align(Alignment.CenterStart)
+<<<<<<< HEAD
+=======
+                                        .size(36.dp)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                         .focusProperties { canFocus = false }
                                 ) {
                                     Icon(
@@ -371,11 +381,15 @@ fun AddTransactionPopup(
                                 dynamicThemeColor = dynamicThemeColor,
                                 amountFocusRequester = amountFocusRequester,
                                 descFocusRequester = descFocusRequester,
+<<<<<<< HEAD
                                 onOpenCalculator = {
                                     focusManager.clearFocus()
                                     softwareKeyboardController?.hide()
                                     showCalculator = true
                                 },
+=======
+                                onOpenCalculator = { showCalculator = true },
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
                                 onOpenDatePicker = { showCustomDatePicker = true },
                                 onDone = {
                                     focusManager.clearFocus()

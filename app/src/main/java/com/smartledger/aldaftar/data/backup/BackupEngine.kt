@@ -111,6 +111,7 @@ class BackupEngine(
         require(sha256(payload).equals(envelope.getString("payloadSha256"), ignoreCase = true)) { "سلامة النسخة غير صحيحة" }
         val root = JSONObject(String(payload, StandardCharsets.UTF_8))
         validatePayload(root)
+<<<<<<< HEAD
         // Protect the currently installed state before any destructive restore without
         // overwriting the user's existing daily automatic backup file.
         runCatching {
@@ -119,6 +120,11 @@ class BackupEngine(
         }.onFailure { err ->
             android.util.Log.w("BackupEngine", "Failed to write pre-restore safety snapshot", err)
         }
+=======
+        // Protect the currently installed state before any destructive restore.
+        // Only write a pre-restore safety snapshot if there is existing data or if an automatic file path is expected.
+        runCatching { createAutomatic() }
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         val restored = rootToDatabase(root)
         return restored
     }

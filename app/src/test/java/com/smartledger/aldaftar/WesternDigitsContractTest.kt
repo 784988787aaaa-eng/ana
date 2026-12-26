@@ -93,7 +93,11 @@ class WesternDigitsContractTest {
     }
 
     @Test
+<<<<<<< HEAD
     fun licenseDialogUsesLocalOfflineLicensingOnly() {
+=======
+    fun licenseDialogDefaultsToLocalLicensingFirst() {
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
         val root = projectRoot()
         val licenseDialogFile = File(
             root,
@@ -102,10 +106,20 @@ class WesternDigitsContractTest {
         assertTrue("Missing LicenseDialog.kt", licenseDialogFile.exists())
         val content = licenseDialogFile.readText()
 
+<<<<<<< HEAD
         assertTrue(content.contains("license_local_token_input"))
         assertTrue(content.contains("license_activate_local_btn"))
         assertTrue(content.contains("license_copy_device_code_btn"))
         assertFalse("Cloud licensing tab must be removed", content.contains("license_tab_cloud_btn"))
         assertFalse("Cloud licensing mode must be removed", content.contains("MODE_CLOUD"))
+=======
+        assertTrue(content.contains("private const val MODE_LOCAL = 0"))
+        assertTrue(content.contains("private const val MODE_CLOUD = 1"))
+        assertTrue(content.contains("mutableIntStateOf(MODE_LOCAL)"))
+
+        val localTabIdx = content.indexOf("license_tab_local_btn")
+        val cloudTabIdx = content.indexOf("license_tab_cloud_btn")
+        assertTrue("Expected both mode tab testTags", localTabIdx in 0 until cloudTabIdx)
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     }
 }

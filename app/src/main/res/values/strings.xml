@@ -307,6 +307,7 @@
     <string name="habayeb_category_save">حفظ</string>
     <string name="habayeb_category_add_title">إنشاء تصنيف جديد</string>
     <string name="habayeb_category_add_placeholder">الأصدقاء، العمال، الجمعيات</string>
+<<<<<<< HEAD
     <string name="habayeb_category_error_duplicate">يوجد تصنيف بهذا الاسم بالفعل</string>
     <string name="habayeb_category_error_reserved">هذا الاسم محجوز للتصنيف الافتراضي</string>
     <string name="habayeb_category_error_empty">يرجى إدخال اسم التصنيف</string>
@@ -316,6 +317,8 @@
     <string name="habayeb_category_count_label">%1$d حساب</string>
     <string name="habayeb_category_saved">تم حفظ التصنيف</string>
     <string name="habayeb_category_renamed">تم تعديل اسم التصنيف</string>
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 
     <!-- ============================================================================== -->
     <!-- 05. التقارير والتصدير (Reports, PDF Engine & CSV Generation)                      -->
@@ -455,6 +458,39 @@
 
     <string name="drawer_security_label">قفل التطبيق والأمان</string>
     <string name="drawer_backup_label1">النسخ الاحتياطي والاسترداد</string>
+<<<<<<< HEAD
+=======
+    <string name="drawer_admin_licenses_label">إدارة التراخيص</string>
+    <string name="admin_auth_title">إدارة التراخيص (خاص بالإدارة)</string>
+    <string name="admin_auth_subtitle">نافذة الإدارة مقفلة ومحمية. يرجى إدخال رمز الوصول المصرح به للمتابعة.</string>
+    <string name="admin_auth_code_label">رمز الدخول للإدارة</string>
+    <string name="admin_auth_code_hint">أدخل رمز الإدارة السري</string>
+    <string name="admin_auth_unlock_button">فتح لوحة الإدارة</string>
+    <string name="admin_auth_cancel_button">إلغاء</string>
+    <string name="admin_manager_title">لوحة إدارة التراخيص</string>
+    <string name="admin_manager_subtitle">إصدار وتوقيع التراخيص المشفرة محلياً وسحابياً وإدارة سجل المشتركين</string>
+    <string name="admin_tab_new_license">إصدار ترخيص جديد</string>
+    <string name="admin_tab_registry">سجل التراخيص الصادرة</string>
+    <string name="admin_field_account_code">كود الحساب أو معرف الجهاز</string>
+    <string name="admin_field_customer_email">البريد الإلكتروني للعميل</string>
+    <string name="admin_field_customer_name">اسم العميل أو المحل التجاري</string>
+    <string name="admin_field_license_type">نوع الترخيص</string>
+    <string name="admin_type_full">ترخيص شامل (محلي + سحابي)</string>
+    <string name="admin_type_local">ترخيص محلي (أوفلاين بدون إنترنت)</string>
+    <string name="admin_type_account">ترخيص سحابي (حساب متصل)</string>
+    <string name="admin_plan_lifetime">مدى الحياة (دائم)</string>
+    <string name="admin_plan_trial">تجريبي (محدد بأيام)</string>
+    <string name="admin_field_trial_days">عدد أيام التجربة</string>
+    <string name="admin_field_max_devices">أقصى عدد للأجهزة</string>
+    <string name="admin_field_notes">ملاحظات إضافية (اختياري)</string>
+    <string name="admin_btn_generate">توليد وتوقيع الترخيص 🔐</string>
+    <string name="admin_btn_paste">لصق</string>
+    <string name="admin_btn_current_device">جهازي الحالي</string>
+    <string name="admin_issued_title">تم إصدار وتوقيع الترخيص بنجاح!</string>
+    <string name="admin_btn_copy_token">نسخ الرمز المشفر</string>
+    <string name="admin_btn_share_whatsapp">مشاركة عبر واتساب</string>
+    <string name="admin_btn_activate_now">تفعيل هذا الجهاز بالترخيص</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="drawer_business_profile_label">بيانات النشاط التجاري</string>
     <string name="settings_title">الإعدادات العامة</string>
     <string name="settings_subtitle">تهيئة العملات، المزامنة السحابية وقفل الأمان</string>
@@ -661,7 +697,11 @@
     <string name="biz_toast_logo_failed">فشل تحميل الصورة</string>
     <string name="backup_reminder_title">تأمين وحفظ البيانات 🔒</string>
     <string name="biz_zoom_and_pan">تقريب وتحريك الصورة:</string>
+<<<<<<< HEAD
     <string name="backup_folder_name">الدفتر الذكي برو</string>
+=======
+    <string name="backup_folder_name">الدفتر الذكي</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="export_backup_title">تصدير ومشاركة الاحتياطي (WhatsApp / Drive)</string>
     <string name="export_backup_chooser">تصدير ومشاركة النسخة الاحتياطية</string>
     <string name="export_backup_failed">فشل تصدير الملف: %1$s</string>
@@ -772,7 +812,10 @@
     <string name="calc_title">الحاسبة</string>
     <string name="calc_invalid_expression">المعادلة غير مكتملة</string>
     <string name="calc_default_zero">0</string>
+<<<<<<< HEAD
     <string name="calc_ok_label">إدخال</string>
+=======
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="habayeb_confirm_exchange_rate_question">متأكد من سعر الصرف؟</string>
     <string name="habayeb_exchange_rate_hint_text">يمكنك في أي لحظة تغيير سعر الصرف من إعدادات العملة.</string>
     <string name="habayeb_enter_exchange_rate_usd">أدخل سعر الصرف ($)</string>
@@ -898,15 +941,26 @@
     <string name="excel_totals_icon">📊 %1$s</string>
     <string name="excel_foreign_icon">💱 %1$s</string>
     <string name="excel_account_phone_format">%1$s (📱 %2$s)</string>
+<<<<<<< HEAD
     <string name="license_trial_ended">انتهت الحصة المجانية. فعّل النسخة الكاملة للمتابعة.</string>
     <string name="settings_signature_unavailable">غير متوفر</string>
     <string name="drawer_license_active">✓ النسخة الكاملة مفعّلة</string>
     <string name="drawer_license_label">تفعيل النسخة الكاملة</string>
+=======
+    <string name="license_trial_ended">انتهت التجربة المجانية. فعّل ترخيصًا للمتابعة.</string>
+    <string name="settings_signature_unavailable">غير متوفر</string>
+    <string name="drawer_license_active">✓ الترخيص مفعل</string>
+    <string name="drawer_license_label">الترخيص والتفعيل</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="drawer_privacy_policy_label">سياسة الخصوصية</string>
     <string name="privacy_policy_title">سياسة الخصوصية</string>
     <string name="privacy_policy_offline_badge">متاح محلياً بدون إنترنت 🔒</string>
     <string name="privacy_policy_close">إغلاق</string>
+<<<<<<< HEAD
     <string name="license_whatsapp_request_help">طلب تفعيل النسخة الكاملة عبر واتساب</string>
+=======
+    <string name="license_whatsapp_request_help">طلب ترخيص أو مساعدة عبر واتساب</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="report_scope_display_icon">📋 %1$s</string>
 
     <string name="toast_trash_emptied">تم إفراغ سلة المحذوفات بنجاح</string>
@@ -917,6 +971,7 @@
     <string name="currency_exchange_toggle_desc">تبديل اتجاه سعر الصرف</string>
     <string name="sec_desc_toggle_pin_visibility">إظهار أو إخفاء رمز المرور</string>
     <string name="currency_update_future_only_title_default">المعاملات الجديدة فقط (افتراضياً)</string>
+<<<<<<< HEAD
     <string name="license_title_lifetime">النسخة الكاملة مفعّلة</string>
     <string name="license_title_active">التفعيل نشط</string>
     <string name="license_title_expired">انتهت صلاحية التفعيل السابق</string>
@@ -927,10 +982,22 @@
     <string name="license_subtitle_inactive">فعّل النسخة الكاملة لفتح جميع المزايا بلا حدود</string>
     <string name="license_toast_device_code_copied">تم نسخ رمز الجهاز</string>
     <string name="license_toast_token_pasted">تم لصق الرمز وتنظيفه تلقائياً</string>
+=======
+    <string name="license_title_lifetime">ترخيص مدى الحياة</string>
+    <string name="license_title_trial_active">ترخيص تجريبي نشط</string>
+    <string name="license_title_trial_expired">انتهت الفترة التجريبية</string>
+    <string name="license_title_verification_required">يلزم تأكيد الترخيص</string>
+    <string name="license_title_revoked">تعذر اعتماد الترخيص</string>
+    <string name="license_title_activate">التفعيل والترخيص</string>
+    <string name="license_subtitle_active">نسختك مفعلة ومحمية بالكامل</string>
+    <string name="license_subtitle_inactive">فعّل نسختك لفتح كافة المزايا بلا حدود</string>
+    <string name="license_toast_device_code_copied">تم نسخ رمز الجهاز</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="license_continue_later">متابعة لاحقاً</string>
     <string name="license_device_alert_title">تنبيه تعدد الأجهزة</string>
     <string name="license_re_sign_in">إعادة تسجيل الدخول</string>
     <string name="license_tab_account">الحساب السحابي</string>
+<<<<<<< HEAD
     <string name="license_tab_local_token">تفعيل برمز</string>
     <string name="license_google_sign_in_hint">سجّل الدخول بحساب Google لمزامنة وتفعيل نسختك الكاملة تلقائياً.</string>
     <string name="license_google_sign_in_btn">تسجيل الدخول بحساب Google</string>
@@ -953,10 +1020,33 @@
     <string name="license_copy_desc">نسخ رمز الجهاز</string>
     <string name="license_status_lifetime_active">النسخة الكاملة مفعّلة (مدى الحياة)</string>
     <string name="license_status_legacy_active">التفعيل الحالي نشط</string>
+=======
+    <string name="license_tab_local_token">التفعيل المحلي</string>
+    <string name="license_google_sign_in_hint">سجّل الدخول بحساب Google لمزامنة وتفعيل ترخيصك السحابي تلقائياً.</string>
+    <string name="license_google_sign_in_btn">تسجيل الدخول بحساب Google</string>
+    <string name="license_google_connected_fallback">حساب Google متصل</string>
+    <string name="license_account_needs_activation">الحساب جاهز للتفعيل لأول مرة</string>
+    <string name="license_account_awaiting_cloud">الحساب متصل وبانتظار التفعيل السحابي</string>
+    <string name="license_sign_out">تسجيل الخروج</string>
+    <string name="license_check_cloud_btn">التحقق من الترخيص السحابي</string>
+    <string name="license_enter_code_first_time">أدخل كود التفعيل لتنشيط حسابك لأول مرة:</string>
+    <string name="license_enter_code_link_account">أو أدخل كود التفعيل لربط الترخيص بهذا الحساب:</string>
+    <string name="license_activation_code_label">كود التفعيل السحابي</string>
+    <string name="license_activation_code_placeholder">أدخل كود التفعيل هنا...</string>
+    <string name="license_activate_account_btn">تفعيل الحساب الآن</string>
+    <string name="license_local_token_label">كود الترخيص المحلي (SLK1)</string>
+    <string name="license_local_token_placeholder">الصق كود الترخيص أو استورد ملف (.slic)</string>
+    <string name="license_activate_token_btn">تفعيل النسخة الكاملة</string>
+    <string name="license_device_code_label">رمز الجهاز</string>
+    <string name="license_copy_desc">نسخ رمز الجهاز</string>
+    <string name="license_status_lifetime_active">ترخيص دائم (مدى الحياة)</string>
+    <string name="license_status_trial_active">ترخيص تجريبي نشط</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
     <string name="license_remaining_days">متبقي %1$d يوماً</string>
     <string name="license_account_prefix">الحساب: %1$s</string>
     <string name="license_account_code_prefix">كود الحساب: %1$s</string>
     <string name="license_max_devices_prefix">الأجهزة المسموحة: %1$d</string>
+<<<<<<< HEAD
     <string name="license_active_protection_note">جميع العمليات والدفاتر غير محدودة ومحمية على هذا الجهاز، وبياناتك ملك لك دائماً.</string>
     <string name="license_whatsapp_unavailable">تعذر فتح تطبيق واتساب على هذا الجهاز</string>
     <string name="license_paste_from_clipboard">لصق من الحافظة</string>
@@ -1004,4 +1094,17 @@
     <string name="biz_desc_pick_country_code">اختر مفتاح الدولة</string>
     <string name="habayeb_category_desc_move_right">تحريك لليمين</string>
     <string name="habayeb_category_desc_move_left">تحريك لليسار</string>
+=======
+    <string name="license_active_protection_note">جميع العمليات والدفاتر غير محدودة ومحمية على هذا الجهاز.</string>
+    <string name="license_whatsapp_unavailable">تعذر فتح تطبيق واتساب على هذا الجهاز</string>
+    <string name="license_paste_from_clipboard">لصق الكود</string>
+    <string name="license_import_slic_btn">استيراد ملف (.slic)</string>
+    <string name="license_whatsapp_local_request">طلب التفعيل عبر واتساب</string>
+    <string name="license_local_plan_lifetime">دائم (مدى الحياة)</string>
+    <string name="license_local_plan_trial">تجريبي مؤقت</string>
+    <string name="license_local_request_type_label">اختر الباقة المطلوبة:</string>
+    <string name="license_toast_clipboard_empty">الحافظة فارغة</string>
+    <string name="license_toast_slic_empty">ملف الترخيص فارغ أو غير صالح</string>
+    <string name="license_toast_slic_read_failed">تعذر قراءة ملف الترخيص</string>
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
 </resources>

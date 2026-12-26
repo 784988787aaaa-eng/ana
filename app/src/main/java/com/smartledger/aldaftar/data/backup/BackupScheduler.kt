@@ -36,7 +36,11 @@ class BackupScheduler(private val context: Context) {
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             WORK_NAME,
+<<<<<<< HEAD
             ExistingPeriodicWorkPolicy.KEEP,
+=======
+            ExistingPeriodicWorkPolicy.UPDATE,
+>>>>>>> b9fc9b943399dcfaa8d8de6a47a0fbd3b155f6c4
             request
         )
     }
