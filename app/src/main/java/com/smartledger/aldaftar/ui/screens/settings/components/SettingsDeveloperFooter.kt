@@ -57,7 +57,7 @@ fun SettingsDeveloperFooter(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(3.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Surface(
             onClick = { showPrivacyPolicyDialog = true },
@@ -66,7 +66,7 @@ fun SettingsDeveloperFooter(
         ) {
             Text(
                 text = stringResource(id = R.string.drawer_privacy_policy_label),
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                 textDecoration = TextDecoration.Underline,

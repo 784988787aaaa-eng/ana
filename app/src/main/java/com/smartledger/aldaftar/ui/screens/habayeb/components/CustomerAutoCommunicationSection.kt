@@ -138,7 +138,7 @@ fun CustomerAutoCommunicationSection(
                         )
                         Text(
                             text = if (isWaActive) "●" else "○",
-                            fontSize = 9.sp,
+                            fontSize = 10.sp,
                             color = if (isWaActive) WhatsAppBrandGreen else MaterialTheme.colorScheme.outline
                         )
                     }
@@ -187,7 +187,7 @@ fun CustomerAutoCommunicationSection(
                         )
                         Text(
                             text = if (isSmsActive) "●" else "○",
-                            fontSize = 9.sp,
+                            fontSize = 10.sp,
                             color = if (isSmsActive) activeThemeColor else MaterialTheme.colorScheme.outline
                         )
                     }

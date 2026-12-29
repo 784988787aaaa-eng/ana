@@ -369,7 +369,7 @@ private fun RecurringActionsRow(
                     modifier = Modifier.size(13.dp),
                     tint = MaterialTheme.colorScheme.error
                 )
-                Spacer(modifier = Modifier.width(3.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = stringResource(id = R.string.habayeb_recurring_btn_stop_short),
                     fontSize = 12.sp,

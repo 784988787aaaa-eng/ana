@@ -211,7 +211,7 @@ fun WelcomeOnboardingDialog(
 
                 Text(
                     text = stringResource(id = R.string.onboarding_slogan).replace("🏠 ", ""),
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = primaryColor,
                     textAlign = TextAlign.Center,
@@ -360,14 +360,14 @@ private fun OnboardingFeatureCard(
             ) {
                 Text(
                     text = title,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp,
                     fontWeight = FontWeight.Normal

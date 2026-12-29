@@ -136,7 +136,7 @@ fun PasscodeKeypadContent(
                         if (isErrorOrLockout) com.smartledger.aldaftar.ui.theme.SecurityErrorContainer.copy(alpha = 0.18f)
                         else Color.White.copy(alpha = 0.06f)
                     )
-                    .padding(horizontal = 16.dp, vertical = 5.dp)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = subtitleText,
@@ -194,7 +194,7 @@ fun PasscodeKeypadContent(
                 Text(
                     text = stringResource(id = R.string.lock_forgot_pin),
                     fontFamily = CairoFontFamily,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = BrandSecondary,
                     modifier = Modifier

@@ -138,7 +138,7 @@ fun ExchangeRateModifyDialog(
                                     ) {
                                         Text(
                                             text = stringResource(id = R.string.habayeb_activate_exchange),
-                                            fontSize = 11.5.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = CairoFontFamily,
                                             color = MaterialTheme.colorScheme.onTertiary
@@ -161,7 +161,7 @@ fun ExchangeRateModifyDialog(
                                     ) {
                                         Text(
                                             text = stringResource(id = R.string.habayeb_deactivate_exchange),
-                                            fontSize = 11.5.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = CairoFontFamily,
                                             color = MaterialTheme.colorScheme.onError

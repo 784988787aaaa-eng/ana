@@ -84,7 +84,7 @@ fun TransactionRowDateSection(
                 color = activeThemeColor,
                 modifier = Modifier
                     .background(activeThemeColor.copy(alpha = 0.08f), RoundedCornerShape(3.dp))
-                    .padding(horizontal = 3.dp, vertical = 0.5.dp)
+                    .padding(horizontal = 4.dp, vertical = 0.5.dp)
             )
             if (hasActiveRecurring) {
                 Spacer(modifier = Modifier.width(2.dp))
@@ -123,7 +123,7 @@ fun TransactionRowDateSection(
 
         Text(
             text = annotatedDate,
-            fontSize = 8.5.sp,
+            fontSize = 10.sp,
             fontFamily = CairoFontFamily,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
             textAlign = TextAlign.Center,
@@ -133,7 +133,7 @@ fun TransactionRowDateSection(
 
         Text(
             text = cached.timeStr,
-            fontSize = 7.5.sp,
+            fontSize = 9.sp,
             fontFamily = CairoFontFamily,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
             color = mizanColors.contentSecondary,
@@ -165,7 +165,7 @@ fun TransactionRowDetailsSection(
     ) {
         Text(
             text = stringResource(id = cached.typeResId),
-            fontSize = 8.5.sp,
+            fontSize = 10.sp,
             fontFamily = CairoFontFamily,
             color = cached.indicatorColor,
             fontWeight = FontWeight.Bold,
@@ -174,7 +174,7 @@ fun TransactionRowDetailsSection(
 
         Text(
             text = cached.cleanDescription.ifEmpty { stringResource(id = R.string.habayeb_no_notes) },
-            fontSize = 10.5.sp,
+            fontSize = 11.sp,
             fontFamily = CairoFontFamily,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -196,11 +196,11 @@ fun TransactionRowDetailsSection(
                         modifier = Modifier
                             .background(mizanColors.alertGoldBackground, RoundedCornerShape(3.dp))
                             .border(0.5.dp, mizanColors.alertGoldBorder, RoundedCornerShape(3.dp))
-                            .padding(horizontal = 3.dp, vertical = 0.5.dp)
+                            .padding(horizontal = 4.dp, vertical = 0.5.dp)
                     ) {
                         Text(
                             text = stringResource(id = R.string.habayeb_recurring_source),
-                            fontSize = 7.5.sp,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             maxLines = 1,
@@ -213,11 +213,11 @@ fun TransactionRowDetailsSection(
                         modifier = Modifier
                             .background(mizanColors.infoBlueBackground, RoundedCornerShape(3.dp))
                             .border(0.5.dp, mizanColors.infoBlueBorder, RoundedCornerShape(3.dp))
-                            .padding(horizontal = 3.dp, vertical = 0.5.dp)
+                            .padding(horizontal = 4.dp, vertical = 0.5.dp)
                     ) {
                         Text(
                             text = stringResource(id = R.string.habayeb_auto_generated_sub, parentTxSeq),
-                            fontSize = 7.5.sp,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
@@ -261,7 +261,7 @@ fun TransactionRowDetailsSection(
                             } else {
                                 stringResource(id = R.string.habayeb_rate_inactive_clean)
                             },
-                            fontSize = 7.5.sp,
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
@@ -296,10 +296,10 @@ fun TransactionRowAmountSection(
                 tint = cached.indicatorColor,
                 modifier = Modifier.size(12.dp)
             )
-            Spacer(modifier = Modifier.width(3.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             AutoSizeText(
                 text = "${cached.formattedAmount} ${cached.displayCurrency}",
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Black,
                 color = cached.indicatorColor
             )
@@ -307,7 +307,7 @@ fun TransactionRowAmountSection(
         if (cached.equivalentAmountText != null) {
             AutoSizeText(
                 text = cached.equivalentAmountText,
-                fontSize = 9.5.sp,
+                fontSize = 10.sp,
                 color = cached.indicatorColor.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center
             )
@@ -333,7 +333,7 @@ fun TransactionRowAmountSection(
             ) {
                 Text(
                     text = "$statusLabel: ${cached.runningBalanceText}",
-                    fontSize = 8.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CairoFontFamily,
                     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),

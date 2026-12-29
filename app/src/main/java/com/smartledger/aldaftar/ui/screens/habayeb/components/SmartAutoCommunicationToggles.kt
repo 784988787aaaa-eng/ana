@@ -126,7 +126,7 @@ fun SmartAutoCommunicationToggles(
                         )
                         Text(
                             text = if (isWaActive) "●" else "○",
-                            fontSize = 9.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isWaActive) waColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         )
@@ -173,7 +173,7 @@ fun SmartAutoCommunicationToggles(
                         )
                         Text(
                             text = if (isSmsActive) "●" else "○",
-                            fontSize = 9.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isSmsActive) smsColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         )

@@ -77,7 +77,7 @@ fun CategoryOptionsPanel(
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(R.string.habayeb_category_edit_prefix, displayName),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,

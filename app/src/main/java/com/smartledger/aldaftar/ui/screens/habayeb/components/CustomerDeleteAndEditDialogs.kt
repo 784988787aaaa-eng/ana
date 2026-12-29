@@ -180,7 +180,7 @@ fun CustomerEditDialog(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { editPhoneFocusRequester.requestFocus() }),
                         textStyle = LocalTextStyle.current.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontFamily = CairoFontFamily,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Start
                         ),
@@ -232,7 +232,7 @@ fun CustomerEditDialog(
                         }
                     ),
                     textStyle = LocalTextStyle.current.copy(
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontFamily = CairoFontFamily,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Start
                     ),

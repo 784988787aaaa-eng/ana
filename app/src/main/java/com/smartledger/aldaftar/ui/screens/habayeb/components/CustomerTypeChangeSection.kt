@@ -123,7 +123,7 @@ fun CustomerTypeChangeSection(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(id = R.string.habayeb_to_them),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = if (isToThemSelected) mizanColors.onCredit else inactiveTextColor
@@ -163,7 +163,7 @@ fun CustomerTypeChangeSection(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(id = R.string.habayeb_owed),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = if (isByThemSelected) mizanColors.onDebt else inactiveTextColor

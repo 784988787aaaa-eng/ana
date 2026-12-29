@@ -119,7 +119,7 @@ fun TrashFilterToolbar(
                     )
                     Text(
                         text = stringResource(id = R.string.trash_filter_type_label, filterLabel),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (isFilterActive) FontWeight.Bold else FontWeight.SemiBold,
                         color = if (isFilterActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                     )
@@ -169,7 +169,7 @@ fun TrashFilterToolbar(
                                 Text(
                                     text = label,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                                 if (isSelected) {
@@ -227,7 +227,7 @@ fun TrashFilterToolbar(
                     )
                     Text(
                         text = stringResource(id = R.string.trash_sort_btn_label) + ": " + sortLabel,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -270,7 +270,7 @@ fun TrashFilterToolbar(
                                 Text(
                                     text = label,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                                 if (isSelected) {
@@ -330,7 +330,7 @@ fun TrashFilterToolbar(
                     )
                     Text(
                         text = stringResource(R.string.trash_auto_cleanup_label, selectedCleanupLabel),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -375,7 +375,7 @@ fun TrashFilterToolbar(
                             ) {
                                 Text(
                                     text = periodName,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )

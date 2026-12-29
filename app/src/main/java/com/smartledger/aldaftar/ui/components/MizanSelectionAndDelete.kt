@@ -71,7 +71,7 @@ fun MizanSelectionBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 5.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -82,7 +82,7 @@ fun MizanSelectionBar(
             Text(
                 text = stringResource(R.string.text_selected_count, selectedCount),
                 modifier = Modifier.weight(1f),
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -102,10 +102,10 @@ fun MizanSelectionBar(
                         contentDescription = null,
                         modifier = Modifier.size(17.dp)
                     )
-                    Spacer(Modifier.width(5.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         text = stringResource(if (allSelected) R.string.habayeb_all_selected else R.string.habayeb_select_all),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }

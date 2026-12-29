@@ -397,7 +397,7 @@ fun MizanEmptyState(
             Spacer(modifier = Modifier.height(MizanSpacing.xs))
             Text(
                 text = subtitle,
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -471,7 +471,7 @@ fun MizanErrorState(
         Spacer(modifier = Modifier.height(MizanSpacing.sm))
         Text(
             text = message,
-            fontSize = 13.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             fontFamily = CairoFontFamily,
             color = MaterialTheme.colorScheme.error,

@@ -183,7 +183,7 @@ fun CustomerHistoryTopBar(
                     ) {
                         Text(
                             text = customerName,
-                            fontSize = 15.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurface,

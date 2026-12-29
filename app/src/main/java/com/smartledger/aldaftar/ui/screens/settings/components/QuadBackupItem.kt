@@ -62,7 +62,7 @@ fun QuadBackupItem(
             if (description.isNotBlank()) {
                 Text(
                     text = description,
-                    fontSize = 9.5.sp,
+                    fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Right,
                     modifier = Modifier.fillMaxWidth(),

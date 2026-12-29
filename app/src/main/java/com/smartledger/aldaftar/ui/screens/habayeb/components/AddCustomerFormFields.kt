@@ -62,7 +62,7 @@ fun AddCustomerFormFields(
     )
 
     val inputTextStyle = androidx.compose.material3.LocalTextStyle.current.copy(
-        fontSize = 13.5.sp,
+        fontSize = 14.sp,
         fontFamily = CairoFontFamily
     )
 

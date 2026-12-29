@@ -337,7 +337,7 @@ private fun BusinessProfileForm(
             Text(
                 text = uiState.nameError!!,
                 color = MaterialTheme.colorScheme.error,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontFamily = CairoFontFamily,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -433,7 +433,7 @@ private fun BusinessProfileForm(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(id = R.string.biz_btn_reset),
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             textAlign = TextAlign.Center
@@ -463,7 +463,7 @@ private fun BusinessProfileForm(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (uiState.isSaving) "جاري الحفظ..." else stringResource(id = R.string.biz_btn_save),
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             textAlign = TextAlign.Center

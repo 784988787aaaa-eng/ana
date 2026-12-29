@@ -226,7 +226,7 @@ fun ExchangeRateSetupContent(
                     ) {
                         Text(
                             text = "1 $displayBase =",
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = TextStyle(fontFeatureSettings = "tnum"),
@@ -301,7 +301,7 @@ fun ExchangeRateSetupContent(
                     ) {
                         Text(
                             text = displayTarget,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,7 +370,7 @@ fun ExchangeRateSetupContent(
 
                     Text(
                         text = stringResource(id = R.string.habayeb_confirm_exchange_rate_question),
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Medium,
                         fontFamily = CairoFontFamily,
                         color = if (isChecked) activeThemeColor else MaterialTheme.colorScheme.onSurface,
@@ -381,7 +381,7 @@ fun ExchangeRateSetupContent(
 
             Text(
                 text = stringResource(id = R.string.habayeb_exchange_rate_hint_text),
-                fontSize = 9.5.sp,
+                fontSize = 10.sp,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center,
@@ -495,7 +495,7 @@ fun ExchangeRateSetupDialog(
                     }
                     Text(
                         text = stringResource(id = R.string.currency_settings_dialog_title),
-                        fontSize = 14.5.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface

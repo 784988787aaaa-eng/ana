@@ -228,7 +228,7 @@ fun AddCustomerTypeAndCurrencySelector(
                                 .clickable {
                                     onRequestRateSetup(com.smartledger.aldaftar.ui.helper.HabayebMathHelper.formatRate(currentRate))
                                 }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -239,7 +239,7 @@ fun AddCustomerTypeAndCurrencySelector(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = displayText,
-                                fontSize = 8.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = CairoFontFamily,
                                 color = activeThemeColor
@@ -255,7 +255,7 @@ fun AddCustomerTypeAndCurrencySelector(
                                 .clickable {
                                     onRequestRateSetup("")
                                 }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -266,7 +266,7 @@ fun AddCustomerTypeAndCurrencySelector(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = context.getString(R.string.currency_setup_rate_to_start),
-                                fontSize = 8.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = CairoFontFamily,
                                 color = MaterialTheme.colorScheme.error
@@ -311,7 +311,7 @@ fun AddCustomerTypeAndCurrencySelector(
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Box(
                         modifier = Modifier
                             .size(14.dp)
@@ -350,7 +350,7 @@ fun AddCustomerTypeAndCurrencySelector(
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.width(3.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Box(
                         modifier = Modifier
                             .size(14.dp)

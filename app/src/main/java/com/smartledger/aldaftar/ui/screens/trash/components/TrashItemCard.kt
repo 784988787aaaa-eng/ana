@@ -212,10 +212,10 @@ fun TrashItemCard(
                         ) {
                             Text(
                                 text = typeLabel,
-                                fontSize = 9.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = primaryColor,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                             )
                         }
                     }
@@ -223,7 +223,7 @@ fun TrashItemCard(
                     if (parsedData.subText.isNotEmpty()) {
                         Text(
                             text = parsedData.subText,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                             maxLines = 1,
@@ -257,7 +257,7 @@ fun TrashItemCard(
                             ) {
                                 Text(
                                     text = badgeText,
-                                    fontSize = 8.5.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = badgeColor,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -283,7 +283,7 @@ fun TrashItemCard(
                     ) {
                         Text(
                             text = parsedData.amountText,
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
                             color = amountColor
                         )

@@ -203,7 +203,7 @@ object MizanTypographyTokens {
     val cardTitle = TextStyle(
         fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 15.5.sp,
+        fontSize = 16.sp,
         lineHeight = 22.sp,
         letterSpacing = 0.sp,
         platformStyle = ArabicPlatformTextStyle,
@@ -243,7 +243,7 @@ object MizanTypographyTokens {
     val badge = TextStyle(
         fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 10.5.sp,
+        fontSize = 11.sp,
         lineHeight = 15.sp,
         letterSpacing = 0.sp,
         platformStyle = ArabicPlatformTextStyle,
@@ -253,7 +253,7 @@ object MizanTypographyTokens {
     val button = TextStyle(
         fontFamily = CairoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 13.5.sp,
+        fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.sp,
         platformStyle = ArabicPlatformTextStyle,

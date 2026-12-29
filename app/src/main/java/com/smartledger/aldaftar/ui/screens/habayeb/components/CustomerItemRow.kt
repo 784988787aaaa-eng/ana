@@ -162,7 +162,7 @@ fun CustomerItemRow(
                 ) {
                     Text(
                         text = customer.name,
-                        fontSize = 15.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -205,7 +205,7 @@ fun CustomerItemRow(
                             ) {
                                 Box(
                                     contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(horizontal = 5.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp)
                                 ) {
                                     Text(
                                         text = stringResource(id = R.string.currency_foreign_cash),
@@ -235,7 +235,7 @@ fun CustomerItemRow(
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(top = 3.dp, start = 6.dp)
+                        .padding(top = 4.dp, start = 6.dp)
                 ) {
                     Text(
                         text = "📌",
@@ -335,7 +335,7 @@ private fun CustomerDebtSummarySection(
         } else {
             Text(
                 text = stringResource(id = R.string.habayeb_status_balanced_short),
-                fontSize = 15.5.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = textSecondaryColor,
                 maxLines = 1,

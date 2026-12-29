@@ -58,7 +58,7 @@ fun CategoryDeleteConfirmationDialog(
                 ) {
                     Text(
                         stringResource(R.string.habayeb_category_delete_only),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         fontFamily = CairoFontFamily,
                         maxLines = 1,
@@ -77,7 +77,7 @@ fun CategoryDeleteConfirmationDialog(
                 ) {
                     Text(
                         stringResource(R.string.habayeb_category_delete_all_accounts),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = CairoFontFamily,
                         maxLines = 1,

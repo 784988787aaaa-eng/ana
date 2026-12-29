@@ -188,7 +188,7 @@ fun BalanceCompactChip(
             .background(targetBgColor)
             .border(borderWidth, targetBorderColor, RoundedCornerShape(8.dp))
             .clickable(onClick = onSelect)
-            .padding(horizontal = 6.dp, vertical = 3.dp),
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -205,7 +205,7 @@ fun BalanceCompactChip(
         Spacer(modifier = Modifier.height(1.dp))
         AutoSizeText(
             text = formattedAmountStr,
-            fontSize = 13.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Black,
             color = targetChipColor,
             textAlign = TextAlign.Center,

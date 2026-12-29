@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.habayeb.components
 
 import android.widget.Toast
+import com.smartledger.aldaftar.ui.components.MizanWindowDim
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -373,6 +374,7 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            MizanWindowDim()
             val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier
@@ -430,6 +432,7 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            MizanWindowDim()
             val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier

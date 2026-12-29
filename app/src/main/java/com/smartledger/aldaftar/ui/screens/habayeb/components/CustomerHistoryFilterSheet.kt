@@ -140,7 +140,7 @@ fun CustomerHistoryFilterSheet(
 
             Text(
                 text = stringResource(id = R.string.habayeb_filter_date),
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -284,7 +284,7 @@ fun CustomerHistoryFilterSheet(
                                 )
                                 Text(
                                     text = stringResource(id = R.string.habayeb_filter_selected_duration, filterDurationLabel),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = CairoFontFamily,
                                     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),

@@ -432,7 +432,7 @@ private fun AddCustomerCategoryRow(
     ) {
         Text(
             text = stringResource(id = R.string.habayeb_category_assign_label),
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             fontFamily = CairoFontFamily,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -471,7 +471,7 @@ private fun AddCustomerCategoryRow(
                     )
                     Text(
                         text = displayLabel,
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = if (hasSelection) FontWeight.Bold else FontWeight.Medium,
                         fontFamily = CairoFontFamily,
                         color = if (hasSelection) accentContent else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -602,7 +602,7 @@ private fun CategoryPickerRowItem(
             )
             Text(
                 text = label,
-                fontSize = 13.5.sp,
+                fontSize = 14.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 fontFamily = CairoFontFamily,
                 color = if (selected) accentContent else MaterialTheme.colorScheme.onSurface,
