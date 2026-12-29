@@ -377,6 +377,7 @@ fun ComprehensiveReportDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
+                    .widthIn(max = MizanDialogTokens.maxWidth)
                     .wrapContentHeight(),
                 shape = RoundedCornerShape(MizanDialogTokens.dialogRadius),
                 color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
@@ -433,6 +434,7 @@ fun ComprehensiveReportDialog(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
+                    .widthIn(max = MizanDialogTokens.maxWidth)
                     .wrapContentHeight(),
                 shape = MizanDialogTokens.shape,
                 color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,

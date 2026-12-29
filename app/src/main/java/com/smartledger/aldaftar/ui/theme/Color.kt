@@ -393,7 +393,7 @@ val LightMizanColors by lazy {
     floatingControlContent = NeutralSurfaceLight,
     floatingControlContentMuted = Color(0xCCFFFFFF),
 
-    dialogScrim = Color(0x8C000000),
+    dialogScrim = Color(0x73000000),
     dialogActionContent = NeutralSurfaceLight,
     dialogDestructiveContent = NeutralSurfaceLight,
 
@@ -527,7 +527,7 @@ val DarkMizanColors by lazy {
     floatingControlContent = NeutralSurfaceLight,
     floatingControlContentMuted = Color(0xCCFFFFFF),
 
-    dialogScrim = Color(0xB8000000),
+    dialogScrim = Color(0x99000000),
     dialogActionContent = NeutralSurfaceLight,
     dialogDestructiveContent = NeutralSurfaceLight,
 

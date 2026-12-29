@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.habayeb.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +57,7 @@ fun CustomDateTimePickerDialog(
                 tonalElevation = 6.dp,
                 modifier = Modifier
                     .fillMaxWidth(0.92f)
+                    .widthIn(max = MizanDialogTokens.maxWidth)
                     .padding(horizontal = 4.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,

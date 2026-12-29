@@ -1,6 +1,8 @@
 package com.smartledger.aldaftar.ui.components
 
 import androidx.compose.animation.core.*
+import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -122,6 +124,7 @@ fun WelcomeOnboardingDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
+                .widthIn(max = MizanDialogTokens.maxWidth)
                 .padding(vertical = 16.dp)
                 .graphicsLayer {
                     scaleX = animatedScale
