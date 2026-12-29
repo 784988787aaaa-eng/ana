@@ -441,7 +441,7 @@ private fun RecurringActionsRow(
             confirmText = stringResource(R.string.habayeb_delete),
             onDismiss = { showRecurringDeleteConfirmation.value = false },
             onConfirm = {
-                scope.launch { viewModel.deleteRecurring(existingConfig!!.id) }
+                existingConfig?.let { config -> scope.launch { viewModel.deleteRecurring(config.id) } }
                 Toast.makeText(context, context.getString(R.string.habayeb_recurring_toast_stop_success), Toast.LENGTH_SHORT).show()
                 showRecurringDeleteConfirmation.value = false
                 onDismiss()

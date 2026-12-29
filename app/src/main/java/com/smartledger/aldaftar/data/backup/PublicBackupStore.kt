@@ -61,8 +61,10 @@ class PublicBackupStore(private val context: Context) {
             ?: throw IllegalStateException("تعذر إنشاء ملف النسخة في مجلد المستندات")
 
         try {
-            resolver.openOutputStream(uri, "w")!!.use { output ->
-                file.inputStream().use { input -> input.copyTo(output) }
+            val output = resolver.openOutputStream(uri, "w")
+                ?: throw IllegalStateException("تعذر فتح ملف النسخة للكتابة")
+            output.use {
+                file.inputStream().use { input -> input.copyTo(it) }
             }
             resolver.update(uri, ContentValues().apply {
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
