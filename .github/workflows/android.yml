@@ -55,32 +55,52 @@ jobs:
           LICENSE_ENDPOINT: ${{ vars.LICENSE_ENDPOINT }}
           ACCOUNT_PUBLIC_KEY: ${{ vars.ACCOUNT_LICENSE_PUBLIC_KEY }}
           LOCAL_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_PUBLIC_KEY }}
-          LOCAL_EC_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY_SECRET: ${{ secrets.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY_VAR: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_KID_INPUT: ${{ vars.LOCAL_LICENSE_EC_KID }}
         run: |
           set -euo pipefail
           mkdir -p app/src/main/assets
           if [ -n "$LICENSE_ENDPOINT" ]; then
-            printf '%s\n' "$LICENSE_ENDPOINT" > app/src/main/assets/license_endpoint.txt
+            printf '%s\n' "$LICENSE_ENDPOINT" | tr -d '\r' > app/src/main/assets/license_endpoint.txt
             echo "Injected LICENSE_ENDPOINT into license_endpoint.txt"
           else
             echo "Using repository app/src/main/assets/license_endpoint.txt for Google Drive backup."
           fi
           if [ -n "$ACCOUNT_PUBLIC_KEY" ]; then
-            printf '%s\n' "$ACCOUNT_PUBLIC_KEY" > app/src/main/assets/license_account_public.pem
+            printf '%s\n' "$ACCOUNT_PUBLIC_KEY" | tr -d '\r' > app/src/main/assets/license_account_public.pem
           fi
           if [ -n "$LOCAL_PUBLIC_KEY" ]; then
-            printf '%s\n' "$LOCAL_PUBLIC_KEY" > app/src/main/assets/license_local_public.pem
+            printf '%s\n' "$LOCAL_PUBLIC_KEY" | tr -d '\r' > app/src/main/assets/license_local_public.pem
           fi
-          if [ -n "$LOCAL_EC_PUBLIC_KEY" ]; then
-            printf '%s\n' "$LOCAL_EC_PUBLIC_KEY" > app/src/main/assets/license_local_ec_public.pem
-            echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY into license_local_ec_public.pem"
+
+          EXPLICIT_EC_PUB="${LOCAL_EC_PUBLIC_KEY_SECRET:-${LOCAL_EC_PUBLIC_KEY_VAR:-}}"
+          if [ -n "$EXPLICIT_EC_PUB" ]; then
+            CLEAN_EC_PUB="$(printf '%s\n' "$EXPLICIT_EC_PUB" | tr -d '\r')"
+            if printf '%s\n' "$CLEAN_EC_PUB" | grep -qiE '^#[[:space:]]*kid[[:space:]]*[:=]'; then
+              printf '%s\n' "$CLEAN_EC_PUB" > app/src/main/assets/license_local_ec_public.pem
+            else
+              RESOLVED_KID="$(printf '%s' "${LOCAL_EC_KID_INPUT:-LOCAL2}" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9_-')"
+              RESOLVED_KID="${RESOLVED_KID:-LOCAL2}"
+              {
+                printf '# kid: %s\n' "$RESOLVED_KID"
+                printf '%s\n' "$CLEAN_EC_PUB"
+              } > app/src/main/assets/license_local_ec_public.pem
+            fi
+            echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY from GitHub configuration into license_local_ec_public.pem"
           else
             echo "Using repository app/src/main/assets/license_local_ec_public.pem for offline SLK1 licensing."
           fi
+
           test -s app/src/main/assets/license_endpoint.txt
           test -s app/src/main/assets/license_local_ec_public.pem
           grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
           ! grep -q "PRIVATE KEY" app/src/main/assets/license_local_ec_public.pem
+          if ! openssl pkey -pubin -in app/src/main/assets/license_local_ec_public.pem -text -noout | grep -q "prime256v1"; then
+            echo "::error::LOCAL_LICENSE_EC_PUBLIC_KEY must be a valid ECDSA P-256 (prime256v1) public key PEM."
+            exit 1
+          fi
+          echo "Verified ECDSA P-256 public key in license_local_ec_public.pem."
 
       - name: Verify Gradle Wrapper
         run: |
