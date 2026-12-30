@@ -5,6 +5,7 @@ import android.util.Base64
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.security.KeyFactory
+import java.security.MessageDigest
 import java.security.PublicKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
@@ -62,17 +63,26 @@ class LicenseCrypto(
         val json = runCatching { JSONObject(String(bodyBytes, Charsets.UTF_8)) }
             .getOrElse { throw IllegalArgumentException("محتوى كود التفعيل غير صالح") }
 
-        val kid = json.optString("kid").trim().ifBlank { KID_LOCAL2 }
+        val kid = json.optString("kid").trim().ifBlank { KID_LOCAL2 }.uppercase()
         require(LOCAL_EC_KID_REGEX.matches(kid) && kid != KID_LOCAL1) {
-            "إصدار مفتاح الترخيص غير مدعوم"
+            "إصدار مفتاح الترخيص غير مدعوم ($kid)"
         }
 
-        val ecKey = resolveLocalEcPublicKey(kid)
+        val candidateKeys = resolveLocalEcPublicKeys(kid)
         val derSignature = toDerEcdsaSignature(rawOrDerSig)
-        val verifier = Signature.getInstance("SHA256withECDSA")
-        verifier.initVerify(ecKey)
-        verifier.update("${parts[0]}.$payloadB64".toByteArray(Charsets.UTF_8))
-        require(verifier.verify(derSignature)) { "توقيع الترخيص غير صالح" }
+        val signingBytes = "${parts[0]}.$payloadB64".toByteArray(Charsets.UTF_8)
+        val verified = candidateKeys.any { ecKey ->
+            runCatching {
+                val verifier = Signature.getInstance("SHA256withECDSA")
+                verifier.initVerify(ecKey)
+                verifier.update(signingBytes)
+                verifier.verify(derSignature)
+            }.getOrDefault(false)
+        }
+        require(verified) {
+            val bundledFps = candidateKeys.joinToString("/") { computeFingerprint(it) }
+            "توقيع الترخيص غير صالح — مفتاح ($kid) المدمج في التطبيق لا يطابق مفتاح المُفعِّل (بصمة التطبيق: $bundledFps)"
+        }
 
         require(json.optString("product") == PRODUCT_SMARTLEDGER) { "الترخيص يخص منتجاً آخر" }
         require(json.optString("type").uppercase() == "LOCAL") { "نوع الترخيص لا يطابق صيغة التفعيل المحلي" }
@@ -173,18 +183,29 @@ class LicenseCrypto(
         }
     }
 
-    private fun resolveLocalEcPublicKey(kid: String): PublicKey {
+    private fun resolveLocalEcPublicKeys(kid: String): List<PublicKey> {
         localEcKeyringOverride?.let { overrideMap ->
-            return overrideMap[kid] ?: throw IllegalArgumentException("إصدار مفتاح الترخيص غير مدعوم")
+            val matched = overrideMap[kid]
+                ?: throw IllegalArgumentException("إصدار مفتاح الترخيص غير مدعوم ($kid)")
+            return listOf(matched)
         }
-        localEcPublicKeyOverride?.let { return it }
+        localEcPublicKeyOverride?.let { return listOf(it) }
+
+        val candidates = mutableListOf<PublicKey>()
+        val seenEncoded = hashSetOf<String>()
+        fun addUnique(key: PublicKey) {
+            val encodedId = Base64.encodeToString(key.encoded, Base64.NO_WRAP)
+            if (seenEncoded.add(encodedId)) {
+                candidates.add(key)
+            }
+        }
 
         // 1. Dedicated per-kid key file under assets/license_local_keys/<kid>.pem
         val perKidPem = runCatching {
             context.assets.open("$LOCAL_EC_KEY_DIR/$kid.pem").bufferedReader().use { it.readText() }
         }.getOrNull()
         if (!perKidPem.isNullOrBlank()) {
-            return parseEcPublicKeyPem(perKidPem)
+            addUnique(parseEcPublicKeyPem(perKidPem))
         }
 
         // 2. Primary keyring / single PEM in assets/license_local_ec_public.pem
@@ -193,27 +214,34 @@ class LicenseCrypto(
         }.getOrElse { FALLBACK_LOCAL_EC_PUBLIC_KEY }
 
         val parsedKeyring = parseEcKeyring(primaryPemText)
-        parsedKeyring.namedKeys[kid]?.let { return it }
-        if (parsedKeyring.namedKeys.isEmpty() && parsedKeyring.unnamedDefaultKey != null) {
-            return parsedKeyring.unnamedDefaultKey
+        parsedKeyring.namedKeys[kid]?.forEach(::addUnique)
+        if (candidates.isEmpty() && parsedKeyring.namedKeys.isEmpty()) {
+            parsedKeyring.unnamedKeys.forEach(::addUnique)
         }
-        throw IllegalArgumentException("إصدار مفتاح الترخيص غير مدعوم")
+
+        if (candidates.isNotEmpty()) {
+            return candidates
+        }
+        val availableKids = parsedKeyring.namedKeys.keys.joinToString(", ").ifBlank { "لا يوجد" }
+        throw IllegalArgumentException(
+            "إصدار مفتاح الترخيص غير مدعوم ($kid) — المفاتيح المدمجة في هذه النسخة: $availableKids"
+        )
     }
 
-    private data class ParsedEcKeyring(
-        val namedKeys: Map<String, PublicKey>,
-        val unnamedDefaultKey: PublicKey?
+    internal data class ParsedEcKeyring(
+        val namedKeys: Map<String, List<PublicKey>>,
+        val unnamedKeys: List<PublicKey>
     )
 
-    private fun parseEcKeyring(content: String): ParsedEcKeyring {
-        val named = linkedMapOf<String, PublicKey>()
-        var unnamedDefault: PublicKey? = null
+    internal fun parseEcKeyring(content: String): ParsedEcKeyring {
+        val named = linkedMapOf<String, MutableList<PublicKey>>()
+        val unnamed = mutableListOf<PublicKey>()
         var pendingKid: String? = null
         var inPem = false
         val currentPem = StringBuilder()
 
         content.lineSequence().forEach { rawLine ->
-            val line = rawLine.trim()
+            val line = rawLine.replace(INVISIBLE_CHARS_REGEX, "").trim()
             if (line.isEmpty()) return@forEach
 
             if (!inPem && line.startsWith("#")) {
@@ -237,9 +265,9 @@ class LicenseCrypto(
                     val key = parseEcPublicKeyPem(currentPem.toString())
                     val targetKid = pendingKid
                     if (!targetKid.isNullOrBlank() && LOCAL_EC_KID_REGEX.matches(targetKid)) {
-                        named[targetKid] = key
-                    } else if (unnamedDefault == null) {
-                        unnamedDefault = key
+                        named.getOrPut(targetKid) { mutableListOf() }.add(key)
+                    } else {
+                        unnamed.add(key)
                     }
                     pendingKid = null
                     inPem = false
@@ -248,8 +276,13 @@ class LicenseCrypto(
             }
         }
 
-        return ParsedEcKeyring(namedKeys = named, unnamedDefaultKey = unnamedDefault)
+        return ParsedEcKeyring(namedKeys = named, unnamedKeys = unnamed)
     }
+
+    private fun computeFingerprint(key: PublicKey): String =
+        MessageDigest.getInstance("SHA-256").digest(key.encoded)
+            .joinToString("") { "%02X".format(it) }
+            .take(16)
 
     private fun parseEcPublicKeyPem(pem: String): PublicKey {
         val key = parsePemPublicKey(pem, "EC")

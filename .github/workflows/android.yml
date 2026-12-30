@@ -56,7 +56,11 @@ jobs:
           ACCOUNT_PUBLIC_KEY: ${{ vars.ACCOUNT_LICENSE_PUBLIC_KEY }}
           LOCAL_PUBLIC_KEY: ${{ vars.LOCAL_LICENSE_PUBLIC_KEY }}
           LOCAL_EC_PUBLIC_KEY_SECRET: ${{ secrets.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LOCAL_EC_PUBLIC_KEY_B64_SECRET: ${{ secrets.LOCAL_LICENSE_EC_PUBLIC_KEY_BASE64 }}
+          LICENSE_LOCAL_EC_PUBLIC_KEY_SECRET: ${{ secrets.LICENSE_LOCAL_EC_PUBLIC_KEY }}
+          LICENSE_LOCAL_EC_PUBLIC_KEY_B64_SECRET: ${{ secrets.LICENSE_LOCAL_EC_PUBLIC_KEY_BASE64 }}
           LOCAL_EC_PUBLIC_KEY_VAR: ${{ vars.LOCAL_LICENSE_EC_PUBLIC_KEY }}
+          LICENSE_LOCAL_EC_PUBLIC_KEY_VAR: ${{ vars.LICENSE_LOCAL_EC_PUBLIC_KEY }}
           LOCAL_EC_KID_INPUT: ${{ vars.LOCAL_LICENSE_EC_KID }}
         run: |
           set -euo pipefail
@@ -74,33 +78,124 @@ jobs:
             printf '%s\n' "$LOCAL_PUBLIC_KEY" | tr -d '\r' > app/src/main/assets/license_local_public.pem
           fi
 
-          EXPLICIT_EC_PUB="${LOCAL_EC_PUBLIC_KEY_SECRET:-${LOCAL_EC_PUBLIC_KEY_VAR:-}}"
-          if [ -n "$EXPLICIT_EC_PUB" ]; then
-            CLEAN_EC_PUB="$(printf '%s\n' "$EXPLICIT_EC_PUB" | tr -d '\r')"
-            if printf '%s\n' "$CLEAN_EC_PUB" | grep -qiE '^#[[:space:]]*kid[[:space:]]*[:=]'; then
-              printf '%s\n' "$CLEAN_EC_PUB" > app/src/main/assets/license_local_ec_public.pem
-            else
-              RESOLVED_KID="$(printf '%s' "${LOCAL_EC_KID_INPUT:-LOCAL2}" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9_-')"
-              RESOLVED_KID="${RESOLVED_KID:-LOCAL2}"
-              {
-                printf '# kid: %s\n' "$RESOLVED_KID"
-                printf '%s\n' "$CLEAN_EC_PUB"
-              } > app/src/main/assets/license_local_ec_public.pem
-            fi
-            echo "Injected LOCAL_LICENSE_EC_PUBLIC_KEY from GitHub configuration into license_local_ec_public.pem"
-          else
-            echo "Using repository app/src/main/assets/license_local_ec_public.pem for offline SLK1 licensing."
-          fi
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          import re
+          import subprocess
+          import sys
+
+          ASSET_PATH = "app/src/main/assets/license_local_ec_public.pem"
+          INVISIBLE_RE = re.compile(r"[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]")
+          KID_LINE_RE = re.compile(r"^#\s*kid\s*[:=]\s*(LOCAL[A-Z0-9_-]{1,24})\s*$", re.IGNORECASE)
+
+          sources = [
+              ("secrets.LOCAL_LICENSE_EC_PUBLIC_KEY", os.environ.get("LOCAL_EC_PUBLIC_KEY_SECRET", "")),
+              ("secrets.LOCAL_LICENSE_EC_PUBLIC_KEY_BASE64", os.environ.get("LOCAL_EC_PUBLIC_KEY_B64_SECRET", "")),
+              ("secrets.LICENSE_LOCAL_EC_PUBLIC_KEY", os.environ.get("LICENSE_LOCAL_EC_PUBLIC_KEY_SECRET", "")),
+              ("secrets.LICENSE_LOCAL_EC_PUBLIC_KEY_BASE64", os.environ.get("LICENSE_LOCAL_EC_PUBLIC_KEY_B64_SECRET", "")),
+              ("vars.LOCAL_LICENSE_EC_PUBLIC_KEY", os.environ.get("LOCAL_EC_PUBLIC_KEY_VAR", "")),
+              ("vars.LICENSE_LOCAL_EC_PUBLIC_KEY", os.environ.get("LICENSE_LOCAL_EC_PUBLIC_KEY_VAR", "")),
+          ]
+
+          chosen_name, raw_val = next(((n, v) for n, v in sources if v and v.strip()), (None, ""))
+
+          def normalize_pem_payload(text: str, default_kid: str) -> str:
+              cleaned = INVISIBLE_RE.sub("", text).replace("\r\n", "\n").replace("\r", "\n").strip()
+              if "\\n" in cleaned and "-----BEGIN PUBLIC KEY-----\n" not in cleaned:
+                  cleaned = cleaned.replace("\\n", "\n")
+              if "-----BEGIN PUBLIC KEY-----" not in cleaned:
+                  compact = re.sub(r"\s+", "", cleaned)
+                  try:
+                      decoded = base64.b64decode(compact, validate=True)
+                  except Exception:
+                      print("::error::Configured EC public key secret is neither valid PEM nor valid Base64.", file=sys.stderr)
+                      sys.exit(1)
+                  decoded_text = decoded.decode("utf-8", errors="ignore")
+                  if "-----BEGIN PUBLIC KEY-----" in decoded_text:
+                      cleaned = INVISIBLE_RE.sub("", decoded_text).replace("\r\n", "\n").replace("\r", "\n").strip()
+                  else:
+                      b64_lines = "\n".join(compact[i:i+64] for i in range(0, len(compact), 64))
+                      cleaned = f"-----BEGIN PUBLIC KEY-----\n{b64_lines}\n-----END PUBLIC KEY-----"
+              has_kid = any(KID_LINE_RE.match(line.strip()) for line in cleaned.splitlines())
+              if not has_kid:
+                  cleaned = f"# kid: {default_kid}\n{cleaned}"
+              return cleaned.rstrip() + "\n"
+
+          default_kid = re.sub(r"[^A-Z0-9_-]", "", os.environ.get("LOCAL_EC_KID_INPUT", "LOCAL2").upper()) or "LOCAL2"
+
+          if chosen_name:
+              normalized = normalize_pem_payload(raw_val, default_kid)
+              with open(ASSET_PATH, "w", encoding="utf-8", newline="\n") as f:
+                  f.write(normalized)
+              print(f"Injected EC public keyring from {chosen_name} into {ASSET_PATH}")
+          else:
+              print(f"::warning::No GitHub Secret/Variable (LOCAL_LICENSE_EC_PUBLIC_KEY) set; using repository {ASSET_PATH}.")
+
+          with open(ASSET_PATH, "r", encoding="utf-8") as f:
+              final_content = INVISIBLE_RE.sub("", f.read())
+
+          if not final_content.strip():
+              print(f"::error::{ASSET_PATH} is empty.", file=sys.stderr)
+              sys.exit(1)
+          if "PRIVATE KEY" in final_content:
+              print(f"::error::{ASSET_PATH} must NEVER contain a private key.", file=sys.stderr)
+              sys.exit(1)
+
+          blocks = []
+          pending_kid = None
+          in_pem = False
+          buf = []
+          for raw_line in final_content.splitlines():
+              line = raw_line.strip()
+              if not line:
+                  continue
+              if not in_pem and line.startswith("#"):
+                  m = KID_LINE_RE.match(line)
+                  if m:
+                      pending_kid = m.group(1).upper()
+                  continue
+              if line.startswith("-----BEGIN PUBLIC KEY-----"):
+                  in_pem = True
+                  buf = [line]
+                  continue
+              if in_pem:
+                  buf.append(line)
+                  if line.startswith("-----END PUBLIC KEY-----"):
+                      blocks.append((pending_kid or "LOCAL2", "\n".join(buf) + "\n"))
+                      pending_kid = None
+                      in_pem = False
+                      buf = []
+
+          if not blocks:
+              print(f"::error::No valid PEM public key blocks found in {ASSET_PATH}.", file=sys.stderr)
+              sys.exit(1)
+
+          for kid, pem_block in blocks:
+              proc = subprocess.run(
+                  ["openssl", "pkey", "-pubin", "-text", "-noout"],
+                  input=pem_block.encode("utf-8"),
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.PIPE,
+              )
+              if proc.returncode != 0 or b"prime256v1" not in proc.stdout:
+                  print(
+                      f"::error::Public key for kid={kid} in {ASSET_PATH} is not a valid ECDSA P-256 (prime256v1) key.",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              b64_body = "".join(
+                  ln.strip() for ln in pem_block.splitlines()
+                  if ln.strip() and not ln.strip().startswith("---")
+              )
+              der = base64.b64decode(b64_body)
+              fp = hashlib.sha256(der).hexdigest()[:16].upper()
+              print(f"Verified bundled SLK1 ECDSA P-256 public key -> kid={kid} | fingerprint={fp}")
+          PY
 
           test -s app/src/main/assets/license_endpoint.txt
           test -s app/src/main/assets/license_local_ec_public.pem
-          grep -q "BEGIN PUBLIC KEY" app/src/main/assets/license_local_ec_public.pem
-          ! grep -q "PRIVATE KEY" app/src/main/assets/license_local_ec_public.pem
-          if ! openssl pkey -pubin -in app/src/main/assets/license_local_ec_public.pem -text -noout | grep -q "prime256v1"; then
-            echo "::error::LOCAL_LICENSE_EC_PUBLIC_KEY must be a valid ECDSA P-256 (prime256v1) public key PEM."
-            exit 1
-          fi
-          echo "Verified ECDSA P-256 public key in license_local_ec_public.pem."
 
       - name: Verify Gradle Wrapper
         run: |

@@ -349,4 +349,26 @@ class LocalLicenseSecurityContractTest {
             }
         }
     }
+
+    @Test
+    fun parseEcKeyringHandlesBomMultipleKeysPerKidAndLowercaseKid() {
+        val keyA = generateP256KeyPair()
+        val keyB = generateP256KeyPair()
+        val keyC = generateP256KeyPair()
+
+        fun toPem(pub: java.security.PublicKey): String {
+            val b64 = Base64.encodeToString(pub.encoded, Base64.NO_WRAP).chunked(64).joinToString("\n")
+            return "-----BEGIN PUBLIC KEY-----\n$b64\n-----END PUBLIC KEY-----\n"
+        }
+
+        val combined = "\uFEFF# kid: LOCAL2\n${toPem(keyA.public)}\n# kid: LOCAL2\n${toPem(keyB.public)}\n# kid: LOCAL3\n${toPem(keyC.public)}"
+        val parsed = crypto.parseEcKeyring(combined)
+        assertEquals(2, parsed.namedKeys["LOCAL2"]?.size)
+        assertEquals(1, parsed.namedKeys["LOCAL3"]?.size)
+
+        // Lowercase kid in payload should be normalized to uppercase LOCAL2
+        val lowerKidToken = signSlk1Token(buildPayload(licenseId = "LIC-LOWER").put("kid", "local2"))
+        val snap = repository.applySignedToken(lowerKidToken, now = 1_750_000_005_000L)
+        assertEquals(LicenseStatus.ACTIVE, snap.status)
+    }
 }
