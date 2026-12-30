@@ -61,7 +61,7 @@ fun CustomCategoryChip(
             ) {
                 Text(
                     text = label,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = textColor,
                     maxLines = 1,

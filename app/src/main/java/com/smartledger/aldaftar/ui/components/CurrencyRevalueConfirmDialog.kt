@@ -128,7 +128,7 @@ fun CurrencyRevalueConfirmContent(
                 }
                 Text(
                     text = stringResource(id = R.string.currency_update_rate_title),
-                    fontSize = 14.5.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
@@ -325,14 +325,14 @@ private fun RevalueOptionCard(
             ) {
                 Text(
                     text = title,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = description,
-                    fontSize = 9.5.sp,
+                    fontSize = 10.sp,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 13.sp

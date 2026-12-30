@@ -47,3 +47,10 @@
 
 
 
+
+# --- Release hygiene: strip verbose/debug/info logging (errors and warnings are kept) ---
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

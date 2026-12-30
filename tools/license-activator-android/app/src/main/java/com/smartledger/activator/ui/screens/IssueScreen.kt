@@ -81,7 +81,8 @@ fun IssueScreen(
     isBusy: Boolean,
     onGoToKeys: () -> Unit,
     onIssue: (deviceCode: String, customerName: String, phone: String, receiptRef: String, notes: String) -> Unit,
-    onClearLastIssued: () -> Unit
+    onClearLastIssued: () -> Unit,
+    onBeforeExternalActivity: () -> Unit
 ) {
     val context = LocalContext.current
     var deviceCode by rememberSaveable { mutableStateOf("") }
@@ -110,6 +111,7 @@ fun IssueScreen(
             setBeepEnabled(false)
             setOrientationLocked(true)
         }
+        onBeforeExternalActivity()
         qrScanLauncher.launch(opts)
     }
 
@@ -266,7 +268,10 @@ fun IssueScreen(
                         onClick = {
                             val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                                 PackageManager.PERMISSION_GRANTED
-                            if (granted) startQrScan() else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            if (granted) startQrScan() else {
+                                onBeforeExternalActivity()
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -345,6 +350,7 @@ fun IssueScreen(
                     DeliveryUtils.copyText(context, lastIssued.licenseId, lastIssued.token)
                 },
                 onWhatsApp = {
+                    onBeforeExternalActivity()
                     DeliveryUtils.sendWhatsApp(
                         context = context,
                         token = lastIssued.token,
@@ -354,6 +360,7 @@ fun IssueScreen(
                     )
                 },
                 onShareSlic = {
+                    onBeforeExternalActivity()
                     DeliveryUtils.shareExportFile(
                         context = context,
                         fileName = "${lastIssued.deviceCode}.slic",

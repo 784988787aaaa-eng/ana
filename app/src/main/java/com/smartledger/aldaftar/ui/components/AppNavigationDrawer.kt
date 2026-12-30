@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -241,7 +242,7 @@ fun AppNavigationDrawer(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = stringResource(id = R.string.developer_credit),
@@ -266,7 +267,7 @@ fun AppNavigationDrawer(
                 )
 
                 ContactIcon(
-                    icon = Icons.Default.Chat,
+                    icon = Icons.AutoMirrored.Filled.Chat,
                     contentDescription = stringResource(id = R.string.settings_desc_whatsapp),
                     onClick = {
                         val msg = context.getString(R.string.whatsapp_contact_msg)
@@ -279,7 +280,7 @@ fun AppNavigationDrawer(
 
             Text(
                 text = stringResource(id = R.string.drawer_privacy_policy_label),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textDecoration = TextDecoration.Underline,

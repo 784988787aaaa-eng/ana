@@ -69,7 +69,8 @@ fun LockScreen(
     onBiometricSuccess: () -> Unit,
     remainingLockoutSeconds: () -> Long,
     isChangePinMode: Boolean = false,
-    onCancelChangePin: () -> Unit = {}
+    onCancelChangePin: () -> Unit = {},
+    pendingNotice: String? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -218,6 +219,22 @@ fun LockScreen(
                     color = Color.White.copy(alpha = 0.78f),
                     textAlign = TextAlign.Center
                 )
+                if (!pendingNotice.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = GoldAccentLight.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, GoldAccentLight.copy(alpha = 0.6f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = WesternDigits.normalize(pendingNotice),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val dotsCount = maxOf(4, pin.length)
@@ -233,9 +250,10 @@ fun LockScreen(
                         )
                     }
                 }
-                if (!errorMsg.isNullOrBlank()) {
+                val currentError = errorMsg
+                if (!currentError.isNullOrBlank()) {
                     Text(
-                        text = errorMsg!!,
+                        text = currentError,
                         color = Color(0xFFFF9E94),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,

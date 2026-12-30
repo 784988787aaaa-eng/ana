@@ -112,7 +112,6 @@ fun CurrencySettingsDialog(
     MizanAnimatedDialog(
         onDismissRequest = onDismiss
     ) { dismissDialog ->
-        ConfigureDialogImeWindow()
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth
         ) {
@@ -311,7 +310,7 @@ private fun CompactPrimaryCurrencyCard(
         ) {
             Text(
                 text = stringResource(R.string.currency_primary_section_title),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurface
@@ -379,14 +378,14 @@ private fun CompactPrimaryCurrencyCard(
                         }
                         Text(
                             text = symbol,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             fontFamily = CairoFontFamily
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = currencyName,
-                            fontSize = 9.sp,
+                            fontSize = 10.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             fontFamily = CairoFontFamily,
                             maxLines = 1
@@ -437,7 +436,7 @@ private fun CompactExchangeRateCard(
             ) {
                 Text(
                     text = stringResource(R.string.currency_exchange_section_title),
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurface
@@ -470,20 +469,20 @@ private fun CompactExchangeRateCard(
                             )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 7.dp),
+                                modifier = Modifier.padding(horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(
                                     text = symbol,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = CairoFontFamily,
                                     color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = currencyName,
-                                    fontSize = 8.5.sp,
+                                    fontSize = 10.sp,
                                     fontFamily = CairoFontFamily,
                                     color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
@@ -515,7 +514,7 @@ private fun CompactExchangeRateCard(
                 ) {
                     Text(
                         text = "1 ${displayPair.first} =",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         style = TextStyle(fontFeatureSettings = "tnum"),
@@ -581,7 +580,7 @@ private fun CompactExchangeRateCard(
                 ) {
                     Text(
                         text = displayPair.second,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

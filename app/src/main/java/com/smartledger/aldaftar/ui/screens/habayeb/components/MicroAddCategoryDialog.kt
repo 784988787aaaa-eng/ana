@@ -104,7 +104,7 @@ fun MicroAddCategoryDialog(
                 OutlinedTextField(
                     value = categoryName,
                     onValueChange = { categoryName = it },
-                    placeholder = { Text(stringResource(R.string.habayeb_category_add_placeholder), fontSize = 13.5.sp, fontFamily = CairoFontFamily) },
+                    placeholder = { Text(stringResource(R.string.habayeb_category_add_placeholder), fontSize = 14.sp, fontFamily = CairoFontFamily) },
                     singleLine = true,
                     isError = isDuplicate,
                     supportingText = if (isDuplicate) {

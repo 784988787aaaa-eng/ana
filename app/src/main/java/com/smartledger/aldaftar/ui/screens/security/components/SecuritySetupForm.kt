@@ -120,7 +120,7 @@ fun SecuritySetupForm(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f))
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -137,7 +137,7 @@ fun SecuritySetupForm(
                     Text(
                         text = stringResource(id = R.string.sec_setup_title),
                         fontFamily = CairoFontFamily,
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -301,7 +301,7 @@ fun SecuritySetupForm(
             Text(
                 text = stringResource(id = R.string.sec_recovery_title),
                 fontFamily = CairoFontFamily,
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
@@ -388,7 +388,7 @@ fun SecuritySetupForm(
                     .clip(MizanDialogTokens.inputShape)
                     .background(ackBg)
                     .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onCheckAcknowledgedChange(!checkAcknowledged) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {

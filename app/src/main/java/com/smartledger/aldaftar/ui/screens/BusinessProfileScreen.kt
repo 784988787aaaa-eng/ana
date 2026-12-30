@@ -333,11 +333,11 @@ private fun BusinessProfileForm(
             activeThemeColor = activeThemeColor
         )
 
-        if (uiState.nameError != null) {
+        uiState.nameError?.let { nameError ->
             Text(
-                text = uiState.nameError!!,
+                text = nameError,
                 color = MaterialTheme.colorScheme.error,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontFamily = CairoFontFamily,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -375,9 +375,9 @@ private fun BusinessProfileForm(
             activeThemeColor = activeThemeColor
         )
 
-        if (uiState.errorMessage != null) {
+        uiState.errorMessage?.let { errorMessage ->
             Text(
-                text = uiState.errorMessage!!,
+                text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -433,7 +433,7 @@ private fun BusinessProfileForm(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(id = R.string.biz_btn_reset),
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             textAlign = TextAlign.Center
@@ -463,7 +463,7 @@ private fun BusinessProfileForm(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (uiState.isSaving) "جاري الحفظ..." else stringResource(id = R.string.biz_btn_save),
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             textAlign = TextAlign.Center

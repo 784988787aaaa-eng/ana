@@ -41,7 +41,7 @@ object SingleCustomerExcelEngine {
     private const val LOCALE_EN = "en"
     private const val FILE_PREFIX = "statement_"
 
-    private val DATE_FORMATTER_EN = ThreadLocal.withInitial { SimpleDateFormat("yyyy/MM/dd", Locale(LOCALE_EN)) }
+    private val DATE_FORMATTER_EN = ThreadLocal.withInitial { SimpleDateFormat("yyyy/MM/dd", Locale.forLanguageTag(LOCALE_EN)) }
     private val DAY_FORMATTER_AR = ThreadLocal.withInitial { SimpleDateFormat("EEEE", WesternDigits.ARABIC_LATN_LOCALE) }
 
     /**

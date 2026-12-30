@@ -114,7 +114,7 @@ fun BusinessProfilePhonesSection(
                     if (validCount > 0) {
                         Text(
                             text = WesternDigits.normalize(validCount.toString()),
-                            fontSize = 10.5.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = TextStyle(fontFeatureSettings = "tnum"),
@@ -122,7 +122,7 @@ fun BusinessProfilePhonesSection(
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .background(activeThemeColor.copy(alpha = 0.12f))
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
@@ -142,7 +142,7 @@ fun BusinessProfilePhonesSection(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(id = R.string.biz_btn_add_phone),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             color = activeThemeColor
@@ -188,8 +188,8 @@ fun BusinessProfilePhonesSection(
                                 onPhoneDataChange(index, phoneData.copy(nationalNumber = clean))
                             }
                         },
-                        label = { Text(text = WesternDigits.normalize(fieldLabel), fontSize = 11.5.sp, fontFamily = CairoFontFamily) },
-                        placeholder = { Text(text = "771234567", fontSize = 11.5.sp, fontFamily = CairoFontFamily) },
+                        label = { Text(text = WesternDigits.normalize(fieldLabel), fontSize = 12.sp, fontFamily = CairoFontFamily) },
+                        placeholder = { Text(text = "771234567", fontSize = 12.sp, fontFamily = CairoFontFamily) },
                         isError = errorMessage != null,
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -276,7 +276,7 @@ private fun CountryCodeSelector(
             ) {
                 Text(
                     text = "${currentCountry.flagEmoji} ${currentCountry.code}",
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoFontFamily,
                     style = TextStyle(fontFeatureSettings = "tnum"),

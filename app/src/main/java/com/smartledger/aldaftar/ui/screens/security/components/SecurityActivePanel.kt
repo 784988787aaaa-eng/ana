@@ -113,7 +113,7 @@ fun SecurityActivePanel(
             Text(
                 text = stringResource(id = R.string.sec_card_desc_warning),
                 fontFamily = CairoFontFamily,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 16.sp,
                 textAlign = TextAlign.Center,

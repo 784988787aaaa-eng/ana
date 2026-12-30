@@ -1,7 +1,5 @@
 package com.smartledger.activator.ui.screens
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -69,40 +66,14 @@ fun HistoryScreen(
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     onDelete: (String) -> Unit,
-    onExportFullBackup: (passphrase: String, onReady: (Int, Int, String) -> Unit) -> Unit,
-    onImportRegistry: (envelopeJson: String, passphrase: String) -> Unit,
-    onError: (String) -> Unit
+    onPrepareExportRegistry: (passphrase: String) -> Unit,
+    onRequestImportRegistryFile: () -> Unit,
+    onBeforeExternalActivity: () -> Unit
 ) {
     val context = LocalContext.current
     var qrRecord by remember { mutableStateOf<IssuedLicenseEntity?>(null) }
     var deleteCandidate by remember { mutableStateOf<IssuedLicenseEntity?>(null) }
     var showExportDialog by remember { mutableStateOf(false) }
-    var pendingImportEnvelope by remember { mutableStateOf<String?>(null) }
-    var pendingExportContent by remember { mutableStateOf<String?>(null) }
-
-    val saveBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        val content = pendingExportContent
-        pendingExportContent = null
-        if (uri != null && content != null) {
-            if (!DeliveryUtils.writeUriText(context, uri, content)) {
-                onError(context.getString(R.string.toast_file_error))
-            }
-        }
-    }
-
-    val openBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val text = DeliveryUtils.readUriText(context, uri, maxBytes = 10 * 1024 * 1024)
-        if (text.isNullOrBlank()) {
-            onError(context.getString(R.string.toast_file_error))
-        } else {
-            pendingImportEnvelope = text
-        }
-    }
 
     Column(
         modifier = Modifier
@@ -166,7 +137,7 @@ fun HistoryScreen(
                 Text(stringResource(R.string.history_export_backup), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
-                onClick = { openBackupLauncher.launch(arrayOf("*/*", "application/json", "application/octet-stream")) },
+                onClick = onRequestImportRegistryFile,
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
@@ -203,9 +174,11 @@ fun HistoryScreen(
                         item = item,
                         onCopy = { DeliveryUtils.copyText(context, item.licenseId, item.token) },
                         onWhatsApp = {
+                            onBeforeExternalActivity()
                             DeliveryUtils.sendWhatsApp(context, item.token, item.deviceCode, item.customerName, item.phone)
                         },
                         onShareSlic = {
+                            onBeforeExternalActivity()
                             DeliveryUtils.shareExportFile(context, "${item.deviceCode}.slic", item.token, "text/plain")
                         },
                         onShowQr = { qrRecord = item },
@@ -247,27 +220,12 @@ fun HistoryScreen(
 
     if (showExportDialog) {
         PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_export_full_title),
+            title = stringResource(R.string.keys_passphrase_export_title),
             requireConfirmation = true,
             onDismiss = { showExportDialog = false },
             onConfirm = { pass ->
                 showExportDialog = false
-                onExportFullBackup(pass) { _, _, envelope ->
-                    pendingExportContent = envelope
-                    saveBackupLauncher.launch("smartledger_full_backup_${System.currentTimeMillis() / 1000}.slfull")
-                }
-            }
-        )
-    }
-
-    pendingImportEnvelope?.let { env ->
-        PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_import_title),
-            requireConfirmation = false,
-            onDismiss = { pendingImportEnvelope = null },
-            onConfirm = { pass ->
-                pendingImportEnvelope = null
-                onImportRegistry(env, pass)
+                onPrepareExportRegistry(pass)
             }
         )
     }

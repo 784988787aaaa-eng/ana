@@ -334,8 +334,9 @@ fun BackupRestoreBottomSheet(
                         onExportLocal = {
                             VibrationHelper.triggerClickVibration(context)
                             val timestamp = WesternDigits.normalize(SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date()))
-                            pendingExportName = context.getString(R.string.backup_export_file_name, timestamp)
-                            createDocumentLauncher.launch(pendingExportName!!)
+                            val exportName = context.getString(R.string.backup_export_file_name, timestamp)
+                            pendingExportName = exportName
+                            createDocumentLauncher.launch(exportName)
                         },
                         onImportLocal = {
                             VibrationHelper.triggerClickVibration(context)
@@ -370,7 +371,7 @@ fun BackupRestoreBottomSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontFamily = CairoFontFamily,
                                 color = MaterialTheme.colorScheme.error,
                                 textAlign = TextAlign.Center
@@ -451,7 +452,7 @@ fun BackupRestoreBottomSheet(
                         ) {
                             Text(
                                 text = stringResource(R.string.dialog_wipe_desc),
-                                fontSize = 12.5.sp,
+                                fontSize = 13.sp,
                                 lineHeight = 19.sp,
                                 fontFamily = CairoFontFamily,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -525,7 +526,7 @@ private fun BackupMainHeader(
                 )
                 Text(
                     text = stringResource(R.string.backup_subtitle),
-                    fontSize = 10.5.sp,
+                    fontSize = 11.sp,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -620,14 +621,14 @@ private fun CloudSyncCard(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = stringResource(R.string.backup_cloud_title),
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.backup_cloud_hero_desc),
-                            fontSize = 10.5.sp,
+                            fontSize = 11.sp,
                             lineHeight = 15.sp,
                             fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -713,7 +714,7 @@ private fun CloudSyncCard(
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Text(
                                     text = email ?: stringResource(R.string.backup_cloud_title),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = CairoFontFamily,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -722,7 +723,7 @@ private fun CloudSyncCard(
                                 )
                                 Text(
                                     text = stringResource(R.string.backup_cloud_active_status),
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
                                     fontFamily = CairoFontFamily,
                                     color = MaterialTheme.colorScheme.primary
@@ -844,14 +845,14 @@ private fun CloudSyncCard(
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Text(
                                     text = stringResource(R.string.backup_history_nav_title),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = CairoFontFamily,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = stringResource(R.string.backup_history_nav_desc),
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
                                     fontFamily = CairoFontFamily,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -911,14 +912,14 @@ private fun LocalBackupCard(
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         text = stringResource(R.string.backup_local_section_title),
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.backup_local_section_desc),
-                        fontSize = 10.5.sp,
+                        fontSize = 11.sp,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1036,7 +1037,7 @@ private fun SensitiveResetCard(
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         text = stringResource(R.string.backup_reset_section_title),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.error
@@ -1061,7 +1062,7 @@ private fun SensitiveResetCard(
             ) {
                 Text(
                     text = stringResource(R.string.backup_reset_action_btn),
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoFontFamily
                 )
@@ -1133,7 +1134,7 @@ private fun DirectCloudRestoreDialog(
                         ) {
                             Text(
                                 text = sizeText,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = CairoFontFamily,
@@ -1146,7 +1147,7 @@ private fun DirectCloudRestoreDialog(
 
                 Text(
                     text = stringResource(R.string.dialog_restore_desc),
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     lineHeight = 19.sp,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1184,7 +1185,7 @@ private fun OperationStatusBanner(text: String) {
             )
             Text(
                 text = text,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1205,20 +1206,20 @@ private fun ManualConnectionCard(busy: Boolean, onConnect: () -> Unit) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = stringResource(R.string.backup_manual_steps_title),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(R.string.backup_manual_step_1),
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = stringResource(R.string.backup_manual_step_2),
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1232,7 +1233,7 @@ private fun ManualConnectionCard(busy: Boolean, onConnect: () -> Unit) {
             ) {
                 Text(
                     text = stringResource(R.string.backup_manual_btn),
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CairoFontFamily
                 )
@@ -1436,7 +1437,7 @@ private fun CloudArchiveBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.backup_delete_single_confirm, item.name),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         lineHeight = 19.sp,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1481,7 +1482,7 @@ private fun CloudArchiveBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.history_delete_selected_confirm),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         lineHeight = 19.sp,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1573,7 +1574,7 @@ private fun ArchiveSubBar(
             Text(
                 text = WesternDigits.normalize(stringResource(R.string.history_items_count, count)),
                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = CairoFontFamily,
                 style = TextStyle(fontFeatureSettings = "tnum"),
@@ -1646,7 +1647,7 @@ private fun SearchHeader(search: String, onSearchChange: (String) -> Unit, onClo
                 focusManager.clearFocus()
             }),
             textStyle = TextStyle(
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1734,7 +1735,7 @@ private fun CloudBackupRow(
                 )
                 Text(
                     text = timeText,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.sp,
                     fontFamily = CairoFontFamily,
                     style = TextStyle(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1751,8 +1752,8 @@ private fun CloudBackupRow(
                 ) {
                     Text(
                         text = sizeText,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        fontSize = 10.5.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = CairoFontFamily,
                         style = TextStyle(fontFeatureSettings = "tnum"),
@@ -1848,14 +1849,14 @@ private fun EmptyCloudState(onConnect: () -> Unit) {
         }
         Text(
             text = stringResource(R.string.backup_empty_cloud_title),
-            fontSize = 14.5.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = CairoFontFamily,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(R.string.backup_empty_cloud_desc),
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             lineHeight = 18.sp,
             fontFamily = CairoFontFamily,
             textAlign = TextAlign.Center,
@@ -1871,7 +1872,7 @@ private fun EmptyCloudState(onConnect: () -> Unit) {
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.backup_btn_connect_google),
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily
             )
@@ -1930,7 +1931,7 @@ private fun EmptyListState() {
         )
         Text(
             text = stringResource(R.string.backup_empty_list_desc),
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             lineHeight = 18.sp,
             fontFamily = CairoFontFamily,
             textAlign = TextAlign.Center,

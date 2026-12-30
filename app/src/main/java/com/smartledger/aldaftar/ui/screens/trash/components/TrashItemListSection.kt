@@ -93,7 +93,7 @@ fun TrashEmptyView(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(id = R.string.trash_clean_empty_subtitle),
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center,
                 lineHeight = 18.sp
@@ -192,7 +192,7 @@ fun TrashItemListSection(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(id = R.string.trash_show_more_remaining, totalFilteredCount - itemsLimit),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }

@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.settings.components
 
 import android.graphics.Bitmap
+import com.smartledger.aldaftar.ui.components.MizanWindowDim
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,9 +61,11 @@ fun LogoCropDialog(
 
     val isDark = MaterialTheme.isDark
     Dialog(onDismissRequest = onDismiss) {
+        MizanWindowDim()
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = MizanDialogTokens.maxWidth)
                 .padding(16.dp),
             shape = MizanDialogTokens.shape,
             colors = CardDefaults.cardColors(

@@ -249,15 +249,16 @@ fun LicenseDialog(
                         LinearProgressIndicator(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(3.dp)
+                                .height(4.dp)
                                 .clip(RoundedCornerShape(2.dp)),
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
 
-                    if (!message.isNullOrBlank()) {
+                    val currentMessage = message
+                    if (!currentMessage.isNullOrBlank()) {
                         CompactMessageBanner(
-                            message = WesternDigits.normalize(message!!),
+                            message = WesternDigits.normalize(currentMessage),
                             isError = !state.isPaid
                         )
                     }
@@ -290,7 +291,7 @@ fun LicenseDialog(
                         ) {
                             Text(
                                 stringResource(R.string.license_continue_later),
-                                fontSize = 12.5.sp,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = CairoFontFamily,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -358,7 +359,7 @@ private fun CompactLicenseHeader(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = title,
-                        fontSize = 15.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
@@ -369,7 +370,7 @@ private fun CompactLicenseHeader(
                         } else {
                             stringResource(R.string.license_subtitle_inactive)
                         },
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontFamily = CairoFontFamily,
                         color = if (active) accentContent else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -455,7 +456,7 @@ private fun CompactStateBanner(
                 )
                 Text(
                     text = description,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CairoFontFamily,
@@ -526,7 +527,7 @@ private fun SignedTokenCompactSection(
                         lineHeight = 18.sp,
                         textDirection = TextDirection.Ltr
                     ),
-                    label = { Text(stringResource(R.string.license_local_token_label), fontSize = 11.5.sp, fontFamily = CairoFontFamily) },
+                    label = { Text(stringResource(R.string.license_local_token_label), fontSize = 12.sp, fontFamily = CairoFontFamily) },
                     placeholder = {
                         Text(
                             text = stringResource(R.string.license_local_token_placeholder),
@@ -619,7 +620,7 @@ private fun SignedTokenCompactSection(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.license_paste_from_clipboard),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = CairoFontFamily,
                             maxLines = 1,
@@ -643,7 +644,7 @@ private fun SignedTokenCompactSection(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.license_import_slic_btn),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = CairoFontFamily,
                             maxLines = 1,
@@ -685,7 +686,7 @@ private fun SignedTokenCompactSection(
             ) {
                 Text(
                     text = stringResource(R.string.license_whatsapp_request_hint),
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.5.sp,
                     fontWeight = FontWeight.Medium,
                     fontFamily = CairoFontFamily,
@@ -706,7 +707,7 @@ private fun SignedTokenCompactSection(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.license_whatsapp_local_request),
-                        fontSize = 12.5.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = Color.White
@@ -770,7 +771,7 @@ private fun CompactDeviceCodeRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.license_device_code_label),
-                    fontSize = 10.5.sp,
+                    fontSize = 11.sp,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -842,7 +843,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
                         } else {
                             stringResource(R.string.license_status_legacy_active)
                         },
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface
@@ -851,7 +852,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
                         val remaining = snapshot.calculateRemainingDays() ?: snapshot.remainingDays ?: 0
                         Text(
                             text = WesternDigits.normalize(stringResource(R.string.license_remaining_days, remaining)),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = CairoFontFamily,
                             color = accentContent
@@ -866,7 +867,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
                 Text(
                     text = WesternDigits.normalize(snapshot.deviceCode),
                     style = LocalTextStyle.current.copy(
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         textDirection = TextDirection.Ltr
@@ -877,7 +878,7 @@ private fun ActiveLicenseCompactCard(snapshot: LicenseSnapshot) {
 
             Text(
                 text = stringResource(R.string.license_active_protection_note),
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -916,7 +917,7 @@ private fun CompactMessageBanner(
             )
             Text(
                 text = WesternDigits.normalize(message),
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontFamily = CairoFontFamily,
                 color = if (isError) MaterialTheme.colorScheme.error else okContent,
                 fontWeight = FontWeight.Medium

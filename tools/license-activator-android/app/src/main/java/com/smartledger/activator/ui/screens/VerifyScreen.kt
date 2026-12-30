@@ -1,7 +1,5 @@
 package com.smartledger.activator.ui.screens
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,25 +58,21 @@ import com.smartledger.activator.ui.theme.SuccessGreen
 fun VerifyScreen(
     result: LicenseProtocol.VerificationResult?,
     isBusy: Boolean,
-    onVerify: (token: String, expectedDevice: String, externalPublicKeyPem: String) -> Unit,
-    onError: (String) -> Unit
+    pendingSlicToken: String?,
+    onConsumePendingSlicToken: () -> Unit,
+    onRequestImportSlicFile: () -> Unit,
+    onVerify: (token: String, expectedDevice: String, externalPublicKeyPem: String) -> Unit
 ) {
     val context = LocalContext.current
     var tokenInput by rememberSaveable { mutableStateOf("") }
     var expectedDevice by rememberSaveable { mutableStateOf("") }
     var externalPubPem by rememberSaveable { mutableStateOf("") }
 
-    val slicPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val text = DeliveryUtils.readUriText(context, uri, maxBytes = 64 * 1024)
-        if (text.isNullOrBlank()) {
-            onError(context.getString(R.string.toast_file_error))
-        } else {
-            tokenInput = text.trim()
-            onVerify(tokenInput, expectedDevice, externalPubPem)
-        }
+    LaunchedEffect(pendingSlicToken) {
+        val incoming = pendingSlicToken ?: return@LaunchedEffect
+        tokenInput = incoming.trim()
+        onConsumePendingSlicToken()
+        onVerify(tokenInput, expectedDevice, externalPubPem)
     }
 
     Column(
@@ -134,7 +129,7 @@ fun VerifyScreen(
                         Text(stringResource(R.string.issue_paste))
                     }
                     OutlinedButton(
-                        onClick = { slicPicker.launch(arrayOf("*/*", "text/plain", "application/octet-stream")) },
+                        onClick = onRequestImportSlicFile,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),

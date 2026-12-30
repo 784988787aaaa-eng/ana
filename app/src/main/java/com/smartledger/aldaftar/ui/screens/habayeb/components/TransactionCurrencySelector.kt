@@ -221,7 +221,7 @@ fun TransactionCurrencySelector(
                                 .clickable {
                                     onSetupRateClick(currentRateRaw)
                                 }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -232,7 +232,7 @@ fun TransactionCurrencySelector(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = displayText,
-                                fontSize = 8.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = CairoFontFamily,
                                 color = activeThemeColor
@@ -248,7 +248,7 @@ fun TransactionCurrencySelector(
                                 .clickable {
                                     onSetupRateClick("")
                                 }
-                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -259,7 +259,7 @@ fun TransactionCurrencySelector(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = stringResource(R.string.currency_setup_rate_to_start),
-                                fontSize = 8.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = CairoFontFamily,
                                 color = MaterialTheme.colorScheme.error

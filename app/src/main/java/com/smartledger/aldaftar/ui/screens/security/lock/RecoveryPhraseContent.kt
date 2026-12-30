@@ -191,7 +191,7 @@ fun RecoveryPhraseContent(
                     text = if (showHintText) stringResource(id = R.string.lock_hide_hint) else stringResource(id = R.string.lock_show_hint),
                     fontFamily = CairoFontFamily,
                     color = mizanColors.warning,
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -202,7 +202,7 @@ fun RecoveryPhraseContent(
                 text = stringResource(id = R.string.lock_hint_prefix, recoveryHint ?: "").toEnglishDigits(),
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 12.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(vertical = 6.dp)

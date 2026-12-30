@@ -324,7 +324,7 @@ fun CalculatorDialog(
                                         formattedPreview != null -> {
                                             Text(
                                                 text = "= $formattedPreview",
-                                                fontSize = 14.5.sp,
+                                                fontSize = 15.sp,
                                                 color = accentColor,
                                                 fontWeight = FontWeight.Bold,
                                                 fontFamily = CairoFontFamily,

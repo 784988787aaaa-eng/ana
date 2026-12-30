@@ -1,6 +1,7 @@
 package com.smartledger.aldaftar.ui.screens.habayeb.components
 
 import android.widget.Toast
+import com.smartledger.aldaftar.ui.components.MizanWindowDim
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -373,10 +374,12 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            MizanWindowDim()
             val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
+                    .widthIn(max = MizanDialogTokens.maxWidth)
                     .wrapContentHeight(),
                 shape = RoundedCornerShape(MizanDialogTokens.dialogRadius),
                 color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
@@ -429,10 +432,12 @@ fun ComprehensiveReportDialog(
             onDismissRequest = { },
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
+            MizanWindowDim()
             val isDark = MaterialTheme.isDark
             Surface(
                 modifier = Modifier
                     .fillMaxWidth(0.9f)
+                    .widthIn(max = MizanDialogTokens.maxWidth)
                     .wrapContentHeight(),
                 shape = MizanDialogTokens.shape,
                 color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
@@ -459,7 +464,7 @@ fun ComprehensiveReportDialog(
 
                     val progressFraction = if (bookletTotal > 0) bookletProgress.toFloat() / bookletTotal.toFloat() else 0f
                     LinearProgressIndicator(
-                        progress = progressFraction,
+                        progress = { progressFraction },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)

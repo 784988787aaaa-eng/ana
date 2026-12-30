@@ -1,8 +1,5 @@
 package com.smartledger.activator.ui.screens
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,13 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.EnhancedEncryption
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Password
@@ -46,6 +39,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +57,6 @@ import com.smartledger.activator.R
 import com.smartledger.activator.core.LicenseProtocol
 import com.smartledger.activator.core.WesternDigits
 import com.smartledger.activator.data.security.SigningKeyMeta
-import com.smartledger.activator.data.security.SigningKeyStore
 import com.smartledger.activator.ui.components.DeliveryUtils
 import com.smartledger.activator.ui.components.PassphraseDialog
 
@@ -72,65 +65,32 @@ fun KeysScreen(
     keys: List<SigningKeyMeta>,
     biometricEnabled: Boolean,
     isBusy: Boolean,
+    pendingPemImport: String?,
+    onConsumePendingPemImport: () -> Unit,
     onGenerateKey: (kid: String) -> Unit,
     onImportPem: (kid: String, pem: String) -> Unit,
     onSetActiveKey: (kid: String) -> Unit,
     onArchiveKey: (kid: String) -> Unit,
     onExportKeyring: ((String) -> Unit) -> Unit,
-    onExportAllKeys: (passphrase: String, onReady: (Int, String) -> Unit) -> Unit,
-    onExportFullBackup: (passphrase: String, onReady: (Int, Int, String) -> Unit) -> Unit,
-    onExportEncryptedKey: (kid: String, passphrase: String, onReady: (String) -> Unit) -> Unit,
-    onImportEncryptedKey: (envelopeJson: String, passphrase: String) -> Unit,
+    onPrepareEncryptedKeyExport: (kid: String, passphrase: String) -> Unit,
+    onRequestImportPemFile: () -> Unit,
+    onRequestImportEncryptedKeyFile: () -> Unit,
     onBiometricToggle: (Boolean) -> Unit,
     onChangePinClick: () -> Unit,
     onLockNowClick: () -> Unit,
-    onError: (String) -> Unit
+    onBeforeExternalActivity: () -> Unit
 ) {
     val context = LocalContext.current
     var showGenerateDialog by remember { mutableStateOf(false) }
     var showImportPemDialog by remember { mutableStateOf(false) }
-    var showExportAllDialog by remember { mutableStateOf(false) }
-    var showExportFullDialog by remember { mutableStateOf(false) }
     var exportKeyKid by remember { mutableStateOf<String?>(null) }
-    var pendingSlkeyContent by remember { mutableStateOf<String?>(null) }
-    var pendingImportSlkey by remember { mutableStateOf<String?>(null) }
     var importedPemDraft by remember { mutableStateOf("") }
 
-    val saveSlkeyLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        val content = pendingSlkeyContent
-        pendingSlkeyContent = null
-        if (uri != null && content != null) {
-            if (!DeliveryUtils.writeUriText(context, uri, content)) {
-                onError(context.getString(R.string.toast_file_error))
-            }
-        }
-    }
-
-    val openSlkeyLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val text = DeliveryUtils.readUriText(context, uri, maxBytes = 10 * 1024 * 1024)
-        if (text.isNullOrBlank()) {
-            onError(context.getString(R.string.toast_file_error))
-        } else {
-            pendingImportSlkey = text
-        }
-    }
-
-    val openPemLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val text = DeliveryUtils.readUriText(context, uri, maxBytes = 64 * 1024)
-        if (text.isNullOrBlank()) {
-            onError(context.getString(R.string.toast_file_error))
-        } else {
-            importedPemDraft = text
-            showImportPemDialog = true
-        }
+    LaunchedEffect(pendingPemImport) {
+        val stagedPem = pendingPemImport ?: return@LaunchedEffect
+        importedPemDraft = stagedPem
+        showImportPemDialog = true
+        onConsumePendingPemImport()
     }
 
     val suggestedNextKid = remember(keys) {
@@ -180,45 +140,9 @@ fun KeysScreen(
             Text(stringResource(R.string.keys_generate_btn))
         }
 
-        if (keys.isNotEmpty()) {
-            Button(
-                onClick = { showExportAllDialog = true },
-                enabled = !isBusy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.FileUpload, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.keys_export_all_pairs_btn),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            OutlinedButton(
-                onClick = { showExportFullDialog = true },
-                enabled = !isBusy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.AllInclusive, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.keys_export_full_backup_btn),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
-                onClick = { openPemLauncher.launch(arrayOf("*/*", "text/plain", "application/x-pem-file")) },
+                onClick = onRequestImportPemFile,
                 enabled = !isBusy,
                 modifier = Modifier
                     .weight(1f)
@@ -231,7 +155,7 @@ fun KeysScreen(
                 Text(stringResource(R.string.keys_import_pem_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedButton(
-                onClick = { openSlkeyLauncher.launch(arrayOf("*/*", "application/json", "application/octet-stream")) },
+                onClick = onRequestImportEncryptedKeyFile,
                 enabled = !isBusy,
                 modifier = Modifier
                     .weight(1f)
@@ -266,6 +190,7 @@ fun KeysScreen(
                 OutlinedButton(
                     onClick = {
                         onExportKeyring { pem ->
+                            onBeforeExternalActivity()
                             DeliveryUtils.shareExportFile(
                                 context = context,
                                 fileName = "license_local_ec_public.pem",
@@ -284,31 +209,6 @@ fun KeysScreen(
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.keys_share_keyring_btn), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            }
-        }
-
-        HorizontalDivider(Modifier.padding(vertical = 2.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.keys_history_section_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = WesternDigits.normalize(stringResource(R.string.keys_history_count, keys.size)),
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
             }
         }
 
@@ -331,6 +231,7 @@ fun KeysScreen(
                     meta = keyMeta,
                     onCopyPublic = { DeliveryUtils.copyText(context, keyMeta.kid, keyMeta.keyringSnippet) },
                     onSharePublic = {
+                        onBeforeExternalActivity()
                         DeliveryUtils.shareExportFile(
                             context = context,
                             fileName = "license_local_ec_public.pem",
@@ -427,59 +328,15 @@ fun KeysScreen(
         )
     }
 
-    if (showExportAllDialog) {
-        PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_export_all_title),
-            requireConfirmation = true,
-            onDismiss = { showExportAllDialog = false },
-            onConfirm = { pass ->
-                showExportAllDialog = false
-                onExportAllKeys(pass) { _, envelope ->
-                    pendingSlkeyContent = envelope
-                    saveSlkeyLauncher.launch("smartledger_all_keypairs_${System.currentTimeMillis() / 1000}.slkey")
-                }
-            }
-        )
-    }
-
-    if (showExportFullDialog) {
-        PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_export_full_title),
-            requireConfirmation = true,
-            onDismiss = { showExportFullDialog = false },
-            onConfirm = { pass ->
-                showExportFullDialog = false
-                onExportFullBackup(pass) { _, _, envelope ->
-                    pendingSlkeyContent = envelope
-                    saveSlkeyLauncher.launch("smartledger_full_backup_${System.currentTimeMillis() / 1000}.slfull")
-                }
-            }
-        )
-    }
-
     exportKeyKid?.let { kid ->
         PassphraseDialog(
             title = stringResource(R.string.keys_passphrase_export_title),
             requireConfirmation = true,
+            isBusy = isBusy,
             onDismiss = { exportKeyKid = null },
             onConfirm = { pass ->
                 exportKeyKid = null
-                onExportEncryptedKey(kid, pass) { envelope ->
-                    pendingSlkeyContent = envelope
-                    saveSlkeyLauncher.launch("${kid}_pair_backup.slkey")
-                }
-            }
-        )
-    }
-
-    pendingImportSlkey?.let { env ->
-        PassphraseDialog(
-            title = stringResource(R.string.keys_passphrase_import_title),
-            requireConfirmation = false,
-            onDismiss = { pendingImportSlkey = null },
-            onConfirm = { pass ->
-                pendingImportSlkey = null
-                onImportEncryptedKey(env, pass)
+                onPrepareEncryptedKeyExport(kid, pass)
             }
         )
     }
@@ -494,15 +351,6 @@ private fun KeyCard(
     onSetActive: () -> Unit,
     onArchive: () -> Unit
 ) {
-    var showPublicPem by remember(meta.kid) { mutableStateOf(false) }
-
-    val sourceLabel = when (meta.source) {
-        SigningKeyStore.KEY_SOURCE_GITHUB_BUILD -> stringResource(R.string.keys_source_github)
-        SigningKeyStore.KEY_SOURCE_IMPORTED -> stringResource(R.string.keys_source_imported)
-        SigningKeyStore.KEY_SOURCE_RESTORED -> stringResource(R.string.keys_source_restored)
-        else -> stringResource(R.string.keys_source_generated)
-    }
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -531,80 +379,19 @@ private fun KeyCard(
                         )
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = when {
-                        meta.isActive -> MaterialTheme.colorScheme.primaryContainer
-                        meta.isArchived -> MaterialTheme.colorScheme.surfaceVariant
-                        else -> MaterialTheme.colorScheme.secondaryContainer
+                if (meta.isActive || meta.isArchived) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (meta.isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            text = if (meta.isActive) stringResource(R.string.keys_active_badge) else stringResource(R.string.keys_archived_badge),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (meta.isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                ) {
-                    Text(
-                        text = when {
-                            meta.isActive -> stringResource(R.string.keys_active_badge)
-                            meta.isArchived -> stringResource(R.string.keys_archived_badge)
-                            else -> stringResource(R.string.keys_saved_badge)
-                        },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = when {
-                            meta.isActive -> MaterialTheme.colorScheme.onPrimaryContainer
-                            meta.isArchived -> MaterialTheme.colorScheme.onSurfaceVariant
-                            else -> MaterialTheme.colorScheme.onSecondaryContainer
-                        }
-                    )
                 }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Text(
-                        text = sourceLabel,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (meta.hasPrivateKey) {
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.errorContainer
-                    }
-                ) {
-                    Text(
-                        text = if (meta.hasPrivateKey) {
-                            stringResource(R.string.keys_pair_stored_badge)
-                        } else {
-                            stringResource(R.string.keys_public_only_badge)
-                        },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (meta.hasPrivateKey) {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        }
-                    )
-                }
-            }
-
-            if (meta.createdAt > 0L) {
-                Text(
-                    text = WesternDigits.normalize(
-                        stringResource(R.string.keys_created_at, WesternDigits.formatDateTime(meta.createdAt))
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Text(
@@ -615,44 +402,6 @@ private fun KeyCard(
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            TextButton(
-                onClick = { showPublicPem = !showPublicPem },
-                modifier = Modifier.height(48.dp),
-                contentPadding = PaddingValues(horizontal = 6.dp)
-            ) {
-                Icon(
-                    imageVector = if (showPublicPem) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    stringResource(
-                        if (showPublicPem) R.string.keys_hide_public_pem else R.string.keys_show_public_pem
-                    ),
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-
-            AnimatedVisibility(visible = showPublicPem) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                    border = BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Text(
-                        text = meta.keyringSnippet.trim(),
-                        modifier = Modifier.padding(10.dp),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            textDirection = TextDirection.Ltr
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(
@@ -688,7 +437,7 @@ private fun KeyCard(
                     }
                     if (!meta.isArchived) {
                         TextButton(onClick = onArchive, modifier = Modifier.height(48.dp)) {
-                            Icon(Icons.Default.Archive, stringResource(R.string.keys_archived_badge), Modifier.size(16.dp))
+                            Icon(Icons.Default.Archive, null, Modifier.size(16.dp))
                         }
                     }
                 }
@@ -738,8 +487,9 @@ private fun KidInputDialog(
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
-                if (!err.isNullOrBlank()) {
-                    Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                val currentErr = err
+                if (!currentErr.isNullOrBlank()) {
+                    Text(currentErr, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },

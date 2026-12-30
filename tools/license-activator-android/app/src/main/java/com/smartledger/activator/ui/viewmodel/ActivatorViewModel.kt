@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartledger.activator.ActivatorApp
+import com.smartledger.activator.core.AppLockPolicy
+import com.smartledger.activator.core.BackupEnvelopeCrypto
 import com.smartledger.activator.core.LicenseProtocol
+import com.smartledger.activator.core.WesternDigits
 import com.smartledger.activator.data.local.IssuedLicenseEntity
-import com.smartledger.activator.data.security.KeyImportReport
 import com.smartledger.activator.data.security.SigningKeyMeta
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,11 +19,29 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+data class PendingBackupImport(
+    val format: String,
+    val envelopeJson: String,
+    val fileName: String?,
+    val errorMessage: String? = null,
+    val queueIndex: Int = 1,
+    val queueTotal: Int = 1
+)
+
+data class PendingBackupExport(
+    val format: String,
+    val fileName: String,
+    val envelopeJson: String,
+    val byteCount: Int,
+    val summary: String
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActivatorViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as ActivatorApp
     private val authStore = app.authStore
     private val repository = app.repository
+    private val lockPolicy = AppLockPolicy()
 
     private val _isPinConfigured = MutableStateFlow(authStore.isPinConfigured())
     val isPinConfigured: StateFlow<Boolean> = _isPinConfigured.asStateFlow()
@@ -54,28 +74,59 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
+    private val _pendingBackupImport = MutableStateFlow<PendingBackupImport?>(null)
+    val pendingBackupImport: StateFlow<PendingBackupImport?> = _pendingBackupImport.asStateFlow()
+
+    private val _pendingBackupExport = MutableStateFlow<PendingBackupExport?>(null)
+    val pendingBackupExport: StateFlow<PendingBackupExport?> = _pendingBackupExport.asStateFlow()
+
+    private val _pendingPemImport = MutableStateFlow<String?>(null)
+    val pendingPemImport: StateFlow<String?> = _pendingPemImport.asStateFlow()
+
+    private val _pendingSlicVerifyToken = MutableStateFlow<String?>(null)
+    val pendingSlicVerifyToken: StateFlow<String?> = _pendingSlicVerifyToken.asStateFlow()
+
+    private val _pendingNavigationTab = MutableStateFlow<Int?>(null)
+    val pendingNavigationTab: StateFlow<Int?> = _pendingNavigationTab.asStateFlow()
+
     init {
         if (!_isPinConfigured.value) {
             _isLocked.value = true
         }
-        viewModelScope.launch {
-            repository.seedBuildKeyIfConfigured()
-            refreshKeys()
+        refreshKeys()
+    }
+
+    fun allowNextInAppExternalFlow() {
+        lockPolicy.allowNextInAppExternalFlow()
+    }
+
+    fun onActivityStopped(isChangingConfigurations: Boolean) {
+        if (!isChangingConfigurations && lockPolicy.shouldLockOnStop()) {
+            lockApp()
+        }
+    }
+
+    fun onActivityResumed() {
+        if (lockPolicy.shouldLockOnResume()) {
+            lockApp()
         }
     }
 
     fun lockApp() {
+        lockPolicy.reset()
         _isLocked.value = true
     }
 
     fun unlockWithBiometric() {
         if (_isPinConfigured.value) {
+            lockPolicy.reset()
             _isLocked.value = false
         }
     }
 
     fun setupPin(pin: String): Result<Unit> = runCatching {
         authStore.setPin(pin)
+        lockPolicy.reset()
         _isPinConfigured.value = true
         _isLocked.value = false
     }
@@ -87,7 +138,10 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun verifyPin(pin: String): Boolean {
         val ok = authStore.verifyPin(pin)
-        if (ok) _isLocked.value = false
+        if (ok) {
+            lockPolicy.reset()
+            _isLocked.value = false
+        }
         return ok
     }
 
@@ -111,7 +165,153 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun emitStatus(message: String, isError: Boolean = false) {
-        _statusMessage.value = message to isError
+        _statusMessage.value = WesternDigits.normalize(message) to isError
+    }
+
+    fun consumePendingNavigationTab() {
+        _pendingNavigationTab.value = null
+    }
+
+    fun stagePemImport(pemText: String) {
+        _pendingPemImport.value = pemText
+        _pendingNavigationTab.value = 3
+    }
+
+    fun clearPendingPemImport() {
+        _pendingPemImport.value = null
+    }
+
+    fun stageSlicVerifyToken(tokenText: String) {
+        _pendingSlicVerifyToken.value = tokenText.trim()
+        _pendingNavigationTab.value = 2
+    }
+
+    fun consumePendingSlicVerifyToken() {
+        _pendingSlicVerifyToken.value = null
+    }
+
+    private val pendingImportQueue = ArrayDeque<PendingBackupImport>()
+
+    fun dismissPendingBackupImport() {
+        pendingImportQueue.clear()
+        _pendingBackupImport.value = null
+    }
+
+    fun dismissPendingBackupExport() {
+        _pendingBackupExport.value = null
+    }
+
+    fun stageIncomingBackupText(
+        rawText: String,
+        fileName: String?,
+        expectedFormat: String? = null
+    ): Boolean = stageIncomingBackupBatch(
+        items = listOf(rawText to fileName),
+        expectedFormat = expectedFormat
+    ) > 0
+
+    fun stageIncomingBackupBatch(
+        items: List<Pair<String, String?>>,
+        expectedFormat: String? = null
+    ): Int {
+        if (items.isEmpty()) return 0
+        val staged = mutableListOf<PendingBackupImport>()
+        var firstError: String? = null
+
+        for ((rawText, fileName) in items) {
+            val inspected = runCatching { BackupEnvelopeCrypto.inspectEnvelope(rawText) }
+                .getOrElse { err ->
+                    if (firstError == null) {
+                        firstError = err.message ?: "ملف النسخة الاحتياطية غير صالح أو فارغ"
+                    }
+                    continue
+                }
+
+            if (expectedFormat != null && inspected.format != expectedFormat) {
+                if (firstError == null) {
+                    firstError = when (inspected.format) {
+                        BackupEnvelopeCrypto.FORMAT_KEY_BACKUP ->
+                            "هذا الملف نسخة مفتاح مشفّر (.slkey) وليس نسخة سجل تراخيص (.slreg)"
+                        BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP ->
+                            "هذا الملف نسخة سجل تراخيص (.slreg) وليس نسخة مفتاح مشفّر (.slkey)"
+                        else -> "نوع ملف النسخة الاحتياطية غير متطابق"
+                    }
+                }
+                continue
+            }
+
+            staged.add(
+                PendingBackupImport(
+                    format = inspected.format,
+                    envelopeJson = inspected.normalizedJson,
+                    fileName = fileName,
+                    errorMessage = null
+                )
+            )
+        }
+
+        if (staged.isEmpty()) {
+            emitStatus(firstError ?: "ملف النسخة الاحتياطية غير صالح أو فارغ", true)
+            return 0
+        }
+
+        val total = staged.size
+        val indexed = staged.mapIndexed { idx, item ->
+            item.copy(queueIndex = idx + 1, queueTotal = total)
+        }
+        pendingImportQueue.clear()
+        for (i in 1 until indexed.size) {
+            pendingImportQueue.addLast(indexed[i])
+        }
+        val first = indexed.first()
+        _pendingBackupImport.value = first
+        _pendingNavigationTab.value = when (first.format) {
+            BackupEnvelopeCrypto.FORMAT_KEY_BACKUP -> 3
+            BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP -> 1
+            else -> null
+        }
+        return staged.size
+    }
+
+    fun submitPendingBackupPassphrase(passphrase: String) {
+        val pending = _pendingBackupImport.value ?: return
+        viewModelScope.launch {
+            _isBusy.value = true
+            _pendingBackupImport.value = pending.copy(errorMessage = null)
+            try {
+                when (pending.format) {
+                    BackupEnvelopeCrypto.FORMAT_KEY_BACKUP -> {
+                        val result = repository.importEncryptedKeyBackup(pending.envelopeJson, passphrase)
+                        refreshKeys()
+                        val next = pendingImportQueue.removeFirstOrNull()
+                        _pendingBackupImport.value = next
+                        val message = when {
+                            result.replacedExisting ->
+                                "تمت استعادة المفتاح ${result.meta.kid} واستبدال النسخة السابقة وتفعيله بنجاح"
+                            result.alreadyExisted ->
+                                "تمت استعادة وتفعيل المفتاح ${result.meta.kid} بنجاح"
+                            else ->
+                                "تمت استعادة المفتاح ${result.meta.kid} وحفظه وتفعيله بنجاح"
+                        }
+                        emitStatus(message, false)
+                    }
+                    BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP -> {
+                        val count = repository.importEncryptedRegistryBackup(pending.envelopeJson, passphrase)
+                        val next = pendingImportQueue.removeFirstOrNull()
+                        _pendingBackupImport.value = next
+                        emitStatus("تمت استعادة $count ترخيص إلى السجل بنجاح", false)
+                    }
+                    else -> {
+                        _pendingBackupImport.value = pending.copy(errorMessage = "نوع ملف النسخة الاحتياطية غير مدعوم")
+                    }
+                }
+            } catch (e: Exception) {
+                val errMsg = e.message ?: "تعذر فك تشفير النسخة الاحتياطية"
+                _pendingBackupImport.value = pending.copy(errorMessage = WesternDigits.normalize(errMsg))
+            } finally {
+                _isBusy.value = false
+            }
+        }
     }
 
     fun refreshKeys() {
@@ -186,43 +386,19 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun exportAllKeysBackup(passphrase: String, onReady: (Int, String) -> Unit) {
-        viewModelScope.launch {
-            _isBusy.value = true
-            try {
-                val (count, envelope) = repository.exportAllKeysBackup(passphrase)
-                onReady(count, envelope)
-                emitStatus("تم تشفير كل أزواج المفاتيح (خاص + عام): $count زوج")
-            } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر تصدير أزواج المفاتيح", true)
-            } finally {
-                _isBusy.value = false
-            }
-        }
-    }
-
-    fun exportFullUnifiedBackup(passphrase: String, onReady: (Int, Int, String) -> Unit) {
-        viewModelScope.launch {
-            _isBusy.value = true
-            try {
-                val (keyCount, licCount, envelope) = repository.exportFullUnifiedBackup(passphrase)
-                onReady(keyCount, licCount, envelope)
-                emitStatus("تم تشفير النسخة الشاملة ($keyCount زوج مفاتيح + $licCount ترخيص)")
-            } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر تصدير النسخة الشاملة", true)
-            } finally {
-                _isBusy.value = false
-            }
-        }
-    }
-
-    fun exportEncryptedKeyBackup(kid: String, passphrase: String, onReady: (String) -> Unit) {
+    fun prepareEncryptedKeyExport(kid: String, passphrase: String) {
         viewModelScope.launch {
             _isBusy.value = true
             try {
                 val envelope = repository.exportEncryptedKeyBackup(kid, passphrase)
-                onReady(envelope)
-                emitStatus("تم تشفير النسخة الاحتياطية لزوج المفتاح $kid (خاص + عام)")
+                val byteCount = envelope.toByteArray(Charsets.UTF_8).size
+                _pendingBackupExport.value = PendingBackupExport(
+                    format = BackupEnvelopeCrypto.FORMAT_KEY_BACKUP,
+                    fileName = "${kid}_backup.slkey",
+                    envelopeJson = envelope,
+                    byteCount = byteCount,
+                    summary = "المفتاح $kid — تم التشفير والتحقق الذاتي بنجاح"
+                )
             } catch (e: Exception) {
                 emitStatus(e.message ?: "تعذر تشفير المفتاح", true)
             } finally {
@@ -231,35 +407,26 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun importEncryptedKeyBackup(envelopeJson: String, passphrase: String, onDone: (Boolean) -> Unit = {}) {
+    fun prepareEncryptedRegistryExport(passphrase: String) {
         viewModelScope.launch {
             _isBusy.value = true
             try {
-                val report = repository.importEncryptedKeyBackup(envelopeJson, passphrase)
-                refreshKeys()
-                emitStatus(formatKeyImportSummary(report), isError = report.conflictKids.isNotEmpty() && report.addedCount == 0 && report.skippedCount == 0)
-                onDone(true)
+                val backup: Pair<Int, String> = repository.exportEncryptedRegistryBackup(passphrase)
+                val count = backup.first
+                val envelope = backup.second
+                val byteCount = envelope.toByteArray(Charsets.UTF_8).size
+                _pendingBackupExport.value = PendingBackupExport(
+                    format = BackupEnvelopeCrypto.FORMAT_REGISTRY_BACKUP,
+                    fileName = "smartledger_registry_${System.currentTimeMillis() / 1000}.slreg",
+                    envelopeJson = envelope,
+                    byteCount = byteCount,
+                    summary = "سجل التراخيص ($count ترخيص) — تم التشفير بنجاح"
+                )
             } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر استعادة المفاتيح المشفّرة", true)
-                onDone(false)
+                emitStatus(e.message ?: "تعذر تصدير السجل المشفّر", true)
             } finally {
                 _isBusy.value = false
             }
-        }
-    }
-
-    private fun formatKeyImportSummary(report: KeyImportReport): String {
-        val parts = mutableListOf<String>()
-        if (report.addedCount > 0) parts.add("تمت إضافة ${report.addedCount} زوج جديد")
-        if (report.skippedCount > 0) parts.add("${report.skippedCount} موجود مسبقاً")
-        if (report.licensesRestored > 0) parts.add("واستُعيد ${report.licensesRestored} ترخيص")
-        if (report.conflictKids.isNotEmpty()) {
-            parts.add("تعارض بصمة في: ${report.conflictKids.joinToString(", ")}")
-        }
-        return if (parts.isEmpty()) {
-            "لا توجد مفاتيح جديدة للاستعادة (الإجمالي: ${report.totalCount})"
-        } else {
-            parts.joinToString(" • ") + " (الإجمالي: ${report.totalCount})"
         }
     }
 
@@ -313,41 +480,5 @@ class ActivatorViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun clearVerifyResult() {
         _verifyResult.value = null
-    }
-
-    fun exportEncryptedRegistry(passphrase: String, onReady: (Int, String) -> Unit) {
-        viewModelScope.launch {
-            _isBusy.value = true
-            try {
-                val backup: Pair<Int, String> = repository.exportEncryptedRegistryBackup(passphrase)
-                val count = backup.first
-                val envelope = backup.second
-                onReady(count, envelope)
-                emitStatus("تم تشفير نسخة السجل ($count ترخيص)")
-            } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر تصدير السجل المشفّر", true)
-            } finally {
-                _isBusy.value = false
-            }
-        }
-    }
-
-    fun importEncryptedRegistry(envelopeJson: String, passphrase: String) {
-        viewModelScope.launch {
-            _isBusy.value = true
-            try {
-                val report = repository.importEncryptedRegistryBackup(envelopeJson, passphrase)
-                if (report.keyReport != null) {
-                    refreshKeys()
-                    emitStatus(formatKeyImportSummary(report.keyReport))
-                } else {
-                    emitStatus("تمت استعادة ${report.licensesRestored} ترخيص إلى السجل بنجاح")
-                }
-            } catch (e: Exception) {
-                emitStatus(e.message ?: "تعذر استعادة النسخة المشفّرة", true)
-            } finally {
-                _isBusy.value = false
-            }
-        }
     }
 }

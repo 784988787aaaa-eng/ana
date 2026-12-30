@@ -156,7 +156,7 @@ fun MizanDialogHeader(
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -238,7 +238,7 @@ fun MizanDialogHeader(
                 ) {
                     Text(
                         text = title,
-                        fontSize = 15.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = CairoFontFamily,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -248,7 +248,7 @@ fun MizanDialogHeader(
                     if (!subtitle.isNullOrBlank()) {
                         Text(
                             text = subtitle,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -354,7 +354,7 @@ fun MizanDialogActions(
             ) {
                 Text(
                     text = extraActionText,
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CairoFontFamily,
                     textAlign = TextAlign.Center,
@@ -375,7 +375,7 @@ fun MizanDialogActions(
             ) {
                 Text(
                     text = cancelText,
-                    fontSize = 12.5.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

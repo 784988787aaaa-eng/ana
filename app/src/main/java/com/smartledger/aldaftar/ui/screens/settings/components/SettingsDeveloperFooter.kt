@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +57,7 @@ fun SettingsDeveloperFooter(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(3.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         Surface(
             onClick = { showPrivacyPolicyDialog = true },
@@ -66,7 +66,7 @@ fun SettingsDeveloperFooter(
         ) {
             Text(
                 text = stringResource(id = R.string.drawer_privacy_policy_label),
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                 textDecoration = TextDecoration.Underline,
@@ -114,7 +114,7 @@ fun SettingsDeveloperFooter(
                     .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.08f))
             ) {
                 Icon(
-                    imageVector = Icons.Default.Chat,
+                    imageVector = Icons.AutoMirrored.Filled.Chat,
                     contentDescription = stringResource(R.string.settings_desc_whatsapp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)

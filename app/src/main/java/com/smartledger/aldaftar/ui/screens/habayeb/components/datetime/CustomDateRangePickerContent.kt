@@ -193,7 +193,7 @@ fun CustomDateRangePickerContent(
                                     )
                                     Text(
                                         text = stringResource(id = R.string.datetime_picker_range_tab_start),
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isStart) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -201,14 +201,14 @@ fun CustomDateRangePickerContent(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = DateTimeArabicHelper.formatArabicDateFull(startCalendar),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isStart) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                     maxLines = 1
                                 )
                                 Text(
                                     text = "${DateTimeArabicHelper.getDayOfWeekArabic(startCalendar.get(Calendar.DAY_OF_WEEK))} • ${WesternDigits.normalize(dateFormatter.format(startCalendar.time))}",
-                                    fontSize = 9.5.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = FontWeight.Normal,
                                     color = if (isStart) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                     maxLines = 1
@@ -249,7 +249,7 @@ fun CustomDateRangePickerContent(
                                     )
                                     Text(
                                         text = stringResource(id = R.string.datetime_picker_range_tab_end),
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isEnd) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -257,14 +257,14 @@ fun CustomDateRangePickerContent(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = DateTimeArabicHelper.formatArabicDateFull(endCalendar),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isEnd) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                     maxLines = 1
                                 )
                                 Text(
                                     text = "${DateTimeArabicHelper.getDayOfWeekArabic(endCalendar.get(Calendar.DAY_OF_WEEK))} • ${WesternDigits.normalize(dateFormatter.format(endCalendar.time))}",
-                                    fontSize = 9.5.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = FontWeight.Normal,
                                     color = if (isEnd) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                     maxLines = 1
@@ -407,7 +407,7 @@ fun CustomDateRangePickerContent(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = stringResource(id = R.string.datetime_picker_quick_today),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -453,7 +453,7 @@ fun CustomDateRangePickerContent(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = stringResource(R.string.datetime_picker_duration_prefix, durationFormatted),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     maxLines = 1,

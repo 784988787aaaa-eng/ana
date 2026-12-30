@@ -99,7 +99,7 @@ fun ExitConfirmDialog(
                 // 3. النص التوضيحي المباشر والمطمئن
                 Text(
                     text = stringResource(id = R.string.dialog_exit_message),
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -110,7 +110,7 @@ fun ExitConfirmDialog(
 
                 Text(
                     text = stringResource(id = R.string.dialog_exit_subtitle),
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                     textAlign = TextAlign.Center
                 )
@@ -152,7 +152,7 @@ fun ExitConfirmDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(id = R.string.dialog_exit_dont_show_again),
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -192,7 +192,7 @@ fun ExitConfirmDialog(
                         Text(
                             text = stringResource(id = R.string.common_cancel),
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
@@ -223,7 +223,7 @@ fun ExitConfirmDialog(
                         Text(
                             text = stringResource(id = R.string.dialog_exit_confirm),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )

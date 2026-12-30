@@ -121,7 +121,7 @@ fun TrashTopBarSection(
                             .weight(1f)
                             .focusRequester(searchFocusRequester),
                         textStyle = LocalTextStyle.current.copy(
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             textAlign = TextAlign.Start
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

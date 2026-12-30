@@ -127,9 +127,102 @@ class ActivatorCoreTest {
                 passphrase = "StrongOwnerPassword!2026"
             )
             fail("Expected format mismatch to fail")
-        } catch (_: IllegalArgumentException) {
-            // Expected
+        } catch (ex: IllegalArgumentException) {
+            assertTrue(ex.message.orEmpty().contains(".slkey"))
         }
+
+        // UTF-8 BOM + surrounding whitespace must still inspect and decrypt cleanly
+        val withBom = "\uFEFF  \n$envelope\n  "
+        val inspected = BackupEnvelopeCrypto.inspectEnvelope(withBom)
+        assertEquals(BackupEnvelopeCrypto.FORMAT_KEY_BACKUP, inspected.format)
+        assertEquals(1, inspected.version)
+        assertEquals(
+            secret,
+            BackupEnvelopeCrypto.decrypt(
+                expectedFormat = BackupEnvelopeCrypto.FORMAT_KEY_BACKUP,
+                envelopeJson = withBom,
+                passphrase = "StrongOwnerPassword!2026"
+            )
+        )
+
+        // Empty 0-byte file must fail with clear 0-byte explanation
+        try {
+            BackupEnvelopeCrypto.inspectEnvelope("")
+            fail("Expected empty envelope to fail")
+        } catch (ex: IllegalArgumentException) {
+            assertTrue(ex.message.orEmpty().contains("0 بايت"))
+        }
+    }
+
+    @Test
+    fun encryptedKeyBackupRoundTripPreservesKeyMaterialAndSignatures() {
+        val original = LicenseProtocol.generateKeyPair("LOCAL2")
+        val payload = org.json.JSONObject()
+            .put("kid", original.kid)
+            .put("privateKeyPem", original.privateKeyPem)
+            .put("publicKeyPem", original.publicKeyPem)
+            .put("createdAt", 1_750_000_000_000L)
+            .toString()
+
+        val envelope = BackupEnvelopeCrypto.encrypt(
+            format = BackupEnvelopeCrypto.FORMAT_KEY_BACKUP,
+            plaintext = payload,
+            passphrase = "OwnerVaultKey#2026"
+        )
+        val restoredJson = org.json.JSONObject(
+            BackupEnvelopeCrypto.decrypt(
+                expectedFormat = BackupEnvelopeCrypto.FORMAT_KEY_BACKUP,
+                envelopeJson = envelope,
+                passphrase = "OwnerVaultKey#2026"
+            )
+        )
+        val restored = LicenseProtocol.importPrivateKeyPem(
+            kid = restoredJson.getString("kid"),
+            pem = restoredJson.getString("privateKeyPem")
+        )
+
+        assertEquals(original.publicKeyPem, restored.publicKeyPem)
+        assertEquals(original.fingerprint, restored.fingerprint)
+
+        // Token signed by restored key must verify under original public key
+        val dev = makeDeviceCode("restored-device-check")
+        val token = LicenseProtocol.issueFullVersionToken(
+            privateKey = LicenseProtocol.parsePrivateKeyPkcs8(restored.privateKeyPkcs8),
+            publicKey = LicenseProtocol.parsePublicKeyPem(restored.publicKeyPem),
+            kid = restored.kid,
+            deviceCode = dev
+        )
+        val verified = LicenseProtocol.verifyToken(
+            rawToken = token.token,
+            keyring = mapOf(original.kid to LicenseProtocol.parsePublicKeyPem(original.publicKeyPem)),
+            expectedDeviceCode = dev
+        )
+        assertTrue(verified.valid)
+        assertEquals(original.kid, verified.kid)
+    }
+
+    @Test
+    fun appLockPolicyLocksNormalBackgroundingButPreservesBoundedPickerFlow() {
+        var nowMs = 10_000L
+        val policy = AppLockPolicy(clockMs = { nowMs }, maxInAppFlowDurationMs = 60_000L)
+
+        // Normal backgrounding locks immediately
+        assertTrue(policy.shouldLockOnStop())
+
+        // In-app SAF file picker / share flow suppresses auto-lock once
+        policy.allowNextInAppExternalFlow()
+        assertFalse(policy.shouldLockOnStop())
+        nowMs += 5_000L
+        assertFalse(policy.shouldLockOnResume())
+
+        // One-shot guarantee: subsequent normal stop locks immediately
+        assertTrue(policy.shouldLockOnStop())
+
+        // Timeout exceeded while in external picker MUST lock on resume
+        policy.allowNextInAppExternalFlow()
+        assertFalse(policy.shouldLockOnStop())
+        nowMs += 65_000L
+        assertTrue(policy.shouldLockOnResume())
     }
 
     @Test
@@ -156,214 +249,123 @@ class ActivatorCoreTest {
         val xml = manifestFile.readText()
         assertTrue("Manifest must explicitly remove INTERNET", xml.contains("android.permission.INTERNET\" tools:node=\"remove\""))
         assertTrue("Manifest must set allowBackup=false", xml.contains("android:allowBackup=\"false\""))
+        assertTrue("Manifest must declare singleTop for incoming backup intents", xml.contains("android:launchMode=\"singleTop\""))
+        assertTrue("Manifest must accept ACTION_VIEW for .slkey files", xml.contains("android.intent.action.VIEW") && xml.contains(".slkey"))
+        assertTrue("Manifest must accept ACTION_SEND for shared backup files", xml.contains("android.intent.action.SEND"))
     }
 
     @Test
-    fun multiPairExportAndRestoreRoundTripPreservesBothKeysAndMetadata() {
-        val k2 = LicenseProtocol.generateKeyPair("LOCAL2", nowMs = 1_700_000_000_000L)
-        val k3 = LicenseProtocol.generateKeyPair("LOCAL3", nowMs = 1_710_000_000_000L)
-        val k4 = LicenseProtocol.generateKeyPair("LOCAL4", nowMs = 1_720_000_000_000L)
+    fun encryptedKeyRestoreReplacesExistingDifferentKeyUnconditionallyAndPreservesMultiKeyOrder() {
+        val prefs = InMemorySharedPreferences()
+        val store = com.smartledger.activator.data.security.SigningKeyStore(prefs)
 
-        val records = listOf(
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                kid = k2.kid, privateKeyPem = k2.privateKeyPem, publicKeyPem = k2.publicKeyPem,
-                createdAt = k2.createdAt, isActive = true, isArchived = false,
-                source = com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GITHUB_BUILD
-            ),
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                kid = k3.kid, privateKeyPem = k3.privateKeyPem, publicKeyPem = k3.publicKeyPem,
-                createdAt = k3.createdAt, isActive = false, isArchived = true,
-                source = com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GENERATED
-            ),
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                kid = k4.kid, privateKeyPem = k4.privateKeyPem, publicKeyPem = k4.publicKeyPem,
-                createdAt = k4.createdAt, isActive = false, isArchived = false,
-                source = com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_IMPORTED
+        // Simulate a newly installed activator that already generated a fresh LOCAL2 (different fingerprint)
+        val freshLocal2 = LicenseProtocol.generateKeyPair("LOCAL2", nowMs = 1_750_000_000_000L)
+        store.saveKeyPair(freshLocal2)
+
+        // Prepare external encrypted backups for the REAL LOCAL2 (different keypair!), LOCAL3, LOCAL4, LOCAL10
+        val realLocal2 = LicenseProtocol.generateKeyPair("LOCAL2", nowMs = 1_700_000_000_000L)
+        val local3 = LicenseProtocol.generateKeyPair("LOCAL3", nowMs = 1_710_000_000_000L)
+        val local4 = LicenseProtocol.generateKeyPair("LOCAL4", nowMs = 1_720_000_000_000L)
+        val local10 = LicenseProtocol.generateKeyPair("LOCAL10", nowMs = 1_730_000_000_000L)
+
+        fun makeBackup(pair: LicenseProtocol.GeneratedKeyPair, wrongEmbeddedPub: String? = null): String {
+            val payload = org.json.JSONObject()
+                .put("kid", pair.kid)
+                .put("privateKeyPem", pair.privateKeyPem)
+                .put("publicKeyPem", wrongEmbeddedPub ?: pair.publicKeyPem)
+                .put("createdAt", pair.createdAt)
+                .toString()
+            return BackupEnvelopeCrypto.encrypt(
+                format = BackupEnvelopeCrypto.FORMAT_KEY_BACKUP,
+                plaintext = payload,
+                passphrase = "OwnerPass#2026"
             )
-        )
-
-        val payload = com.smartledger.activator.data.security.KeyPairRegistryCodec.exportAllPairsPayloadJson(records)
-        val envelope = BackupEnvelopeCrypto.encrypt(
-            format = BackupEnvelopeCrypto.FORMAT_KEYRING_PAIR_BACKUP,
-            plaintext = payload,
-            passphrase = "OwnerMasterBackup#2026"
-        )
-        assertEquals(BackupEnvelopeCrypto.FORMAT_KEYRING_PAIR_BACKUP, BackupEnvelopeCrypto.peekFormat(envelope))
-
-        val plain = BackupEnvelopeCrypto.decrypt(
-            expectedFormat = BackupEnvelopeCrypto.FORMAT_KEYRING_PAIR_BACKUP,
-            envelopeJson = envelope,
-            passphrase = "OwnerMasterBackup#2026"
-        )
-        val incoming = com.smartledger.activator.data.security.KeyPairRegistryCodec.parseIncomingPairsArray(
-            plain, BackupEnvelopeCrypto.FORMAT_KEYRING_PAIR_BACKUP
-        )
-        val (restored, report) = com.smartledger.activator.data.security.KeyPairRegistryCodec.mergePairsIntoRecords(
-            existing = emptyList(),
-            incomingArray = incoming
-        )
-
-        assertEquals(3, report.addedCount)
-        assertEquals(0, report.skippedCount)
-        assertTrue(report.conflictKids.isEmpty())
-        assertEquals("LOCAL2", report.restoredActiveKid)
-        assertEquals(3, restored.size)
-
-        val r2 = restored.first { it.getString("kid") == "LOCAL2" }
-        assertTrue(r2.getBoolean("isActive"))
-        assertEquals(com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GITHUB_BUILD, r2.getString("source"))
-        assertEquals(k2.fingerprint, r2.getString("fingerprint"))
-
-        val r3 = restored.first { it.getString("kid") == "LOCAL3" }
-        assertTrue(r3.getBoolean("isArchived"))
-        assertFalse(r3.getBoolean("isActive"))
-
-        // Verify restored private key signs tokens that validate against original public key
-        val restoredPriv = LicenseProtocol.parsePrivateKeyPkcs8(java.util.Base64.getDecoder().decode(r2.getString("privateKeyPkcs8")))
-        val origPub = LicenseProtocol.parsePublicKeyPem(k2.publicKeyPem)
-        val dev = makeDeviceCode("reinstall-customer")
-        val issued = LicenseProtocol.issueFullVersionToken(restoredPriv, origPub, "LOCAL2", dev)
-        assertTrue(LicenseProtocol.verifyToken(issued.token, mapOf("LOCAL2" to origPub), dev).valid)
-    }
-
-    @Test
-    fun mergeImportSkipsDuplicatesPreservesActiveAndFlagsConflicts() {
-        val k2 = LicenseProtocol.generateKeyPair("LOCAL2")
-        val k3 = LicenseProtocol.generateKeyPair("LOCAL3")
-        val k5Orig = LicenseProtocol.generateKeyPair("LOCAL5")
-        val k5Different = LicenseProtocol.generateKeyPair("LOCAL5")
-
-        val existing = listOf(
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                k2.kid, k2.privateKeyPem, k2.publicKeyPem, k2.createdAt, true, false,
-                com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GENERATED
-            ),
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                k5Orig.kid, k5Orig.privateKeyPem, k5Orig.publicKeyPem, k5Orig.createdAt, false, false,
-                com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GENERATED
-            )
-        )
-        val incomingPayload = com.smartledger.activator.data.security.KeyPairRegistryCodec.exportAllPairsPayloadJson(
-            listOf(
-                com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                    k2.kid, k2.privateKeyPem, k2.publicKeyPem, k2.createdAt, false, false,
-                    com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_RESTORED
-                ),
-                com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                    k3.kid, k3.privateKeyPem, k3.publicKeyPem, k3.createdAt, true, false,
-                    com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_RESTORED
-                ),
-                com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                    k5Different.kid, k5Different.privateKeyPem, k5Different.publicKeyPem, k5Different.createdAt, false, false,
-                    com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_RESTORED
-                )
-            )
-        )
-        val incoming = com.smartledger.activator.data.security.KeyPairRegistryCodec.parseIncomingPairsArray(
-            incomingPayload, BackupEnvelopeCrypto.FORMAT_KEYRING_PAIR_BACKUP
-        )
-        val (merged, report) = com.smartledger.activator.data.security.KeyPairRegistryCodec.mergePairsIntoRecords(
-            existing, incoming
-        )
-
-        assertEquals(1, report.addedCount)
-        assertEquals(1, report.skippedCount)
-        assertEquals(listOf("LOCAL5"), report.conflictKids)
-        assertEquals(3, merged.size)
-        // Existing active key must stay active
-        assertTrue(merged.first { it.getString("kid") == "LOCAL2" }.getBoolean("isActive"))
-        assertFalse(merged.first { it.getString("kid") == "LOCAL3" }.getBoolean("isActive"))
-        // Conflicting key must NOT be overwritten
-        assertEquals(k5Orig.fingerprint, merged.first { it.getString("kid") == "LOCAL5" }.getString("fingerprint"))
-    }
-
-    @Test
-    fun importRejectsMismatchedPublicAndPrivateKeyPair() {
-        val k2 = LicenseProtocol.generateKeyPair("LOCAL2")
-        val k3 = LicenseProtocol.generateKeyPair("LOCAL3")
-        try {
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                kid = "LOCAL2",
-                privateKeyPem = k2.privateKeyPem,
-                publicKeyPem = k3.publicKeyPem,
-                createdAt = k2.createdAt,
-                isActive = true,
-                isArchived = false,
-                source = com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_RESTORED
-            )
-            fail("Expected mismatched public/private key pair to fail validation")
-        } catch (ex: IllegalArgumentException) {
-            assertTrue(ex.message.orEmpty().contains("لا يطابق"))
         }
+
+        // 1. Restoring the stuck REAL LOCAL2 over a different existing LOCAL2 MUST succeed unconditionally
+        val replaced = store.importEncryptedKeyBackup(
+            envelopeJson = "\u200F  Backup:\n${makeBackup(realLocal2, wrongEmbeddedPub = freshLocal2.publicKeyPem)}\n",
+            passphrase = "OwnerPass#2026"
+        )
+        assertTrue(replaced.replacedExisting)
+        assertFalse(replaced.alreadyExisted)
+        assertEquals("LOCAL2", replaced.meta.kid)
+        assertEquals(realLocal2.fingerprint, replaced.meta.fingerprint)
+        assertTrue(replaced.meta.isActive)
+
+        // 2. Restore LOCAL10, LOCAL3, LOCAL4 in non-sorted order -> all keys preserved & ordered naturally
+        val r10 = store.importEncryptedKeyBackup(makeBackup(local10), "OwnerPass#2026")
+        val r3 = store.importEncryptedKeyBackup(makeBackup(local3), "OwnerPass#2026")
+        val r4 = store.importEncryptedKeyBackup(makeBackup(local4), "OwnerPass#2026")
+        assertFalse(r10.replacedExisting)
+        assertFalse(r3.replacedExisting)
+        assertFalse(r4.replacedExisting)
+
+        val keys = store.listKeys()
+        assertEquals(listOf("LOCAL2", "LOCAL3", "LOCAL4", "LOCAL10"), keys.map { it.kid })
+        assertEquals("LOCAL4", store.getActiveKeyOrNull()?.kid)
+
+        // Verify exported keyring keeps exact natural order LOCAL2 -> LOCAL3 -> LOCAL4 -> LOCAL10
+        val keyringPem = store.exportPublicKeyringPem()
+        val idx2 = keyringPem.indexOf("# kid: LOCAL2")
+        val idx3 = keyringPem.indexOf("# kid: LOCAL3")
+        val idx4 = keyringPem.indexOf("# kid: LOCAL4")
+        val idx10 = keyringPem.indexOf("# kid: LOCAL10")
+        assertTrue(idx2 in 0 until idx3 && idx3 < idx4 && idx4 < idx10)
+
+        // Verify restored REAL LOCAL2 can still sign & verify tokens with its original public key
+        val dev = makeDeviceCode("customer-after-restore")
+        val issued = LicenseProtocol.issueFullVersionToken(
+            privateKey = store.getPrivateKey("LOCAL2"),
+            publicKey = store.getPublicKey("LOCAL2"),
+            kid = "LOCAL2",
+            deviceCode = dev
+        )
+        val verified = LicenseProtocol.verifyToken(
+            rawToken = issued.token,
+            keyring = mapOf("LOCAL2" to LicenseProtocol.parsePublicKeyPem(realLocal2.publicKeyPem)),
+            expectedDeviceCode = dev
+        )
+        assertTrue(verified.valid)
     }
 
-    @Test
-    fun legacySingleKeyAndUnifiedFullBackupFormatsParseCleanly() {
-        val k2 = LicenseProtocol.generateKeyPair("LOCAL2")
-        val singleRec = com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-            k2.kid, k2.privateKeyPem, k2.publicKeyPem, k2.createdAt, true, false,
-            com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GENERATED
-        )
-        val singlePlain = com.smartledger.activator.data.security.KeyPairRegistryCodec.exportSinglePairPayloadJson(singleRec)
-        val singleArr = com.smartledger.activator.data.security.KeyPairRegistryCodec.parseIncomingPairsArray(
-            singlePlain, BackupEnvelopeCrypto.FORMAT_KEY_BACKUP
-        )
-        assertEquals(1, singleArr.length())
+    private class InMemorySharedPreferences : android.content.SharedPreferences {
+        private val data = linkedMapOf<String, Any?>()
 
-        val fullPlain = org.json.JSONObject()
-            .put("schemaVersion", 2)
-            .put("keys", org.json.JSONArray().put(org.json.JSONObject(singlePlain)))
-            .put("licenses", org.json.JSONArray().put(org.json.JSONObject().put("licenseId", "LIC-1")))
-            .toString()
-        val fullEnv = BackupEnvelopeCrypto.encrypt(
-            format = BackupEnvelopeCrypto.FORMAT_FULL_BACKUP,
-            plaintext = fullPlain,
-            passphrase = "UnifiedBackupPassword!2026"
-        )
-        assertEquals(BackupEnvelopeCrypto.FORMAT_FULL_BACKUP, BackupEnvelopeCrypto.peekFormat(fullEnv))
-        val dec = BackupEnvelopeCrypto.decrypt(BackupEnvelopeCrypto.FORMAT_FULL_BACKUP, fullEnv, "UnifiedBackupPassword!2026")
-        val parsedFull = com.smartledger.activator.data.security.KeyPairRegistryCodec.parseIncomingPairsArray(
-            dec, BackupEnvelopeCrypto.FORMAT_FULL_BACKUP
-        )
-        assertEquals(1, parsedFull.length())
-    }
+        override fun getAll(): MutableMap<String, *> = data.toMutableMap()
+        override fun getString(key: String?, defValue: String?): String? = (data[key] as? String) ?: defValue
+        @Suppress("UNCHECKED_CAST")
+        override fun getStringSet(key: String?, defValues: MutableSet<String>?): MutableSet<String>? =
+            (data[key] as? MutableSet<String>) ?: defValues
+        override fun getInt(key: String?, defValue: Int): Int = (data[key] as? Int) ?: defValue
+        override fun getLong(key: String?, defValue: Long): Long = (data[key] as? Long) ?: defValue
+        override fun getFloat(key: String?, defValue: Float): Float = (data[key] as? Float) ?: defValue
+        override fun getBoolean(key: String?, defValue: Boolean): Boolean = (data[key] as? Boolean) ?: defValue
+        override fun contains(key: String?): Boolean = data.containsKey(key)
+        override fun registerOnSharedPreferenceChangeListener(listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?) {}
+        override fun unregisterOnSharedPreferenceChangeListener(listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?) {}
 
-    @Test
-    fun buildSeedUpsertIsIdempotentAndDoesNotStealActiveKey() {
-        val kBuild = LicenseProtocol.generateKeyPair("LOCAL2")
-        val privB64 = java.util.Base64.getEncoder().encodeToString(kBuild.privateKeyPem.toByteArray(Charsets.UTF_8))
-        val pubB64 = java.util.Base64.getEncoder().encodeToString(kBuild.publicKeyPem.toByteArray(Charsets.UTF_8))
+        override fun edit(): android.content.SharedPreferences.Editor = object : android.content.SharedPreferences.Editor {
+            private val pending = linkedMapOf<String, Any?>()
+            private var clearAll = false
 
-        // Fresh install: seeds and becomes active automatically
-        val (afterFirst, insertedFirst) = com.smartledger.activator.data.security.KeyPairRegistryCodec.upsertBuildSeedRecord(
-            emptyList(), "LOCAL2", privB64, pubB64
-        )
-        assertTrue(insertedFirst)
-        assertEquals(1, afterFirst.size)
-        assertTrue(afterFirst[0].getBoolean("isActive"))
-        assertEquals(com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GITHUB_BUILD, afterFirst[0].getString("source"))
-
-        // Second launch: idempotent no-op
-        val (afterSecond, insertedSecond) = com.smartledger.activator.data.security.KeyPairRegistryCodec.upsertBuildSeedRecord(
-            afterFirst, "LOCAL2", privB64, pubB64
-        )
-        assertFalse(insertedSecond)
-        assertEquals(1, afterSecond.size)
-
-        // Existing user key LOCAL3 active: seeding LOCAL2 inserts it without stealing active status
-        val kUser = LicenseProtocol.generateKeyPair("LOCAL3")
-        val userStore = listOf(
-            com.smartledger.activator.data.security.KeyPairRegistryCodec.validateAndBuildRecord(
-                kUser.kid, kUser.privateKeyPem, kUser.publicKeyPem, kUser.createdAt, true, false,
-                com.smartledger.activator.data.security.SigningKeyStore.KEY_SOURCE_GENERATED
-            )
-        )
-        val (afterUserSeed, insertedUserSeed) = com.smartledger.activator.data.security.KeyPairRegistryCodec.upsertBuildSeedRecord(
-            userStore, "LOCAL2", privB64, pubB64
-        )
-        assertTrue(insertedUserSeed)
-        assertEquals(2, afterUserSeed.size)
-        assertTrue(afterUserSeed.first { it.getString("kid") == "LOCAL3" }.getBoolean("isActive"))
-        assertFalse(afterUserSeed.first { it.getString("kid") == "LOCAL2" }.getBoolean("isActive"))
+            override fun putString(key: String?, value: String?) = apply { if (key != null) pending[key] = value }
+            override fun putStringSet(key: String?, values: MutableSet<String>?) = apply { if (key != null) pending[key] = values }
+            override fun putInt(key: String?, value: Int) = apply { if (key != null) pending[key] = value }
+            override fun putLong(key: String?, value: Long) = apply { if (key != null) pending[key] = value }
+            override fun putFloat(key: String?, value: Float) = apply { if (key != null) pending[key] = value }
+            override fun putBoolean(key: String?, value: Boolean) = apply { if (key != null) pending[key] = value }
+            override fun remove(key: String?) = apply { if (key != null) pending[key] = null }
+            override fun clear() = apply { clearAll = true }
+            override fun commit(): Boolean {
+                if (clearAll) data.clear()
+                pending.forEach { (k, v) -> if (v == null) data.remove(k) else data[k] = v }
+                return true
+            }
+            override fun apply() {
+                commit()
+            }
+        }
     }
 }

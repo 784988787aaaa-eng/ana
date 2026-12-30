@@ -25,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -199,5 +200,20 @@ fun MizanAnimatedDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * Applies the app-wide dialog dim to a plain platform [androidx.compose.ui.window.Dialog] window,
+ * so dialogs that do not use [MizanAnimatedDialog] share exactly the same backdrop strength.
+ * Must be called from inside the Dialog content.
+ */
+@Composable
+fun MizanWindowDim() {
+    val dimAmount = MaterialTheme.mizanColors.dialogScrim.alpha
+    val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect {
+        dialogWindow?.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        dialogWindow?.setDimAmount(dimAmount)
     }
 }
