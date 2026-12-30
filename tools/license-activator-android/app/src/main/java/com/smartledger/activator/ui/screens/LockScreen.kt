@@ -233,9 +233,10 @@ fun LockScreen(
                         )
                     }
                 }
-                if (!errorMsg.isNullOrBlank()) {
+                val currentError = errorMsg
+                if (!currentError.isNullOrBlank()) {
                     Text(
-                        text = errorMsg!!,
+                        text = currentError,
                         color = Color(0xFFFF9E94),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,

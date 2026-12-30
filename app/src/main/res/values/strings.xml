@@ -30,17 +30,8 @@
     <string name="onboarding_start_button">أهلاً بك، ابدأ الاستخدام</string>
     <string name="hint_description">التفاصيل</string>
     <string name="desc_toggle_dark_mode">تبديل الوضع الليلي</string>
-    <string name="intent_share_backup_title">حفظ أو مشاركة ملف النسخة</string>
-    <string name="intent_share_backup_failed">فشل مشاركة الملف: %1$s</string>
-    <string name="intent_play_store_failed">تعذر فتح متجر التطبيقات.</string>
-    <string name="intent_dial_failed">تعذر إطلاق واجهة الاتصال: %1$s</string>
-    <string name="intent_whatsapp_failed">تعذر فتح واتساب: %1$s</string>
-    <string name="source_system_dar">دار</string>
     <string name="source_system_habayeb">حبايب</string>
     <string name="desc_remove_logo">حذف الشعار</string>
-    <string name="common_day_today">اليوم</string>
-    <string name="common_day_yesterday">الأمس</string>
-    <string name="common_day_before_yesterday">أول أمس</string>
     <string name="common_nav_menu_desc">القائمة الجانبية</string>
     <string name="common_visibility_desc">عرض المبالغ</string>
 
@@ -87,11 +78,6 @@
     <string name="sec_toast_enabled_success">تم تفعيل حماية الدفتر بنجاح 🔒</string>
     <string name="sec_btn_activate">تفعيل القفل وحفظ الإعدادات</string>
     <string name="sec_card_desc_warning">يتم تشفير بياناتك محلياً بأمان. عبارة الأمان هي وسيلتك المعتمدة لاستعادة الوصول عند نسيان رمز المرور.</string>
-    <string name="sec_toast_copied">تم نسخ عبارة الأمان إلى الحافظة 📋</string>
-    <string name="sec_status_active">الحماية نشطة</string>
-    <string name="sec_status_inactive">حماية الدفتر غير مفعلة</string>
-    <string name="sec_desc_active">الدفتر مؤمّن برمز مرور وتشفير محلي</string>
-    <string name="sec_desc_inactive">عيّن رمز مرور لمنع الوصول غير المصرّح به لسجلاتك</string>
     <string name="sec_setup_title">تعيين رمز مرور جديد</string>
     <string name="sec_recovery_title">إعدادات الأمان والاسترداد</string>
     <string name="sec_toast_active_success">تم تفعيل رمز المرور بنجاح</string>
@@ -118,18 +104,12 @@
     <string name="hint_opening_balance">المبلغ</string>
     <string name="hint_account_name">اسم الحساب أو العميل</string>
     <string name="habayeb_empty_list">قائمة الحسابات فارغة.\nابدأ بإضافة أول حساب (+)</string>
-    <string name="habayeb_top_title">الدفتر الذكي</string>
     <string name="habayeb_net_total_label">إجمالي الصافي</string>
-    <string name="habayeb_category_add_short">تصنيف</string>
     <string name="habayeb_search_hint">بحث بالاسم...</string>
     <string name="habayeb_close_search">إغلاق البحث</string>
     <string name="habayeb_search_label">البحث</string>
     <string name="floating_search_toggle">تفعيل زر البحث العائم</string>
     <string name="floating_search_icon">بحث</string>
-    <string name="floating_search_locked">مقفل</string>
-    <string name="floating_add_fab_desc">زر الإضافة العائم</string>
-    <string name="floating_add_locked">زر الإضافة مقفل</string>
-    <string name="floating_add_unlocked">زر الإضافة متاح للتحريك</string>
     <string name="habayeb_net_total_for_you">إجمالي الصافي لك</string>
     <string name="habayeb_net_total_on_you">إجمالي المبلغ عليك</string>
     <string name="habayeb_account_name">اسم الحساب</string>
@@ -144,7 +124,6 @@
     <string name="habayeb_delete_account_confirm">سيتم نقل الحساب \'%s\' مع حركاته المالية إلى سلة المحذوفات ويمكن استعادته لاحقاً.</string>
     <string name="habayeb_delete_yes">نعم، حذف</string>
     <string name="habayeb_edit_name_title">تعديل اسم العميل</string>
-    <string name="habayeb_edit_customer_dialog_title">تعديل الحساب</string>
     <string name="habayeb_save_edit">حفظ التعديل</string>
     <string name="habayeb_edit_name_desc">تعديل الاسم</string>
     <string name="habayeb_status_balanced">حساب مصفّى</string>
@@ -156,7 +135,6 @@
     <string name="habayeb_toast_update_success">تم تحديث الحساب بنجاح</string>
     <string name="habayeb_toast_valid_amount">الرجاء كتابة مبلغ المعاملة بشكل صحيح</string>
     <string name="habayeb_toast_select_type">تنبيه: يرجى تحديد نوع الحساب أولاً (له أو عليه) قبل الحفظ</string>
-    <string name="habayeb_toast_tx_save_success">تم حفظ المعاملة بنجاح</string>
     <string name="habayeb_toast_delete_success">تم نقل الحساب إلى سلة المحذوفات</string>
     <string name="habayeb_toast_pdf_export_failed">فشل تصدير كشف الحساب: %s</string>
     <string name="habayeb_share_options">خيارات المشاركة</string>
@@ -201,7 +179,6 @@
     <string name="habayeb_no_notes">لا يوجد ملاحظات</string>
     <string name="habayeb_select_all">تحديد الكل</string>
     <string name="habayeb_all_selected">تم تحديد الكل</string>
-    <string name="habayeb_items_selected">%1$d محدد</string>
     <string name="habayeb_add_tx_desc">إضافة معاملة</string>
     <string name="habayeb_confirm_delete_txs">تأكيد الحذف</string>
     <string name="habayeb_confirm_delete_single_tx">سيتم نقل معاملة حساب %1$s إلى سلة المحذوفات ويمكن استعادتها لاحقاً.</string>
@@ -213,9 +190,6 @@
     <string name="habayeb_clear_search">مسح</string>
     <string name="habayeb_cancel_search">إلغاء البحث</string>
     <string name="habayeb_no_phone_registered">لا يوجد هاتف مسجل</string>
-    <string name="habayeb_col_date">التاريخ</string>
-    <string name="habayeb_col_details">التفاصيل</string>
-    <string name="habayeb_col_amount">المبلغ</string>
     <string name="habayeb_no_tx_recorded">لا توجد أي معاملات مسجلة للحساب</string>
     <string name="habayeb_no_search_results">لا توجد معاملات تطابق البحث</string>
     <string name="habayeb_add_with_rate_question">الإضافة بسعر الصرف؟</string>
@@ -235,7 +209,6 @@
     <string name="habayeb_export_csv_success">تم التصدير بنجاح ومشاركة كشف الحساب (CSV)! 📊</string>
     <string name="habayeb_export_csv_failed">فشل تصدير كشف الحساب (CSV): %s</string>
     <string name="habayeb_filter_by_type">النوع:</string>
-    <string name="nav_habayeb_plain">الدفتر الذكي</string>
     <string name="habayeb_filter_owed_by">لنا</string>
     <string name="habayeb_filter_owed_to">علينا</string>
     <string name="habayeb_no_debtors">لا يوجد مدينين حالياً!</string>
@@ -243,8 +216,6 @@
     <string name="habayeb_add_customer_fab">إضافة عميل أو مورد</string>
     <string name="habayeb_bulk_delete_title">تأكيد حذف الكل</string>
     <string name="habayeb_bulk_delete_confirm">سيتم نقل الحسابات المحددة (%d) مع سجلاتها المالية إلى سلة المحذوفات ويمكن استعادتها لاحقاً.</string>
-    <string name="habayeb_last_modified">آخر تعديل: %s</string>
-    <string name="contact_whatsapp_direct">تواصل مباشر عبر الواتساب</string>
     <string name="habayeb_filter_date">التاريخ:</string>
     <string name="habayeb_toast_delete_tx_success">تم نقل المعاملة إلى سلة المحذوفات</string>
     <string name="habayeb_toast_stop_recurring_success">تم إيقاف وحذف الجدولة التلقائية للمعاملة</string>
@@ -270,17 +241,13 @@
     <string name="customer_history_search_payment">سداد</string>
     <string name="customer_history_toast_recurring_added">تم تسجيل عدد %1$d معاملات مكررة تلقائياً لحساب %2$s بنجاح! 🌸</string>
     <string name="habayeb_status_balanced_short">مصفّى</string>
-    <string name="customer_default_name">عميل</string>
     <string name="habayeb_error_duplicate_name">يوجد عميل مسجل بهذا الاسم مسبقاً.</string>
-    <string name="category_default_all">الكل</string>
-    <string name="multi_select_count">تم تحديد (%d) حسابات</string>
     <string name="context_menu_multi_select">التحديد المتعدد للحسابات</string>
     <string name="context_menu_add_to_category">إضافة الحساب للتصنيفات…</string>
     <string name="context_menu_folders_and_categories">المجلدات والتصنيفات</string>
     <string name="context_menu_no_category">بلا تصنيف</string>
     <string name="context_menu_unpin_customer">إلغاء تثبيت الحساب</string>
     <string name="context_menu_pin_customer">تثبيت الحساب الحالي</string>
-    <string name="habayeb_pin_limit_toast">التثبيت حصراً، ثلاثة حسابات فقط لكل تصنيف</string>
     <string name="context_menu_delete_customer">حذف الحساب نهائياً</string>
     <string name="context_menu_back">رجوع</string>
     <string name="habayeb_manage_account_title">خيارات إدارة الحساب</string>
@@ -308,14 +275,9 @@
     <string name="habayeb_category_add_title">إنشاء تصنيف جديد</string>
     <string name="habayeb_category_add_placeholder">الأصدقاء، العمال، الجمعيات</string>
     <string name="habayeb_category_error_duplicate">يوجد تصنيف بهذا الاسم بالفعل</string>
-    <string name="habayeb_category_error_reserved">هذا الاسم محجوز للتصنيف الافتراضي</string>
-    <string name="habayeb_category_error_empty">يرجى إدخال اسم التصنيف</string>
     <string name="habayeb_category_assign_label">التصنيف:</string>
     <string name="habayeb_category_none">بدون تصنيف</string>
-    <string name="habayeb_category_options_hint">اضغط مطولاً أو أعد الترتيب</string>
     <string name="habayeb_category_count_label">%1$d حساب</string>
-    <string name="habayeb_category_saved">تم حفظ التصنيف</string>
-    <string name="habayeb_category_renamed">تم تعديل اسم التصنيف</string>
 
     <!-- ============================================================================== -->
     <!-- 05. التقارير والتصدير (Reports, PDF Engine & CSV Generation)                      -->
@@ -329,33 +291,22 @@
     <string name="habayeb_statement_send">إرسال كشف حساب</string>
     <string name="habayeb_statement_send_whatsapp">إرسال عبر واتساب</string>
     <string name="pdf_chooser_title">تصدير ومشاركة تقرير PDF عبر</string>
-    <string name="backup_reminder_msg_1">💡 خطوة بسيطة لراحة بال دامت طويلاً... هل ترغب في إجراء نسخة احتياطية سريعة لبياناتك الآن؟ ✨</string>
-    <string name="backup_reminder_msg_2">🛡️ بياناتك المالية واليومية ثمينة للغاية! بلمسة واحدة احفظها بأمان واحمها من الضياع. 🌸</string>
-    <string name="backup_reminder_msg_3">📁 أهلاً بك! مرّ بعض الوقت منذ آخر نسخة احتياطية. هل نؤمن سجلاتك اليوم في السحابة؟ ☁️</string>
-    <string name="backup_reminder_msg_4">✨ تفاصيلك في أمان تام دائماً... ننصحك بإجراء نسخ احتياطي سريع لراحة بالك. 💾</string>
-    <string name="backup_reminder_msg_5">🌸 رحلة آمنة لمعاملاتك: ثوانٍ معدودة تضمن سلامة حساباتك ودفاترك مهما حدث! 📋</string>
-    <string name="csv_report_for_account">كشف حساب مالي لحساب: %1$s</string>
-    <string name="csv_phone_label">رقم الهاتف: %1$s</string>
     <string name="csv_not_registered">غير مسجل</string>
-    <string name="csv_report_date">تاريخ التقرير: %1$s</string>
     <string name="csv_share_subject">كشف حساب - %1$s</string>
     <string name="csv_share_text">مرفق كشف حساب مالي بصيغة CSV لـ %1$s</string>
     <string name="csv_share_chooser_title">مشاركة كشف الحساب (CSV)</string>
     <string name="csv_error_creating_file">خطأ في إنشاء الملف</string>
     <string name="pdf_comprehensive_report_title">التقرير المالي الشامل وكشف الحسابات</string>
-    <string name="pdf_general_summary_title">الملخص المالي العام للنظام</string>
     <string name="pdf_status_for_us">لنا</string>
     <string name="pdf_status_on_us">علينا</string>
     <string name="pdf_status_balanced_word">متزن</string>
     <string name="pdf_status_owed_word">عليه</string>
     <string name="pdf_status_to_him_word">له</string>
-    <string name="pdf_no_pending_balances_foreign">لا توجد مبالغ معلقة بعملات أجنبية أخرى.</string>
     <string name="pdf_other_currencies_balances">مبالغ العملات الأخرى: </string>
     <string name="pdf_kpi_accounts">عدد الحسابات</string>
     <string name="pdf_kpi_owed_to_us">إجمالي لنا</string>
     <string name="pdf_kpi_owed_by_us">إجمالي علينا</string>
     <string name="pdf_kpi_net_position">المركز الصافي: %1$s — %2$s</string>
-    <string name="pdf_comprehensive_accounts_summary">إجمالي الحسابات: %1$d | المبلغ الإجمالي (%2$s): لنا %3$s | علينا %4$s | الصافي: %5$s (%6$s)</string>
     <string name="pdf_comprehensive_report_subpage">كشف الحسابات الشامل - تابع صفحة %1$d</string>
     <string name="pdf_col_account_name">اسم الحساب</string>
     <string name="pdf_col_primary_balance">المستحق الرئيسي</string>
@@ -388,25 +339,13 @@
     <string name="pdf_intro_foreign_count">أرصدة عملات أخرى: %1$d</string>
     <string name="pdf_intro_review_hint">ملخص للمراجعة</string>
     <string name="pdf_status_balanced">(الحساب متعادل)</string>
-    <string name="pdf_card_owed_by_them">إجمالي المطلوب منه</string>
-    <string name="pdf_card_owed_by_them_to_them_dynamic">إجمالي المستحق له</string>
-    <string name="pdf_card_owed_to_them">إجمالي المدفوع منه</string>
-    <string name="pdf_card_owed_to_them_to_them_dynamic">إجمالي المسدد له</string>
-    <string name="pdf_card_net_remaining">المبلغ المتبقي الصافي</string>
-    <string name="pdf_rate_suffix"> | نشط (صرف: %1$s)]</string>
-    <string name="pdf_uncalculated_suffix"> | نقد أجنبي]</string>
-    <string name="pdf_summary_independent_totals">الملخص الختامي للمبالغ</string>
     <string name="pdf_independent_totals_uncalculated">أرصدة العملات غير المصروفة</string>
-    <string name="pdf_total_currency_prefix">مبلغ عملة %1$s</string>
-    <string name="pdf_booklet_title">السجل الشامل المفصل</string>
-    <string name="pdf_booklet_subtitle">تقرير مالي لكل تفاصيل الحسابات</string>
     <string name="pdf_index_title">فهرس وملخص أرصدة الحسابات</string>
     <string name="pdf_index_col_name">اسم الحساب</string>
     <string name="pdf_index_col_phone">الهاتف</string>
     <string name="pdf_index_col_balance">المبلغ النهائي</string>
     <string name="pdf_index_col_status">الحالة</string>
     <string name="pdf_no_transactions">لا توجد معاملات مسجلة</string>
-    <string name="pdf_customer_banner_text">%1$s : %2$s</string>
     <string name="pdf_tx_type_owed_by_them">دين عليه</string>
     <string name="pdf_tx_type_payment_by_them">استلام</string>
     <string name="pdf_tx_type_owed_to_them">دين له</string>
@@ -415,25 +354,12 @@
     <string name="report_status_for_us">لنا</string>
     <string name="report_status_on_us">علينا</string>
     <string name="report_status_balanced">متزن</string>
-    <string name="report_btn_close">إغلاق</string>
     <string name="report_type_general">تقرير عام</string>
     <string name="report_type_detailed">تفصيلي</string>
     <string name="report_scope_selected_only">نطاق التقرير: الحسابات المحددة فقط (%1$d)</string>
     <string name="report_scope_all">نطاق التقرير: كافة الحسابات (%1$d)</string>
-    <string name="msg_header_debt_against">تم تسجيل دين عليكم:</string>
-    <string name="msg_header_payment_against">تم تسجيل استلام منكم:</string>
-    <string name="msg_header_debt_for">تم تسجيل دين لكم:</string>
-    <string name="msg_header_payment_for">تم تسجيل تسليم لكم:</string>
-    <string name="msg_bullet">◀</string>
-    <string name="msg_exchange_arrow">»</string>
-    <string name="msg_rate_prefix">| سعر صرف</string>
-    <string name="msg_statement_prefix">◀ البيان:</string>
-    <string name="msg_total_against">◀ الإجمالي عليكم:</string>
-    <string name="msg_total_for">◀ الإجمالي لكم:</string>
-    <string name="msg_total_balanced">◀ الإجمالي:</string>
     <string name="msg_foreign_total_against">◀ إجمالي أجنبي عليكم:</string>
     <string name="msg_foreign_total_for">◀ إجمالي أجنبي لكم:</string>
-    <string name="msg_foreign_total_balanced">◀ إجمالي أجنبي:</string>
     <string name="habayeb_statement_header">كشف حساب: %1$s\n</string>
     <string name="habayeb_statement_status_owed_by_them">المبلغ الإجمالي عليكم: %1$s</string>
     <string name="habayeb_statement_status_owed_to_them">المبلغ الإجمالي لكم: %1$s</string>
@@ -459,49 +385,16 @@
     <string name="settings_title">الإعدادات العامة</string>
     <string name="settings_subtitle">تهيئة العملات، المزامنة السحابية وقفل الأمان</string>
     <string name="settings_currency_title">العملة الافتراضية</string>
-    <string name="settings_currency_hint">رمز العملة (مثال: ر.ي، $)</string>
     <string name="settings_signature_title">حماية توقيع التطبيق 🔐</string>
     <string name="settings_signature_desc">توقيع الإصدار محفوظ خارج التطبيق وتُدار مفاتيحه الحساسة في بيئة البناء الآمنة.</string>
     <string name="settings_signature_status_label">حالة التوقيع</string>
     <string name="settings_signature_status_value">محمي</string>
-    <string name="settings_quad_backup_title">النسخ الاحتياطي والمزامنة</string>
-    <string name="settings_quad_backup_subtitle">إدارة النسخ السحابي والمحلي واستعادة السجلات</string>
-    <string name="settings_auto_backup_title">النسخ الاحتياطي التلقائي</string>
-    <string name="settings_auto_backup_desc">حفظ نسخة احتياطية يومياً بشكل تلقائي في الخلفية لحماية بياناتك.</string>
-    <string name="settings_desc_auto_backup">النسخ التلقائي</string>
-    <string name="settings_backup_portable_title">النسخ الاحتياطي المحلي (.sna)</string>
-    <string name="settings_backup_portable_desc">تصدير أو استيراد ملف النسخة الاحتياطية</string>
-    <string name="settings_export_backup">تصدير نسخة احتياطية</string>
-    <string name="settings_import_backup">استيراد نسخة احتياطية</string>
-    <string name="settings_copy_encrypted">نسخ الرمز المشفر</string>
-    <string name="settings_restore_paste">استيراد من رمز</string>
-    <string name="settings_no_local_backups">لا توجد نسخ محلية سابقة</string>
     <string name="settings_delete_all_data">مسح كافة البيانات وإعادة الضبط</string>
     <string name="settings_delete_all_data_progress">جاري مسح البيانات...</string>
-    <string name="settings_permissions_dialog_title">صلاحيات التخزين والنسخ</string>
-    <string name="settings_permissions_dialog_desc">لحفظ واسترجاع ملفات النسخ الاحتياطي (.sna)، يحتاج التطبيق إلى الصلاحيات التالية:</string>
-    <string name="settings_permissions_storage_label">صلاحية التخزين لحفظ الأرشيف</string>
-    <string name="settings_permissions_manage_files_label">صلاحية الوصول لملفات النسخ الاحتياطي</string>
-    <string name="settings_permissions_notifications_label">صلاحية إشعارات النسخ والمزامنة</string>
-    <string name="settings_permissions_fallback_note">في حال عدم منح الصلاحية، سيتم الحفظ داخل التخزين الداخلي للتطبيق.</string>
-    <string name="settings_permissions_grant_btn">منح الصلاحيات</string>
-    <string name="settings_permissions_internal_storage_btn">استخدام التخزين الداخلي</string>
     <string name="settings_trap_dialog_title">تأكيد مسح كافة البيانات</string>
     <string name="settings_trap_dialog_desc">سيتم حذف كافة السجلات والمعاملات نهائياً من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء إلا باستعادة نسخة احتياطية.</string>
     <string name="settings_trap_dialog_cancel">إلغاء</string>
     <string name="settings_trap_dialog_confirm">مسح كافة السجلات</string>
-    <string name="settings_toast_synced_desc">تم حفظ النسخة الاحتياطية بنجاح</string>
-    <string name="settings_toast_permission_manage_files">يرجى تفعيل صلاحية إدارة الملفات لحفظ النسخ في مجلد المستندات.</string>
-    <string name="settings_toast_permission_denied_err">تعذر إكمال العملية لعدم توفر صلاحيات التخزين.</string>
-    <string name="settings_toast_no_network">لا يوجد اتصال بالإنترنت</string>
-    <string name="settings_dialog_restore_paste_title">استيراد من رمز مشفر</string>
-    <string name="settings_dialog_restore_paste_desc">الصق الرمز النصي للنسخة الاحتياطية هنا لاستعادة البيانات:</string>
-    <string name="settings_placeholder_paste_encoded">الصق الرمز النصي هنا...</string>
-    <string name="settings_toast_paste_failed">رمز النسخة غير صالح أو غير مكتمل</string>
-    <string name="settings_btn_restore_now">استعادة الآن</string>
-    <string name="settings_btn_cancel">إلغاء</string>
-    <string name="settings_discovered_backups_title">النسخ الاحتياطية المحلية:</string>
-    <string name="settings_desc_restore">استعادة</string>
     <string name="settings_danger_desc">سيتم مسح كافة المعاملات والحسابات نهائياً من هذا الجهاز.</string>
     <string name="settings_app_version">الإصدار v1.0.0</string>
     <string name="settings_developer_info">تصميم وتطوير م/ منصور قطينه للبرمجيات</string>
@@ -514,7 +407,6 @@
     <string name="backup_screen_title">النسخ الاحتياطي والمزامنة</string>
     <string name="backup_status_connected">متصل</string>
     <string name="backup_status_disconnected">غير متصل</string>
-    <string name="backup_status_local">غير متصل</string>
     <string name="backup_subtitle">إدارة الحفظ السحابي والمحلي وتأمين السجلات المالية</string>
     <string name="backup_cloud_hero_desc">مزامنة آمنة ومشفرة مع Google Drive لحماية سجلاتك من الضياع والتلف.</string>
     <string name="backup_cloud_active_status">مزامنة سحابية نشطة ومحمية</string>
@@ -528,19 +420,14 @@
     <string name="backup_manual_fallback_link">واجهت صعوبة في الربط التلقائي؟ تجربة الربط اليدوي</string>
 
     <string name="backup_cloud_title">Google Drive</string>
-    <string name="backup_cloud_desc">مزامنة السجلات مع حساب التخزين السحابي.</string>
     <string name="backup_btn_connect_google">ربط حساب Google Drive</string>
     <string name="backup_btn_cloud_upload">نسخ احتياطي سحابي</string>
     <string name="backup_btn_restore_latest">استعادة أحدث نسخة</string>
-    <string name="backup_btn_view_history">محفوظات النسخ الاحتياطي</string>
     <string name="backup_btn_disconnect">تسجيل الخروج من الحساب</string>
 
-    <string name="backup_local_title">وحدة التخزين المحلية</string>
-    <string name="backup_local_desc">تصدير ملف النسخة أو استيراده من وحدة التخزين.</string>
     <string name="backup_btn_local_export">تصدير ملف</string>
     <string name="backup_btn_local_import">استيراد ملف</string>
 
-    <string name="backup_btn_wipe_data">مسح كافة البيانات</string>
     <string name="dialog_wipe_title">تأكيد مسح كافة البيانات</string>
     <string name="dialog_wipe_desc">سيؤدي هذا الإجراء إلى حذف كافة الحسابات، المعاملات، والسجلات المالية نهائياً. لا يمكن التراجع إلا باستعادة نسخة احتياطية.</string>
     <string name="dialog_btn_confirm_wipe">مسح البيانات نهائياً</string>
@@ -552,12 +439,9 @@
     <string name="history_sheet_title">محفوظات النسخ الاحتياطي</string>
     <string name="history_items_count">%1$d نسخ متوفرة</string>
     <string name="history_btn_refresh">تحديث</string>
-    <string name="history_select_all">تحديد الكل</string>
-    <string name="history_deselect_all">إلغاء التحديد</string>
     <string name="history_btn_create_new">إنشاء نسخة احتياطية</string>
     <string name="history_delete_selected_confirm">حذف النسخ المحددة نهائياً من السحابة؟</string>
 
-    <string name="msg_backup_complete">اكتمل النسخ الاحتياطي السحابي بنجاح.</string>
     <string name="msg_restore_complete">اكتملت استعادة السجلات بنجاح.</string>
     <string name="msg_processing">جارٍ معالجة البيانات...</string>
     <string name="msg_google_connect_error">تعذر الاتصال بحساب Google Drive.</string>
@@ -578,62 +462,21 @@
     <string name="backup_manual_step_1">1. سجّل الدخول عبر المتصفح وامنح الصلاحية.</string>
     <string name="backup_manual_step_2">2. بعد اكتمال الربط، عد إلى التطبيق وسيتعرف على الحساب تلقائياً.</string>
     <string name="backup_manual_btn">فتح الربط اليدوي عبر المتصفح</string>
-    <string name="backup_manual_toggle_show">خيارات الربط اليدوي عبر المتصفح</string>
     <string name="backup_manual_toggle_hide">إخفاء خيارات الربط اليدوي</string>
-    <string name="backup_delete_selected_btn">حذف %1$d نسخ محددة</string>
     <string name="backup_export_file_name">SNA_%1$s.sna</string>
 
     <string name="backup_toast_linked_success">تم ربط الحساب (%s) بنجاح</string>
-    <string name="backup_toast_connect_failed">تعذر الاتصال بخدمات Google، يرجى التحقق من الشبكة وإعادة المحاولة.</string>
-    <string name="backup_toast_invalid_code">تعذر التحقق من كود الربط الصادر من Google.</string>
     <string name="backup_toast_connect_error">تعذر الاتصال بخدمات Google: %s</string>
-    <string name="backup_toast_config_error">خطأ في تهيئة الحساب السحابي (كود %d)</string>
-    <string name="backup_toast_cancelled">تم إلغاء عملية الربط.</string>
-    <string name="backup_toast_sync_success">تمت المزامنة وحفظ النسخة السحابية بنجاح</string>
-    <string name="backup_sheet_title">النسخ الاحتياطي والمزامنة</string>
-    <string name="backup_archive_subtitle">نسخ آمنة بامتداد SLB مع أرشيف محلي قابل للتنزيل والاستعادة.</string>
-    <string name="backup_btn_create_local">إنشاء وحفظ نسخة</string>
-    <string name="backup_btn_download_cloud">تنزيل من السحابة</string>
-    <string name="backup_local_archive_title">الأرشيف المحلي</string>
-    <string name="backup_toast_cloud_downloaded">تم تنزيل النسخة إلى ذاكرة الجهاز.</string>
     <string name="backup_toast_cloud_download_failed">تعذر تنزيل النسخة من السحابة.</string>
     <string name="backup_toast_delete_failed">تعذر حذف النسخة.</string>
 
-    <string name="backup_toast_browser_failed">تعذر فتح المتصفح على هذا الجهاز.</string>
-    <string name="backup_btn_upload_backup">إنشاء نسخة سحابية</string>
-    <string name="backup_btn_browse_archives">سجل النسخ السحابية</string>
-    <string name="backup_btn_main_backup">تصدير نسخة احتياطية</string>
-    <string name="backup_btn_local_backup">حفظ كملف محلي (.sna)</string>
-    <string name="backup_toast_copied_success">تم نسخ بيانات السجل إلى الحافظة</string>
-    <string name="backup_btn_fast_encoded">نسخ كرمز نصي مشفر</string>
-    <string name="backup_btn_main_import">استعادة واستيراد البيانات</string>
-    <string name="backup_btn_paste_encoded">استيراد من رمز نصي</string>
-    <string name="backup_btn_delete_all">مسح كافة البيانات وإعادة الضبط</string>
-    <string name="backup_dialog_restore_paste_title">استيراد من رمز نصي مشفر</string>
-    <string name="backup_dialog_restore_paste_desc">الصق الرمز المشفر للنسخة الاحتياطية هنا لاستعادة البيانات:</string>
-    <string name="backup_toast_paste_failed">رمز النسخة غير صالح أو غير مكتمل.</string>
-    <string name="backup_btn_restore_now">استعادة</string>
-    <string name="backup_btn_cancel">إلغاء</string>
-    <string name="backup_reset1_title">مسح كافة السجلات</string>
-    <string name="backup_reset1_desc">سيتم حذف جميع المعاملات والحسابات نهائياً من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء إلا بوجود نسخة احتياطية.</string>
-    <string name="backup_reset_confirm_btn">متابعة</string>
-    <string name="backup_reset_cancel_btn">إلغاء</string>
-    <string name="backup_reset2_title">تأكيد مسح البيانات</string>
-    <string name="backup_reset2_desc">هل أنت متأكد من رغبتك في مسح كافة البيانات وبدء صفحة جديدة؟</string>
     <string name="backup_toast_reset_success">تمت إعادة ضبط التطبيق ومسح السجلات بنجاح</string>
-    <string name="backup_reset_final_btn">مسح نهائي</string>
-    <string name="backup_reset_final_cancel_btn">تراجع</string>
-    <string name="backup_restore_warn_title">تأكيد استعادة البيانات ⚠️</string>
-    <string name="backup_restore_warn_desc">ستؤدي الاستعادة إلى استبدال البيانات الحالية بالبيانات المحفوظة في النسخة الاحتياطية.\n\nهل ترغب في المتابعة؟</string>
-    <string name="backup_restore_confirm_btn">استعادة واستبدال</string>
-    <string name="backup_schema_mismatch">تعذر إكمال الاستعادة بسبب عدم تطابق بنية ملف النسخة الاحتياطية.</string>
     <string name="biz_title">بيانات النشاط التجاري</string>
     <string name="biz_desc_header">تخصيص هوية المحل والفواتير والتقارير</string>
     <string name="biz_back">رجوع</string>
     <string name="biz_logo_title">شعار النشاط التجاري</string>
     <string name="biz_logo_desc">شعار النشاط</string>
     <string name="biz_edit">تعديل</string>
-    <string name="biz_details_section">تفاصيل النشاط التجاري</string>
     <string name="biz_label_name">الاسم التجاري</string>
     <string name="biz_placeholder_name">تموينات بن قطينه</string>
     <string name="biz_label_desc">وصف النشاط</string>
@@ -642,9 +485,7 @@
     <string name="biz_btn_add_phone">إضافة هاتف</string>
     <string name="biz_label_primary_phone">رقم الهاتف الأساسي</string>
     <string name="biz_label_secondary_phone">رقم هاتف إضافي (%1$d)</string>
-    <string name="biz_placeholder_phone">7xxxxxxxxx</string>
     <string name="biz_desc_delete_phone">حذف الرقم</string>
-    <string name="biz_toast_err_empty_name">الرجاء إدخال الاسم التجاري لحفظ الملف</string>
     <string name="biz_toast_save_success">تم حفظ بيانات النشاط التجاري بنجاح ✅</string>
     <string name="biz_btn_save">حفظ البيانات وتطبيقها</string>
     <string name="biz_btn_reset">تنظيف</string>
@@ -655,16 +496,9 @@
     <string name="biz_crop_circle">قص دائري</string>
     <string name="biz_rotate">تدوير 90°</string>
     <string name="biz_btn_cancel">إلغاء</string>
-    <string name="biz_toast_logo_success">تم تعديل الشعار وحفظه بنجاح</string>
-    <string name="biz_toast_logo_save_err">فشل حفظ الملف محلياً</string>
     <string name="biz_btn_apply">حفظ وتطبيق</string>
     <string name="biz_toast_logo_failed">فشل تحميل الصورة</string>
-    <string name="backup_reminder_title">تأمين وحفظ البيانات 🔒</string>
     <string name="biz_zoom_and_pan">تقريب وتحريك الصورة:</string>
-    <string name="backup_folder_name">الدفتر الذكي برو</string>
-    <string name="export_backup_title">تصدير ومشاركة الاحتياطي (WhatsApp / Drive)</string>
-    <string name="export_backup_chooser">تصدير ومشاركة النسخة الاحتياطية</string>
-    <string name="export_backup_failed">فشل تصدير الملف: %1$s</string>
 
     <!-- ============================================================================== -->
     <!-- 07. سلة المهملات والاستعادة (Trash Lifecycle & Recovery)                          -->
@@ -676,11 +510,8 @@
     <string name="trash_exchange_active">نشط (%1$s)</string>
     <string name="trash_exchange_inactive">صرف غير نشط</string>
     <string name="trash_search_placeholder">ابحث عن اسم، مبلغ، أو نوع السجل...</string>
-    <string name="trash_selected_count">تم تحديد %1$d</string>
-    <string name="trash_cancel_selection">إلغاء التحديد</string>
     <string name="trash_back">عودة</string>
     <string name="trash_restore_selected">استعادة المحددة</string>
-    <string name="trash_delete_selected_permanently">حذف المحددة نهائياً</string>
     <string name="trash_delete_selected_title">حذف العناصر المحددة نهائياً</string>
     <string name="trash_delete_selected_confirm">سيتم حذف %1$d عناصر نهائياً من السلة، ولا يمكن استعادتها.</string>
     <string name="trash_search">بحث</string>
@@ -689,7 +520,6 @@
     <string name="trash_confirm_empty_title">تأكيد إفراغ السلة نهائياً 🧹</string>
     <string name="trash_confirm_empty_desc">هل أنت متأكد من رغبتك في حذف كافة العناصر في السلة نهائياً وبشكل قطعي؟ لا يمكن التراجع.</string>
     <string name="trash_empty_confirm_btn">إفراغ الآن</string>
-    <string name="trash_cancel">إلغاء</string>
     <string name="trash_delete_warning_title">تنبيه الحذف النهائي 🚫</string>
     <string name="trash_delete_warning_desc">هل أنت متأكد من حذف هذا السجل بشكل نهائي؟ لن تتمكن من استعادته مرة أخرى أبداً.</string>
     <string name="trash_delete_permanently">حذف نهائي</string>
@@ -708,10 +538,6 @@
     <string name="trash_ledger_bundle_desc">تشمل %1$d حركات مالية محذوفة معاً</string>
     <string name="trash_action_restore_btn">استعادة السجل</string>
     <string name="trash_associated_customer_label">معاملة تابعة لحساب: %1$s</string>
-    <string name="trash_show_remaining_transactions">عرض بقية المعاملات [%1$d حركة] 🔽</string>
-    <string name="trash_bundle_details_title">تفاصيل المعاملات المحذوفة</string>
-    <string name="trash_restore_single_tx_desc">استعادة المعاملة الفردية</string>
-    <string name="trash_bundle_transactions_label">المعاملات المحذوفة بالحزمة:</string>
     <string name="trash_exchange_rate_label">صرف:</string>
     <string name="trash_clean_empty_subtitle">سلة المحذوفات فارغة، المعاملات والحسابات المحذوفة ستظهر هنا مع إمكانية استعادتها بأمان في أي وقت.</string>
     <string name="trash_filter_type_label">التصنيف: %1$s</string>
@@ -752,21 +578,14 @@
 
     <string name="drawer_currency_label">إعدادات العملة</string>
     <string name="currency_settings_dialog_title">أسعار الصرف</string>
-    <string name="currency_settings_dialog_close">إغلاق</string>
-    <string name="currency_settings_dialog_default">العملة المحلية</string>
-    <string name="currency_settings_dialog_target">سعر صرف العملة</string>
     <string name="currency_settings_dialog_price">السعر</string>
-    <string name="currency_settings_dialog_unit_rate_prefix">1 %1$s =</string>
     <string name="currency_settings_dialog_save">حفظ</string>
     <string name="currency_settings_dialog_cancel">إلغاء</string>
     <string name="currency_primary_section_title">العملة الأساسية (الحساب الرئيسي)</string>
-    <string name="currency_primary_section_hint">العملة الرئيسية لاحتساب إجمالي الأرصدة والتقارير</string>
     <string name="currency_exchange_section_title">أسعار الصرف</string>
     <string name="currency_update_past_future_title">تطبيق على جميع المعاملات</string>
     <string name="currency_update_past_future_desc">إعادة تقييم كافة الحسابات والديون السابقة والحالية بالسعر الجديد</string>
-    <string name="currency_update_future_only_title">المعاملات الجديدة فقط</string>
     <string name="currency_update_future_only_desc">تطبيق السعر الجديد على المعاملات اللاحقة والاحتفاظ بالسابقة دون تغيير</string>
-    <string name="currency_current_rate_display">السعر الحالي: 1 %1$s = %2$s %3$s</string>
     <string name="currency_no_rate_set">لم يتم ضبط سعر الصرف بعد</string>
     <string name="calc_close_desc">إغلاق</string>
     <string name="calc_title">الحاسبة</string>
@@ -775,9 +594,6 @@
     <string name="calc_ok_label">إدخال</string>
     <string name="habayeb_confirm_exchange_rate_question">متأكد من سعر الصرف؟</string>
     <string name="habayeb_exchange_rate_hint_text">يمكنك في أي لحظة تغيير سعر الصرف من إعدادات العملة.</string>
-    <string name="habayeb_enter_exchange_rate_usd">أدخل سعر الصرف ($)</string>
-    <string name="habayeb_enter_exchange_rate_sar">أدخل سعر الصرف (ر.س)</string>
-    <string name="habayeb_enter_exchange_rate_generic">أدخل سعر الصرف (%s)</string>
     <string name="habayeb_exchange_rate_placeholder">سعر الصرف...</string>
     <string name="habayeb_currency_rial">ريال</string>
     <string name="date_diff_over_month">منذ أكثر من شهر</string>
@@ -804,8 +620,6 @@
     <string name="currency_name_usd">دولار أمريكي</string>
     <string name="currency_update_rate_title">تعديل سعر الصرف</string>
     <string name="currency_update_rate_confirm_msg">هل تود تطبيق السعر الجديد لعملة %1$s على العمليات السابقة والحالية، أم على العمليات الجديدة فقط؟</string>
-    <string name="currency_update_past_future">تطبيق على الكل</string>
-    <string name="currency_update_future_only">الجديدة فقط</string>
     <string name="currency_approved_rate_pattern">السعر المعتمد: 1 %1$s = %2$s %3$s</string>
     <string name="currency_setup_rate_to_start">اضبط سعر الصرف للعملة للبدء</string>
     <string name="currency_setup_rate_desc">ضبط سعر الصرف</string>
@@ -832,9 +646,7 @@
     <string name="datetime_picker_increase">زيادة</string>
     <string name="datetime_picker_decrease">نقصان</string>
     <string name="datetime_picker_quick_today">اليوم</string>
-    <string name="datetime_picker_quick_plus_month">+30 يوم</string>
     <string name="datetime_picker_duration_prefix">المدة: %1$s</string>
-    <string name="datetime_picker_duration_total_prefix">إجمالي المدة: %1$s</string>
 
     <!-- ============================================================================== -->
     <!-- 09. النوافذ الحوارية ورسائل التأكيد (Dialogs, Overlays & Alert Messages)           -->
@@ -842,26 +654,18 @@
 
     <string name="habayeb_recurring_next_occurrence_label">القيد القادم:</string>
     <string name="toast_recurring_txs_success">تم تسجيل %1$d معاملة تلقائياً</string>
-    <string name="toast_backup_export_success">تم تصدير النسخة الاحتياطية بنجاح</string>
     <string name="toast_backup_export_failed">فشل حفظ النسخة الاحتياطية</string>
-    <string name="toast_restore_success">تمت الاستعادة بنجاح</string>
-    <string name="toast_restore_invalid_file">الملف غير صالح، يرجى اختيار ملف (.sna) صحيح</string>
-    <string name="toast_sync_restore_success">تمت الاستعادة بنجاح</string>
-    <string name="toast_sync_decrypt_failed">فشل فك تشفير البيانات أو الاستيراد</string>
     <string name="dialog_exit_title">إغلاق التطبيق</string>
     <string name="dialog_exit_message">هل تود إغلاق التطبيق والخروج الآن؟</string>
     <string name="dialog_exit_subtitle">كافة معاملاتك وسجلاتك المالية محفوظة بأمان تام.</string>
     <string name="dialog_exit_dont_show_again">عدم إظهار هذه الرسالة مجدداً</string>
     <string name="dialog_exit_confirm">خروج</string>
-    <string name="dialog_exit_confirm_btn">تأكيد</string>
     <string name="dialog_title_add_account">حساب جديد</string>
     <string name="btn_save">تأكيد وحفظ</string>
-    <string name="btn_new_debt">دين</string>
     <string name="tx_action_debt_on_him">دين عليه</string>
     <string name="tx_action_debt_to_him">دين له</string>
     <string name="btn_receive">استلام</string>
     <string name="btn_pay">سداد</string>
-    <string name="toast_delete_failed">فشل الحذف</string>
     <string name="toast_save_failed">فشل حفظ البيانات</string>
     <string name="backup_file_saved">اكتملت عملية النسخ</string>
     <string name="toast_operation_failed">فشلت العملية</string>
@@ -877,36 +681,17 @@
 
     <string name="excel_single_title">كشف حساب تفصيلي 📑</string>
     <string name="excel_all_title">كشف الحسابات العام 📊</string>
-    <string name="excel_single_subtitle">كشف حساب رسمي معتمد ✅</string>
-    <string name="excel_all_subtitle">تقرير شامل للدفتر العام 📂</string>
-    <string name="excel_sheet_single">كشف الحساب</string>
-    <string name="excel_sheet_all">كشف الحسابات العام</string>
     <string name="excel_account_card_format">👤 الحساب: %1$s  |  📱 هاتف: %2$s  |  🏷️ %3$s</string>
     <string name="excel_type_supplier">مورد (له)</string>
     <string name="excel_type_customer">عميل (عليه)</string>
-    <string name="excel_all_stats_format">إجمالي لنا: %1$s %2$s  |  إجمالي علينا: %3$s %2$s  |  صافي الدفتر: %4$s %2$s  |  عدد الحسابات: %5$d</string>
-    <string name="excel_tx_rate_note"> [ صرف: %1$s %2$s × %3$s ]</string>
-    <string name="excel_tx_foreign_note"> [ نقد أجنبي: %1$s %2$s ]</string>
-    <string name="excel_net_banner_format">⚖️ %1$s: %2$s</string>
-    <string name="excel_foreign_line_format">• %1$s: %2$s %3$s (%4$s - %5$s)</string>
     <string name="excel_phone_format">📞 هاتف: %1$s</string>
     <string name="excel_date_format">التاريخ: %1$s</string>
-    <string name="excel_time_format">الوقت: %1$s</string>
     <string name="excel_footer_signature">✍️ ختم وتوقيع المحاسب / الإدارة: ................................</string>
     <string name="excel_footer_certified_icon">🛡️ %1$s</string>
     <string name="excel_col_seq">م</string>
-    <string name="excel_totals_icon">📊 %1$s</string>
-    <string name="excel_foreign_icon">💱 %1$s</string>
-    <string name="excel_account_phone_format">%1$s (📱 %2$s)</string>
-    <string name="license_trial_ended">انتهت الحصة المجانية. فعّل النسخة الكاملة للمتابعة.</string>
-    <string name="settings_signature_unavailable">غير متوفر</string>
     <string name="drawer_license_active">✓ النسخة الكاملة مفعّلة</string>
     <string name="drawer_license_label">تفعيل النسخة الكاملة</string>
     <string name="drawer_privacy_policy_label">سياسة الخصوصية</string>
-    <string name="privacy_policy_title">سياسة الخصوصية</string>
-    <string name="privacy_policy_offline_badge">متاح محلياً بدون إنترنت 🔒</string>
-    <string name="privacy_policy_close">إغلاق</string>
-    <string name="license_whatsapp_request_help">طلب تفعيل النسخة الكاملة عبر واتساب</string>
     <string name="report_scope_display_icon">📋 %1$s</string>
 
     <string name="toast_trash_emptied">تم إفراغ سلة المحذوفات بنجاح</string>
@@ -928,23 +713,6 @@
     <string name="license_toast_device_code_copied">تم نسخ رمز الجهاز</string>
     <string name="license_toast_token_pasted">تم لصق الرمز وتنظيفه تلقائياً</string>
     <string name="license_continue_later">متابعة لاحقاً</string>
-    <string name="license_device_alert_title">تنبيه تعدد الأجهزة</string>
-    <string name="license_re_sign_in">إعادة تسجيل الدخول</string>
-    <string name="license_tab_account">الحساب السحابي</string>
-    <string name="license_tab_local_token">تفعيل برمز</string>
-    <string name="license_google_sign_in_hint">سجّل الدخول بحساب Google لمزامنة وتفعيل نسختك الكاملة تلقائياً.</string>
-    <string name="license_google_sign_in_btn">تسجيل الدخول بحساب Google</string>
-    <string name="license_google_sign_in_error">تعذر تسجيل الدخول بحساب Google: %1$s</string>
-    <string name="license_google_connected_fallback">حساب Google متصل</string>
-    <string name="license_account_needs_activation">الحساب جاهز لتفعيل النسخة الكاملة</string>
-    <string name="license_account_awaiting_cloud">الحساب متصل وبانتظار التفعيل السحابي</string>
-    <string name="license_sign_out">تسجيل الخروج</string>
-    <string name="license_check_cloud_btn">التحقق من التفعيل السحابي</string>
-    <string name="license_enter_code_first_time">أدخل رمز التفعيل لتنشيط حسابك لأول مرة:</string>
-    <string name="license_enter_code_link_account">أو أدخل رمز التفعيل لربط النسخة الكاملة بهذا الحساب:</string>
-    <string name="license_activation_code_label">رمز التفعيل السحابي</string>
-    <string name="license_activation_code_placeholder">أدخل رمز التفعيل هنا...</string>
-    <string name="license_activate_account_btn">تفعيل الحساب الآن</string>
     <string name="license_local_token_label">رمز التفعيل</string>
     <string name="license_local_token_placeholder">الصق رمز التفعيل هنا أو استورد ملف (.slic)</string>
     <string name="license_token_hint_whatsapp">يمكنك لصق رسالة واتساب كما هي وسيُستخرج الرمز تلقائياً.</string>
@@ -954,9 +722,6 @@
     <string name="license_status_lifetime_active">النسخة الكاملة مفعّلة (مدى الحياة)</string>
     <string name="license_status_legacy_active">التفعيل الحالي نشط</string>
     <string name="license_remaining_days">متبقي %1$d يوماً</string>
-    <string name="license_account_prefix">الحساب: %1$s</string>
-    <string name="license_account_code_prefix">كود الحساب: %1$s</string>
-    <string name="license_max_devices_prefix">الأجهزة المسموحة: %1$d</string>
     <string name="license_active_protection_note">جميع العمليات والدفاتر غير محدودة ومحمية على هذا الجهاز، وبياناتك ملك لك دائماً.</string>
     <string name="license_whatsapp_unavailable">تعذر فتح تطبيق واتساب على هذا الجهاز</string>
     <string name="license_paste_from_clipboard">لصق من الحافظة</string>
@@ -964,14 +729,9 @@
     <string name="license_whatsapp_local_request">طلب تفعيل النسخة الكاملة عبر واتساب</string>
     <string name="license_whatsapp_request_hint">أرسل رمز جهازك عبر واتساب لاستلام رمز تفعيل النسخة الكاملة.</string>
     <string name="license_whatsapp_local_msg">مرحباً، أطلب تفعيل النسخة الكاملة لتطبيق الدفتر الذكي.\nرمز الجهاز: %1$s</string>
-    <string name="license_whatsapp_cloud_msg_header">مرحباً، أطلب تفعيل النسخة الكاملة لتطبيق الدفتر الذكي.</string>
-    <string name="license_whatsapp_cloud_account">الحساب: %1$s</string>
-    <string name="license_whatsapp_cloud_account_code">كود الحساب: %1$s</string>
-    <string name="license_whatsapp_cloud_device_code">رمز الجهاز: %1$s</string>
     <string name="license_banner_limit_reached">وصلت إلى الحد المجاني (%1$d/%1$d عملية). فعّل النسخة الكاملة للمتابعة بلا حدود — وبياناتك محفوظة دائماً.</string>
     <string name="license_banner_legacy_expired">انتهت صلاحية التفعيل السابق على هذا الجهاز. فعّل النسخة الكاملة للمتابعة — وبياناتك محفوظة دائماً.</string>
     <string name="license_banner_clock_rolled_back">تم اكتشاف تراجع في تاريخ أو وقت الجهاز. يرجى ضبط الساعة الصحيحة ثم المحاولة مجدداً.</string>
-    <string name="license_banner_device_replaced">تم نقل الحساب وتفعيله على جهاز آخر، فتوقف تفعيله على هذا الجهاز.</string>
     <string name="license_banner_revoked">تعذر اعتماد التفعيل الحالي. يرجى إدخال رمز تفعيل صالح للنسخة الكاملة.</string>
     <string name="license_banner_verification_required">يلزم تأكيد التفعيل عبر الاتصال بالإنترنت لمتابعة إضافة العمليات.</string>
     <string name="license_banner_legacy_active_days">التفعيل الحالي نشط (متبقي %1$d يوماً).</string>
@@ -984,9 +744,7 @@
     <!-- ============================================================================== -->
     <!-- التواصل الفوري وإشعارات النسخ الاحتياطي -->
     <!-- ============================================================================== -->
-    <string name="auto_comm_title">الإرسال الفوري</string>
     <string name="auto_comm_title_colon">إرسال فوري:</string>
-    <string name="auto_comm_subtitle">إشعار العميل فور حفظ المعاملة</string>
     <string name="habayeb_filter_selected_duration">المدة المحددة: %1$s</string>
     <string name="backup_notif_channel_name">النسخ الاحتياطي للدفتر الذكي</string>
     <string name="backup_notif_channel_desc">إشعارات النسخ الاحتياطي اليومي المحلي والسحابي</string>

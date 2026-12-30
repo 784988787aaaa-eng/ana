@@ -464,7 +464,7 @@ fun ComprehensiveReportDialog(
 
                     val progressFraction = if (bookletTotal > 0) bookletProgress.toFloat() / bookletTotal.toFloat() else 0f
                     LinearProgressIndicator(
-                        progress = progressFraction,
+                        progress = { progressFraction },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)

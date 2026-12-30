@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -110,7 +110,7 @@ fun TrashFilterToolbar(
                     Icon(
                         imageVector = when (selectedFilter) {
                             TrashFilterType.ALL -> Icons.Default.Tune
-                            TrashFilterType.TRANSACTIONS -> Icons.Default.ReceiptLong
+                            TrashFilterType.TRANSACTIONS -> Icons.AutoMirrored.Filled.ReceiptLong
                             TrashFilterType.CUSTOMERS -> Icons.Default.People
                         },
                         contentDescription = null,
@@ -145,7 +145,7 @@ fun TrashFilterToolbar(
             ) {
                 val filterOptions = listOf(
                     Triple(TrashFilterType.ALL, stringResource(id = R.string.trash_filter_all_label), Icons.Default.Layers),
-                    Triple(TrashFilterType.TRANSACTIONS, stringResource(id = R.string.trash_filter_transactions), Icons.Default.ReceiptLong),
+                    Triple(TrashFilterType.TRANSACTIONS, stringResource(id = R.string.trash_filter_transactions), Icons.AutoMirrored.Filled.ReceiptLong),
                     Triple(TrashFilterType.CUSTOMERS, stringResource(id = R.string.trash_filter_customers), Icons.Default.People)
                 )
 

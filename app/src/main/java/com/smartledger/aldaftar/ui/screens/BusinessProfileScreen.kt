@@ -333,9 +333,9 @@ private fun BusinessProfileForm(
             activeThemeColor = activeThemeColor
         )
 
-        if (uiState.nameError != null) {
+        uiState.nameError?.let { nameError ->
             Text(
-                text = uiState.nameError!!,
+                text = nameError,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
                 fontFamily = CairoFontFamily,
@@ -375,9 +375,9 @@ private fun BusinessProfileForm(
             activeThemeColor = activeThemeColor
         )
 
-        if (uiState.errorMessage != null) {
+        uiState.errorMessage?.let { errorMessage ->
             Text(
-                text = uiState.errorMessage!!,
+                text = errorMessage,
                 color = MaterialTheme.colorScheme.error,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,

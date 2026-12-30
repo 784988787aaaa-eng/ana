@@ -529,8 +529,9 @@ private fun KidInputDialog(
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
-                if (!err.isNullOrBlank()) {
-                    Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                val currentErr = err
+                if (!currentErr.isNullOrBlank()) {
+                    Text(currentErr, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },

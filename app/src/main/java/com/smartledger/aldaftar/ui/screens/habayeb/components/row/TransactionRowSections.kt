@@ -77,7 +77,7 @@ fun TransactionRowDateSection(
             }
             Text(
                 text = "#$txSeqNo",
-                fontSize = 10.sp,
+                fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
                 style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
@@ -123,7 +123,7 @@ fun TransactionRowDateSection(
 
         Text(
             text = annotatedDate,
-            fontSize = 10.sp,
+            fontSize = 8.5.sp,
             fontFamily = CairoFontFamily,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
             textAlign = TextAlign.Center,
@@ -133,7 +133,7 @@ fun TransactionRowDateSection(
 
         Text(
             text = cached.timeStr,
-            fontSize = 9.sp,
+            fontSize = 8.sp,
             fontFamily = CairoFontFamily,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
             color = mizanColors.contentSecondary,
@@ -165,7 +165,7 @@ fun TransactionRowDetailsSection(
     ) {
         Text(
             text = stringResource(id = cached.typeResId),
-            fontSize = 10.sp,
+            fontSize = 9.sp,
             fontFamily = CairoFontFamily,
             color = cached.indicatorColor,
             fontWeight = FontWeight.Bold,
@@ -200,11 +200,12 @@ fun TransactionRowDetailsSection(
                     ) {
                         Text(
                             text = stringResource(id = R.string.habayeb_recurring_source),
-                            fontSize = 9.sp,
+                            fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             maxLines = 1,
                             softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                             color = mizanColors.alertGoldText
                         )
                     }
@@ -217,12 +218,13 @@ fun TransactionRowDetailsSection(
                     ) {
                         Text(
                             text = stringResource(id = R.string.habayeb_auto_generated_sub, parentTxSeq),
-                            fontSize = 9.sp,
+                            fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             maxLines = 1,
                             softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                             color = mizanColors.infoBlueText
                         )
                     }
@@ -261,12 +263,13 @@ fun TransactionRowDetailsSection(
                             } else {
                                 stringResource(id = R.string.habayeb_rate_inactive_clean)
                             },
-                            fontSize = 9.sp,
+                            fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoFontFamily,
                             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             maxLines = 1,
                             softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                             color = if (isCalculated) mizanColors.successGreenBorder else mizanColors.contentSecondary.copy(alpha = 0.8f)
                         )
                     }
@@ -333,7 +336,7 @@ fun TransactionRowAmountSection(
             ) {
                 Text(
                     text = "$statusLabel: ${cached.runningBalanceText}",
-                    fontSize = 10.sp,
+                    fontSize = 8.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = CairoFontFamily,
                     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),

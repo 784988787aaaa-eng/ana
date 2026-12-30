@@ -87,7 +87,7 @@ fun MizanButton(
     }
     val fontSize = when (size) {
         MizanButtonSize.Small -> 12.sp
-        MizanButtonSize.Medium -> 13.5.sp
+        MizanButtonSize.Medium -> 14.sp
         MizanButtonSize.Large -> 15.sp
     }
     val iconSize = when (size) {

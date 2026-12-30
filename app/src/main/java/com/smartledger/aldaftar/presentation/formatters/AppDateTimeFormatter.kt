@@ -24,8 +24,10 @@ object AppDateTimeFormatter {
     private val yearMonthFormatter = ThreadLocal.withInitial { SimpleDateFormat("yyyy-MM", Locale.ENGLISH) }
     private val calendarLocal = ThreadLocal.withInitial { Calendar.getInstance() }
 
+    private fun <T : Any> ThreadLocal<T>.require(): T = checkNotNull(get())
+
     fun formatDateArabic(date: Date): String {
-        return WesternDigits.normalize(dateArabicFormatter.get().format(date))
+        return WesternDigits.normalize(dateArabicFormatter.require().format(date))
     }
 
     fun formatDateArabic(timestampSeconds: Long): String {
@@ -33,7 +35,7 @@ object AppDateTimeFormatter {
     }
 
     fun formatDateDefault(date: Date): String {
-        return WesternDigits.normalize(dateDefaultFormatter.get().format(date))
+        return WesternDigits.normalize(dateDefaultFormatter.require().format(date))
     }
 
     fun formatDateDefault(timestampSeconds: Long): String {
@@ -41,7 +43,7 @@ object AppDateTimeFormatter {
     }
 
     fun formatShortDate(date: Date): String {
-        return WesternDigits.normalize(dateShortFormatter.get().format(date))
+        return WesternDigits.normalize(dateShortFormatter.require().format(date))
     }
 
     fun formatShortDate(timestampSeconds: Long): String {
@@ -49,7 +51,7 @@ object AppDateTimeFormatter {
     }
 
     fun formatDateIso(date: Date): String {
-        return WesternDigits.normalize(dateIsoFormatter.get().format(date))
+        return WesternDigits.normalize(dateIsoFormatter.require().format(date))
     }
 
     fun formatDateIso(timestampSeconds: Long): String {
@@ -57,7 +59,7 @@ object AppDateTimeFormatter {
     }
 
     fun formatTime12h(date: Date): String {
-        return WesternDigits.normalize(time12hDefaultFormatter.get().format(date))
+        return WesternDigits.normalize(time12hDefaultFormatter.require().format(date))
     }
 
     fun formatTime12h(timestampSeconds: Long): String {
@@ -65,11 +67,11 @@ object AppDateTimeFormatter {
     }
 
     fun formatTime12hArabic(date: Date): String {
-        return WesternDigits.normalize(time12hFormatter.get().format(date))
+        return WesternDigits.normalize(time12hFormatter.require().format(date))
     }
 
     fun formatFullDateTime(date: Date): String {
-        return WesternDigits.normalize(fullDateTimeArabicFormatter.get().format(date))
+        return WesternDigits.normalize(fullDateTimeArabicFormatter.require().format(date))
     }
 
     fun formatFullDateTime(timestampMillisOrSeconds: Long): String {
@@ -83,10 +85,10 @@ object AppDateTimeFormatter {
     }
 
     fun getDayOfWeekArabic(timestampSeconds: Long): String =
-        WesternDigits.normalize(dayOfWeekFormatter.get().format(Date(normalizeToMillis(timestampSeconds))))
+        WesternDigits.normalize(dayOfWeekFormatter.require().format(Date(normalizeToMillis(timestampSeconds))))
 
     fun getDayOfWeekResId(timestampSeconds: Long): Int {
-        val cal = calendarLocal.get().apply {
+        val cal = calendarLocal.require().apply {
             timeInMillis = normalizeToMillis(timestampSeconds)
         }
         return when (cal.get(Calendar.DAY_OF_WEEK)) {
@@ -102,17 +104,17 @@ object AppDateTimeFormatter {
     }
 
     fun getDayOfMonth(timestampSeconds: Long): Int =
-        calendarLocal.get().apply {
+        calendarLocal.require().apply {
             timeInMillis = normalizeToMillis(timestampSeconds)
         }.get(Calendar.DAY_OF_MONTH)
 
     fun getMonthNameArabic(timestampSeconds: Long): String {
         val date = Date(normalizeToMillis(timestampSeconds))
-        return WesternDigits.normalize("${monthNameFormatter.get().format(date)} ${yearOnlyFormatter.get().format(date)}")
+        return WesternDigits.normalize("${monthNameFormatter.require().format(date)} ${yearOnlyFormatter.require().format(date)}")
     }
 
     fun getYearMonthKey(timestampSeconds: Long): String =
-        WesternDigits.normalize(yearMonthFormatter.get().format(Date(normalizeToMillis(timestampSeconds))))
+        WesternDigits.normalize(yearMonthFormatter.require().format(Date(normalizeToMillis(timestampSeconds))))
 
     fun formatDurationBetween(newerSec: Long, olderSec: Long, context: Context? = null): String {
         val diffSec = (newerSec - olderSec).coerceAtLeast(0)

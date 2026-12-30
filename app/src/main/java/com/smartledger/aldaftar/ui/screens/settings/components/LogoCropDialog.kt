@@ -65,6 +65,7 @@ fun LogoCropDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = MizanDialogTokens.maxWidth)
                 .padding(16.dp),
             shape = MizanDialogTokens.shape,
             colors = CardDefaults.cardColors(

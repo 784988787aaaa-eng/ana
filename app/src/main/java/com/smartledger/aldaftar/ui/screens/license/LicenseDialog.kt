@@ -255,9 +255,10 @@ fun LicenseDialog(
                         )
                     }
 
-                    if (!message.isNullOrBlank()) {
+                    val currentMessage = message
+                    if (!currentMessage.isNullOrBlank()) {
                         CompactMessageBanner(
-                            message = WesternDigits.normalize(message!!),
+                            message = WesternDigits.normalize(currentMessage),
                             isError = !state.isPaid
                         )
                     }

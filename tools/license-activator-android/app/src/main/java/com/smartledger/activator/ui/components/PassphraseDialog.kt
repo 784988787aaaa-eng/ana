@@ -64,8 +64,9 @@ fun PassphraseDialog(
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
-                if (!error.isNullOrBlank()) {
-                    Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                val currentError = error
+                if (!currentError.isNullOrBlank()) {
+                    Text(currentError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },

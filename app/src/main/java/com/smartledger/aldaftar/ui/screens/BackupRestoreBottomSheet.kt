@@ -334,8 +334,9 @@ fun BackupRestoreBottomSheet(
                         onExportLocal = {
                             VibrationHelper.triggerClickVibration(context)
                             val timestamp = WesternDigits.normalize(SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date()))
-                            pendingExportName = context.getString(R.string.backup_export_file_name, timestamp)
-                            createDocumentLauncher.launch(pendingExportName!!)
+                            val exportName = context.getString(R.string.backup_export_file_name, timestamp)
+                            pendingExportName = exportName
+                            createDocumentLauncher.launch(exportName)
                         },
                         onImportLocal = {
                             VibrationHelper.triggerClickVibration(context)
