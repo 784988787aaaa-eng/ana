@@ -37,22 +37,12 @@ fun ExitConfirmDialog(
     MizanAnimatedDialog(
         onDismissRequest = onDismiss
     ) { dismissWithAnimation ->
-        Card(
-            shape = MizanDialogTokens.shape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-            ),
-            modifier = Modifier
-                .widthIn(max = 330.dp)
-                .fillMaxWidth(0.88f)
+        MizanDialogCard(
+            maxWidth = 340.dp,
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp)
         ) {
             Column(
-                modifier = Modifier
-                    .padding(horizontal = 18.dp, vertical = 20.dp)
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // 1. أيقونة تحذيرية جذابة بهالة مزدوجة
@@ -133,7 +123,7 @@ fun ExitConfirmDialog(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = 44.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -169,7 +159,10 @@ fun ExitConfirmDialog(
                 ) {
                     // زر 'إلغاء' بتنسيق بصري هادئ ومريح
                     OutlinedButton(
-                        onClick = dismissWithAnimation,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            dismissWithAnimation()
+                        },
                         shape = MizanDialogTokens.buttonShape,
                         border = BorderStroke(
                             width = 1.dp,
@@ -182,6 +175,7 @@ fun ExitConfirmDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale()
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
@@ -213,6 +207,7 @@ fun ExitConfirmDialog(
                         modifier = Modifier
                             .weight(1.15f)
                             .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale()
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,

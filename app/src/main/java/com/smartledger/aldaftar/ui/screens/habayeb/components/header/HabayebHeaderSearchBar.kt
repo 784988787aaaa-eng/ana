@@ -57,19 +57,19 @@ fun HabayebHeaderSearchBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp)
-            .height(46.dp)
-            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f), RoundedCornerShape(23.dp))
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 5.dp)
+            .height(48.dp)
+            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f), RoundedCornerShape(24.dp))
+            .padding(start = 4.dp, end = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                keyboardController?.hide()
                 onCloseSearch()
-            },
-            modifier = Modifier.size(30.dp)
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Close,

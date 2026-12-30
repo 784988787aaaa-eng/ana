@@ -4,13 +4,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.mizanPressScale
+import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 
 @Composable
 fun SettingsSecurityCard(
@@ -35,7 +38,9 @@ fun SettingsSecurityCard(
         onClick = onNavigateToSecurity,
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(vertical = 2.dp)
+            .mizanPressScale(),
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -50,10 +55,10 @@ fun SettingsSecurityCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Default.ArrowBackIosNew,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = stringResource(id = R.string.desc_security),
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(20.dp)
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -61,6 +66,7 @@ fun SettingsSecurityCard(
                     text = stringResource(R.string.drawer_security_label),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.width(8.dp))

@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.mizanShimmer
 import com.smartledger.aldaftar.ui.state.CustomerUiState
 
 @Composable
@@ -95,7 +98,7 @@ fun HabayebListSection(
                     )
                 }
             },
-        contentPadding = PaddingValues(top = 0.dp, bottom = 72.dp)
+        contentPadding = PaddingValues(top = 0.dp, bottom = 96.dp)
     ) {
         if (!isInitialized || isLoading) {
             // حالة التهيئة/التحميل (Loading/Uninitialized): يُمنع فيها منعاً باتاً رسم شاشة "قائمة الحسابات فارغة"
@@ -110,12 +113,26 @@ fun HabayebListSection(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillParentMaxHeight(0.6f),
+                        .fillParentMaxHeight(0.6f)
+                        .padding(horizontal = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🤝", fontSize = 48.sp)
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(76.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AccountBalanceWallet,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                                modifier = Modifier.size(34.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             text = when (selectedFilterTab) {
                                 1 -> stringResource(id = R.string.habayeb_no_debtors)
@@ -125,7 +142,7 @@ fun HabayebListSection(
                             textAlign = TextAlign.Center,
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = 20.sp
+                            lineHeight = 22.sp
                         )
                     }
                 }
@@ -227,31 +244,31 @@ private fun LoadingCustomerPlaceholderRow(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                        .mizanShimmer()
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
                         modifier = Modifier
-                            .width(110.dp)
+                            .width(115.dp)
                             .height(14.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                            .clip(RoundedCornerShape(6.dp))
+                            .mizanShimmer()
                     )
                     Box(
                         modifier = Modifier
-                            .width(70.dp)
+                            .width(74.dp)
                             .height(10.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                            .clip(RoundedCornerShape(5.dp))
+                            .mizanShimmer()
                     )
                 }
             }
             Box(
                 modifier = Modifier
-                    .width(60.dp)
+                    .width(64.dp)
                     .height(16.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+                    .clip(RoundedCornerShape(6.dp))
+                    .mizanShimmer()
             )
         }
     }

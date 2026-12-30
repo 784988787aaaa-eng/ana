@@ -243,7 +243,8 @@ fun SecurityDialog(
     var isSaving by remember { mutableStateOf(false) }
 
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth,

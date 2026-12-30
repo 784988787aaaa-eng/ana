@@ -88,6 +88,8 @@ fun AppNavigationDrawer(
             ) {
                 val isDark = MaterialTheme.isDark
 
+                val onHeaderColor = MaterialTheme.colorScheme.onPrimary
+
                 IconButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -97,16 +99,22 @@ fun AppNavigationDrawer(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
-                        .padding(8.dp)
-                        .size(40.dp)
-                        .clip(CircleShape)
+                        .padding(4.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isDark) Icons.Default.WbSunny else Icons.Default.NightsStay,
-                        contentDescription = stringResource(id = R.string.desc_toggle_dark_mode),
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(onHeaderColor.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isDark) Icons.Default.WbSunny else Icons.Default.NightsStay,
+                            contentDescription = stringResource(id = R.string.desc_toggle_dark_mode),
+                            tint = onHeaderColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
                 Column(
@@ -126,7 +134,7 @@ fun AppNavigationDrawer(
                             )
                             .border(
                                 width = 1.dp,
-                                color = Color.White.copy(alpha = 0.30f),
+                                color = onHeaderColor.copy(alpha = 0.30f),
                                 shape = CircleShape
                             ),
                         contentAlignment = Alignment.Center
@@ -134,7 +142,7 @@ fun AppNavigationDrawer(
                         Icon(
                             imageVector = Icons.Default.Home,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = onHeaderColor,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -146,7 +154,7 @@ fun AppNavigationDrawer(
                         fontFamily = CairoFontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 17.sp,
-                        color = Color.White,
+                        color = onHeaderColor,
                         textAlign = TextAlign.Center
                     )
 
@@ -157,7 +165,7 @@ fun AppNavigationDrawer(
                         fontFamily = CairoFontFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.75f),
+                        color = onHeaderColor.copy(alpha = 0.78f),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -276,22 +284,27 @@ fun AppNavigationDrawer(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = stringResource(id = R.string.drawer_privacy_policy_label),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                textDecoration = TextDecoration.Underline,
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onPrivacyPolicyClick()
                     }
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            )
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(id = R.string.drawer_privacy_policy_label),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    textDecoration = TextDecoration.Underline
+                )
+            }
         }
     }
 }

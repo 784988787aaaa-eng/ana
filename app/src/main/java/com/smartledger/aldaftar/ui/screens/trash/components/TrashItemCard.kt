@@ -29,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +77,7 @@ fun TrashItemCard(
     onOpenTransactionDetail: () -> Unit = {}
 ) {
 
+    val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val errorColor = MaterialTheme.colorScheme.error
     val isDark = MaterialTheme.isDark
@@ -237,6 +241,7 @@ fun TrashItemCard(
                         Text(
                             text = parsedData.parsedDate,
                             fontSize = 10.sp,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             maxLines = 1
                         )
@@ -284,6 +289,7 @@ fun TrashItemCard(
                             text = parsedData.amountText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = amountColor
                         )
                         if (isTransaction) {
@@ -314,12 +320,14 @@ fun TrashItemCard(
                     }
                 } else if (!isSelectionMode) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(
-                            onClick = onRestore,
-                            modifier = Modifier.size(38.dp)
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onRestore()
+                            }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.RestoreFromTrash,
@@ -330,8 +338,10 @@ fun TrashItemCard(
                         }
 
                         IconButton(
-                            onClick = onPermanentDelete,
-                            modifier = Modifier.size(38.dp)
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onPermanentDelete()
+                            }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteForever,

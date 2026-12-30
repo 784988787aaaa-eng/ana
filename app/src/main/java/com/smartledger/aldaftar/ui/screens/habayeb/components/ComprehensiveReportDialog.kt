@@ -57,12 +57,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material3.LocalTextStyle
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.mizanColors
+import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogActions
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.components.MizanDialogHeader
 import com.smartledger.aldaftar.ui.components.MizanDialogInnerCard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.data.serialization.PdfReportGenerator
 import com.smartledger.aldaftar.data.serialization.pdf.PdfAction
 import com.smartledger.aldaftar.data.serialization.pdf.MasterBookletPdfEngine
@@ -147,10 +151,11 @@ fun ComprehensiveReportDialog(
                     onCloseClick = dismissDialog
                 )
 
+                    val mizanColors = MaterialTheme.mizanColors
                     val netPrimaryColor = if (netPrimary.compareTo(BigDecimal.ZERO) > 0) {
-                        if (isDark) com.smartledger.aldaftar.ui.theme.CreditGreen else MaterialTheme.colorScheme.primary
+                        mizanColors.credit
                     } else if (netPrimary.compareTo(BigDecimal.ZERO) < 0) {
-                        if (isDark) com.smartledger.aldaftar.ui.theme.DebtRed else MaterialTheme.colorScheme.error
+                        mizanColors.debt
                     } else {
                         textSecondary
                     }
@@ -189,6 +194,7 @@ fun ComprehensiveReportDialog(
                                             text = com.smartledger.aldaftar.ui.helper.HabayebMathHelper.formatSmart(netPrimary.abs()),
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.Black,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                             color = netPrimaryColor
                                         )
                                         Text(
@@ -210,6 +216,7 @@ fun ComprehensiveReportDialog(
                                     text = stringResource(id = R.string.report_active_accounts_count, customers.size),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                     color = activeThemeColor,
                                     maxLines = 1
                                 )
@@ -263,8 +270,9 @@ fun ComprehensiveReportDialog(
                                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                             Text(
                                                 text = "$curr: ${com.smartledger.aldaftar.ui.helper.HabayebMathHelper.formatSmart(bd.abs())} ($status)",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                                 color = badgeTextColor,
                                                 maxLines = 1
                                             )
@@ -370,29 +378,21 @@ fun ComprehensiveReportDialog(
     }
 
     if (isGeneratingPdf) {
-        Dialog(
+        MizanAnimatedDialog(
             onDismissRequest = { },
-            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
-        ) {
-            MizanWindowDim()
-            val isDark = MaterialTheme.isDark
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .widthIn(max = MizanDialogTokens.maxWidth)
-                    .wrapContentHeight(),
-                shape = RoundedCornerShape(MizanDialogTokens.dialogRadius),
-                color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    1.dp,
-                    if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
-                ),
-                shadowElevation = 12.dp,
-                tonalElevation = 0.dp
+            dismissOnClickOutside = false,
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) { _ ->
+            MizanDialogCard(
+                maxWidth = MizanDialogTokens.compactMaxWidth
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -417,8 +417,11 @@ fun ComprehensiveReportDialog(
                             isGeneratingPdf = false
                         },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(MizanDialogTokens.actionRadius)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale(),
+                        shape = MizanDialogTokens.buttonShape
                     ) {
                         Text(stringResource(id = R.string.report_booklet_cancel_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
@@ -428,29 +431,21 @@ fun ComprehensiveReportDialog(
     }
 
     if (isGeneratingBooklet) {
-        Dialog(
+        MizanAnimatedDialog(
             onDismissRequest = { },
-            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
-        ) {
-            MizanWindowDim()
-            val isDark = MaterialTheme.isDark
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .widthIn(max = MizanDialogTokens.maxWidth)
-                    .wrapContentHeight(),
-                shape = MizanDialogTokens.shape,
-                color = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    1.dp,
-                    if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
-                ),
-                shadowElevation = 12.dp,
-                tonalElevation = 0.dp
+            dismissOnClickOutside = false,
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) { _ ->
+            MizanDialogCard(
+                maxWidth = MizanDialogTokens.compactMaxWidth
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -476,11 +471,12 @@ fun ComprehensiveReportDialog(
                     Text(
                         text = stringResource(id = R.string.report_booklet_progress_fmt, bookletProgress, bookletTotal),
                         fontSize = 12.sp,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         color = textSecondary,
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     OutlinedButton(
                         onClick = {
@@ -489,8 +485,11 @@ fun ComprehensiveReportDialog(
                             isGeneratingBooklet = false
                         },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(MizanDialogTokens.actionRadius)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale(),
+                        shape = MizanDialogTokens.buttonShape
                     ) {
                         Text(stringResource(id = R.string.report_booklet_cancel_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }

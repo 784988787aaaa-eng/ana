@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,12 +19,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.data.local.entities.DeletedItemEntity
 import com.smartledger.aldaftar.ui.helper.HabayebMathHelper
@@ -46,6 +50,7 @@ fun TrashCustomerHistoryOverlay(
     BackHandler { onDismiss() }
 
 
+    val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val errorColor = MaterialTheme.colorScheme.error
     val isDark = MaterialTheme.isDark
@@ -85,7 +90,7 @@ fun TrashCustomerHistoryOverlay(
                     ) {
                         IconButton(onClick = onDismiss) {
                             Icon(
-                                imageVector = Icons.Default.ArrowForward,
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(id = R.string.trash_back),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
@@ -124,10 +129,14 @@ fun TrashCustomerHistoryOverlay(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
-                            onClick = onRestoreFullAccount,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onRestoreFullAccount()
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                             shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.mizanPressScale()
                         ) {
                             Icon(
                                 imageVector = Icons.Default.RestoreFromTrash,
@@ -145,18 +154,25 @@ fun TrashCustomerHistoryOverlay(
                         }
 
                         IconButton(
-                            onClick = onDeleteFullAccountPermanently,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(errorColor.copy(alpha = 0.1f))
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onDeleteFullAccountPermanently()
+                            }
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteForever,
-                                contentDescription = stringResource(id = R.string.trash_delete_permanently),
-                                tint = errorColor,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(errorColor.copy(alpha = 0.1f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteForever,
+                                    contentDescription = stringResource(id = R.string.trash_delete_permanently),
+                                    tint = errorColor,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -196,6 +212,7 @@ fun TrashCustomerHistoryOverlay(
                                     text = "$formattedSum $curr",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                     color = chipText
                                 )
                             }
@@ -243,6 +260,7 @@ fun TrashCustomerHistoryOverlay(
                                     Text(
                                         text = tx.dateText,
                                         fontSize = 11.sp,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                     )
 
@@ -284,6 +302,7 @@ fun TrashCustomerHistoryOverlay(
                                             text = tx.displayAmountText,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                             color = txColor
                                         )
                                         Text(
@@ -298,24 +317,32 @@ fun TrashCustomerHistoryOverlay(
                                         Text(
                                             text = tx.equivalentAmountText,
                                             fontSize = 11.sp,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                             color = txColor.copy(alpha = 0.8f)
                                         )
                                     }
                                 }
 
                                 IconButton(
-                                    onClick = { onRestoreSingleTx(tx.id) },
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(primaryColor.copy(alpha = 0.12f))
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onRestoreSingleTx(tx.id)
+                                    }
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Restore,
-                                        contentDescription = stringResource(id = R.string.trash_action_restore_btn),
-                                        tint = primaryColor,
-                                        modifier = Modifier.size(18.dp)
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(primaryColor.copy(alpha = 0.12f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Restore,
+                                            contentDescription = stringResource(id = R.string.trash_action_restore_btn),
+                                            tint = primaryColor,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

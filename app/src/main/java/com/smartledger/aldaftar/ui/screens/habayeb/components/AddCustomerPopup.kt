@@ -172,7 +172,8 @@ fun AddCustomerPopup(
     }
 
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Card(

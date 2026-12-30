@@ -18,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.ui.theme.MizanTouchTarget
@@ -30,6 +33,7 @@ fun DrawerItem(
     label: String,
     onClick: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val accentColor = MaterialTheme.colorScheme.secondary
     val containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent
@@ -37,12 +41,16 @@ fun DrawerItem(
     val fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
 
     Surface(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         color = containerColor,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
+            .mizanPressScale()
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Row(
@@ -56,16 +64,16 @@ fun DrawerItem(
                     imageVector = icon,
                     contentDescription = null,
                     tint = primaryColor,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(22.dp)
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = label,
                     fontSize = 14.sp,
                     fontWeight = fontWeight,
                     color = textPrimary,
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -91,16 +99,21 @@ fun ContactIcon(
     onClick: () -> Unit,
     contentDescription: String? = null
 ) {
+    val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val backgroundLight = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
 
     Box(
         modifier = Modifier
             .size(MizanTouchTarget.minimum)
+            .mizanPressScale()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = true, radius = 22.dp),
-                onClick = onClick
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                }
             ),
         contentAlignment = Alignment.Center
     ) {

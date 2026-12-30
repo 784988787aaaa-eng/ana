@@ -28,6 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.CustomDateRangePickerContent
 import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.DateAndTimeSection
@@ -43,31 +44,20 @@ fun CustomDateTimePickerDialog(
     showTime: Boolean = true,
     title: String? = null
 ) {
-    var calendarState by remember { 
-        mutableStateOf(Calendar.getInstance().apply { timeInMillis = initialMillis }) 
+    var calendarState by remember {
+        mutableStateOf(Calendar.getInstance().apply { timeInMillis = initialMillis })
     }
 
     MizanAnimatedDialog(
         onDismissRequest = onDismiss
-    ) {
+    ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Surface(
-                shape = MizanDialogTokens.shape,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp,
-                modifier = Modifier
-                    .fillMaxWidth(0.92f)
-                    .widthIn(max = MizanDialogTokens.maxWidth)
-                    .padding(horizontal = 4.dp),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
+            MizanDialogCard(
+                maxWidth = MizanDialogTokens.maxWidth,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp, horizontal = 16.dp)
             ) {
                 Column(
-                    modifier = Modifier
-                        .padding(vertical = 16.dp, horizontal = 16.dp)
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -87,7 +77,7 @@ fun CustomDateTimePickerDialog(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     DialogActionButtons(
-                        onDismiss = onDismiss,
+                        onDismiss = dismissDialog,
                         onConfirm = { onDateTimeSelected(calendarState.timeInMillis) }
                     )
                 }

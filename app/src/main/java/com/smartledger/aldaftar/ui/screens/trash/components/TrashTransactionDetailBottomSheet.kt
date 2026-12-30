@@ -47,7 +47,11 @@ import com.smartledger.aldaftar.ui.theme.mizanColors
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.MizanBottomSheetDragHandle
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.data.local.entities.DeletedItemEntity
 import com.smartledger.aldaftar.ui.helper.getInitialColor
@@ -68,6 +72,7 @@ fun TrashTransactionDetailBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
 
+    val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
     val errorColor = MaterialTheme.colorScheme.error
     val isDark = MaterialTheme.isDark
@@ -85,16 +90,8 @@ fun TrashTransactionDetailBottomSheet(
         scrimColor = MaterialTheme.mizanColors.dialogScrim,
         containerColor = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = MizanDialogTokens.sheetTopRadius, topEnd = MizanDialogTokens.sheetTopRadius),
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 12.dp, bottom = 8.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
-            )
-        }
+        shape = MizanDialogTokens.sheetShape,
+        dragHandle = { MizanBottomSheetDragHandle() }
     ) {
         Column(
             modifier = Modifier
@@ -136,8 +133,7 @@ fun TrashTransactionDetailBottomSheet(
                 }
 
                 IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(44.dp)
+                    onClick = onDismiss
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -192,13 +188,15 @@ fun TrashTransactionDetailBottomSheet(
             ) {
                 Button(
                     onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onRestore()
                         onDismiss()
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
+                    shape = MizanDialogTokens.buttonShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = primaryColor
                     )
@@ -217,11 +215,15 @@ fun TrashTransactionDetailBottomSheet(
                 }
 
                 OutlinedButton(
-                    onClick = { onPermanentDelete() },
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onPermanentDelete()
+                    },
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
+                    shape = MizanDialogTokens.buttonShape,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = errorColor
                     ),

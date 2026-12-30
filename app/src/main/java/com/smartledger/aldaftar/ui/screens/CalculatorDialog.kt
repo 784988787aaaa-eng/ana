@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,8 +54,10 @@ import com.smartledger.aldaftar.domain.evaluateSimpleExpression
 import com.smartledger.aldaftar.domain.model.FinancialPolicy
 import com.smartledger.aldaftar.presentation.formatters.WesternDigits
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
+import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.theme.mizanColors
 import java.math.BigDecimal
 
@@ -173,7 +176,11 @@ fun CalculatorDialog(
         else -> brandPrimary
     }
 
-    val containerBg = MaterialTheme.colorScheme.surface
+    val containerBg = if (MaterialTheme.isDark) {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
     val displayBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
     val displayBorder = accentColor.copy(alpha = 0.35f)
 
@@ -292,6 +299,7 @@ fun CalculatorDialog(
                                         lineHeight = displayFontSize * 1.25f,
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = CairoFontFamily,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                         color = if (rawExpression.isEmpty()) {
                                             mizanColors.contentTertiary
                                         } else {
@@ -328,6 +336,7 @@ fun CalculatorDialog(
                                                 color = accentColor,
                                                 fontWeight = FontWeight.Bold,
                                                 fontFamily = CairoFontFamily,
+                                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -454,7 +463,9 @@ fun CalcButton(
             onClick()
         },
         enabled = enabled,
-        modifier = modifier.height(50.dp),
+        modifier = modifier
+            .height(50.dp)
+            .mizanPressScale(),
         shape = MizanDialogTokens.buttonShape,
         color = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.45f),
         border = BorderStroke(1.dp, if (enabled) borderColor else borderColor.copy(alpha = 0.3f)),

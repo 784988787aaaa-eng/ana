@@ -19,10 +19,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -33,10 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
@@ -75,8 +80,14 @@ fun MizanSelectionBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.Close, stringResource(R.string.common_cancel), Modifier.size(19.dp))
+            val haptic = LocalHapticFeedback.current
+            IconButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onDismiss()
+                }
+            ) {
+                Icon(Icons.Default.Close, stringResource(R.string.common_cancel), Modifier.size(20.dp))
             }
 
             Text(
@@ -84,6 +95,9 @@ fun MizanSelectionBar(
                 modifier = Modifier.weight(1f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -91,8 +105,13 @@ fun MizanSelectionBar(
 
             if (onToggleAll != null && totalCount > 0) {
                 OutlinedButton(
-                    onClick = onToggleAll,
-                    modifier = Modifier.height(38.dp),
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleAll()
+                    },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .height(40.dp),
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     contentPadding = PaddingValues(horizontal = 10.dp)
@@ -106,15 +125,19 @@ fun MizanSelectionBar(
                     Text(
                         text = stringResource(if (allSelected) R.string.habayeb_all_selected else R.string.habayeb_select_all),
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
             if (onDelete != null && selectedCount > 0) {
                 IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.size(40.dp)
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onDelete()
+                    }
                 ) {
                     Icon(
                         Icons.Default.Delete,
@@ -140,12 +163,13 @@ fun MizanDeleteConfirmationDialog(
     confirmColor: Color = MaterialTheme.colorScheme.error,
     confirmIcon: ImageVector? = Icons.Default.Delete
 ) {
-    var isConfirmed by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    var isConfirmed by remember { mutableStateOf(false) }
 
     MizanAnimatedDialog(onDismissRequest = onDismiss) { dismiss ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
         ) {
             MizanDialogHeader(
                 title = title,
@@ -170,6 +194,7 @@ fun MizanDeleteConfirmationDialog(
                 onConfirm = {
                     if (!isConfirmed) {
                         isConfirmed = true
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onConfirm()
                         dismiss()
                     }

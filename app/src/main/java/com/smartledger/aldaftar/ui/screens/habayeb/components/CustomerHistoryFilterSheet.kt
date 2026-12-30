@@ -14,11 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.MizanBottomSheetDragHandle
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.DateTimeArabicHelper
 import com.smartledger.aldaftar.ui.screens.habayeb.components.datetime.RangeTab
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
@@ -42,6 +47,7 @@ fun CustomerHistoryFilterSheet(
     onDismissRequest: () -> Unit,
     onResetFilters: () -> Unit = {}
 ) {
+    val haptic = LocalHapticFeedback.current
     var showRangePicker by remember { mutableStateOf(false) }
     var selectedRangeTab by remember { mutableStateOf(RangeTab.START) }
 
@@ -118,7 +124,8 @@ fun CustomerHistoryFilterSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         scrimColor = MaterialTheme.mizanColors.dialogScrim,
         tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = MizanDialogTokens.sheetTopRadius, topEnd = MizanDialogTokens.sheetTopRadius),
+        shape = MizanDialogTokens.sheetShape,
+        dragHandle = { MizanBottomSheetDragHandle() },
         containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
     ) {
         Column(
@@ -157,20 +164,30 @@ fun CustomerHistoryFilterSheet(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .defaultMinSize(minHeight = 36.dp)
+                            .minimumInteractiveComponentSize()
+                            .defaultMinSize(minHeight = 40.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(chipBg)
                             .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onDateFilterModeChange(mode)
                                 if (mode == 3 && customStartDate == null) {
                                     selectedRangeTab = RangeTab.START
                                     showRangePicker = true
                                 }
                             }
-                            .padding(vertical = 6.dp),
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = CairoFontFamily, color = chipText)
+                        Text(
+                            text = label,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = CairoFontFamily,
+                            color = chipText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -314,18 +331,31 @@ fun CustomerHistoryFilterSheet(
             ) {
                 typeModes.forEach { (mode, label) ->
                     val isSelected = typeFilterMode == mode
-                    val chipBg = if (isSelected) activeThemeColor else MaterialTheme.colorScheme.outlineVariant
+                    val chipBg = if (isSelected) activeThemeColor else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     val chipText = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .minimumInteractiveComponentSize()
+                            .defaultMinSize(minHeight = 40.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(chipBg)
-                            .clickable { onTypeFilterModeChange(mode) }
-                            .padding(vertical = 8.dp),
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onTypeFilterModeChange(mode)
+                            }
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = label, fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = CairoFontFamily, color = chipText)
+                        Text(
+                            text = label,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = CairoFontFamily,
+                            color = chipText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -337,10 +367,14 @@ fun CustomerHistoryFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(
-                    onClick = onResetFilters,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onResetFilters()
+                    },
                     modifier = Modifier
                         .weight(1f)
-                        .height(MizanDialogTokens.buttonHeight),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     shape = MizanDialogTokens.buttonShape
                 ) {
                     Text(
@@ -351,10 +385,14 @@ fun CustomerHistoryFilterSheet(
                     )
                 }
                 Button(
-                    onClick = onDismissRequest,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onDismissRequest()
+                    },
                     modifier = Modifier
                         .weight(1f)
-                        .height(MizanDialogTokens.buttonHeight),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     colors = ButtonDefaults.buttonColors(containerColor = activeThemeColor),
                     shape = MizanDialogTokens.buttonShape
                 ) {

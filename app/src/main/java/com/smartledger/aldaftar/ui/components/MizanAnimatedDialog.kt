@@ -55,12 +55,15 @@ import kotlinx.coroutines.launch
 fun MizanAnimatedDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissOnClickOutside: Boolean = true,
     properties: DialogProperties = DialogProperties(
         usePlatformDefaultWidth = false,
-        decorFitsSystemWindows = false
+        decorFitsSystemWindows = false,
+        dismissOnClickOutside = dismissOnClickOutside
     ),
     content: @Composable (dismissWithAnimation: () -> Unit) -> Unit
 ) {
+    val allowOutsideDismiss = dismissOnClickOutside && properties.dismissOnClickOutside
     var isVisible by remember { mutableStateOf(false) }
     var isDismissing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -111,7 +114,9 @@ fun MizanAnimatedDialog(
         }
 
         BackHandler(enabled = true) {
-            dismissWithAnimation()
+            if (properties.dismissOnBackPress) {
+                dismissWithAnimation()
+            }
         }
 
         // Full-screen root owns the edge-to-edge dim scrim (including behind status/nav/IME bars).
@@ -139,7 +144,7 @@ fun MizanAnimatedDialog(
                         .fillMaxSize()
                         .background(scrimColor)
                         .then(
-                            if (properties.dismissOnClickOutside) {
+                            if (allowOutsideDismiss) {
                                 Modifier.clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
@@ -167,7 +172,7 @@ fun MizanAnimatedDialog(
                             easing = FastOutSlowInEasing
                         )
                     ) + scaleIn(
-                        initialScale = 0.97f,
+                        initialScale = MizanDialogTokens.enterScale,
                         animationSpec = tween(
                             durationMillis = MizanDialogTokens.scaleEnterDuration,
                             easing = FastOutSlowInEasing
@@ -179,7 +184,7 @@ fun MizanAnimatedDialog(
                             easing = FastOutLinearInEasing
                         )
                     ) + scaleOut(
-                        targetScale = 0.97f,
+                        targetScale = MizanDialogTokens.exitScale,
                         animationSpec = tween(
                             durationMillis = MizanDialogTokens.exitDuration,
                             easing = FastOutLinearInEasing

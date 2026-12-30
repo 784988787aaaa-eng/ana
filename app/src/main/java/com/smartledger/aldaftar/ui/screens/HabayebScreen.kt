@@ -19,8 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.smartledger.aldaftar.ui.components.MizanSnackbarHost
+import com.smartledger.aldaftar.ui.theme.MizanAnimationTokens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -445,8 +446,20 @@ fun HabayebScreen(
 
             AnimatedVisibility(
                 visible = activeCustomerForHistory != null,
-                enter = slideInHorizontally(initialOffsetX = { -it / 4 }, animationSpec = tween(160, easing = FastOutSlowInEasing)) + fadeIn(animationSpec = tween(140)),
-                exit = slideOutHorizontally(targetOffsetX = { -it / 4 }, animationSpec = tween(140, easing = FastOutSlowInEasing)) + fadeOut(animationSpec = tween(120)),
+                enter = slideInHorizontally(
+                    initialOffsetX = { -it / 4 },
+                    animationSpec = tween(
+                        durationMillis = MizanAnimationTokens.DURATION_STANDARD,
+                        easing = MizanAnimationTokens.emphasizedDecelerate
+                    )
+                ) + fadeIn(animationSpec = tween(MizanAnimationTokens.DURATION_CROSSFADE)),
+                exit = slideOutHorizontally(
+                    targetOffsetX = { -it / 4 },
+                    animationSpec = tween(
+                        durationMillis = MizanAnimationTokens.DURATION_DIALOG_EXIT,
+                        easing = MizanAnimationTokens.emphasizedAccelerate
+                    )
+                ) + fadeOut(animationSpec = tween(MizanAnimationTokens.DURATION_FAST)),
                 modifier = Modifier.zIndex(10f)
             ) {
                 stableCustomer?.let { customer ->
@@ -490,7 +503,7 @@ fun HabayebScreen(
                 }
             )
 
-            SnackbarHost(
+            MizanSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)
             )

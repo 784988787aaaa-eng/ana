@@ -67,11 +67,15 @@ import com.smartledger.aldaftar.ui.screens.habayeb.utils.ExchangeRateHelper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.smartledger.aldaftar.ui.components.ConfigureDialogImeWindow
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.components.MizanDialogInnerCard
 import com.smartledger.aldaftar.ui.components.RequestFocusAndShowKeyboard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.ui.theme.mizanColors
@@ -175,6 +179,7 @@ fun ExchangeRateSetupContent(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val haptic = LocalHapticFeedback.current
     val mizanColors = MaterialTheme.mizanColors
 
     RequestFocusAndShowKeyboard(
@@ -208,7 +213,7 @@ fun ExchangeRateSetupContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(36.dp)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surface)
                         .border(
@@ -310,8 +315,10 @@ fun ExchangeRateSetupContent(
                     }
 
                     IconButton(
-                        onClick = { toggleDirection() },
-                        modifier = Modifier.size(36.dp)
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            toggleDirection()
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Sync,
@@ -326,13 +333,16 @@ fun ExchangeRateSetupContent(
             // Compact Confirmation Check Card
             Surface(
                 onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     isChecked = !isChecked
                     if (isChecked) {
                         showUncheckedError = false
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = if (isChecked) activeThemeColor.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                 border = BorderStroke(
                     width = 1.dp,
@@ -398,11 +408,15 @@ fun ExchangeRateSetupContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(10.dp),
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onDismiss()
+                    },
+                    shape = MizanDialogTokens.buttonShape,
                     modifier = Modifier
                         .weight(1f)
-                        .height(36.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     contentPadding = PaddingValues(0.dp)
                 ) {
                     Text(
@@ -423,6 +437,7 @@ fun ExchangeRateSetupContent(
                             showUncheckedError = true
                             Toast.makeText(context, confirmRateFirstToastStr, Toast.LENGTH_SHORT).show()
                         } else {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             val effectiveRate = if (displayBase == selectedCurrency && displayTarget == rateTargetCurrency) {
                                 com.smartledger.aldaftar.domain.model.FinancialPolicy.normalizeRate(rateBD)
                             } else {
@@ -433,11 +448,12 @@ fun ExchangeRateSetupContent(
                             onConfirm(effectiveRate)
                         }
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MizanDialogTokens.buttonShape,
                     colors = ButtonDefaults.buttonColors(containerColor = statusColor),
                     modifier = Modifier
                         .weight(1.2f)
-                        .height(36.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     contentPadding = PaddingValues(0.dp)
                 ) {
                     Text(
@@ -463,7 +479,8 @@ fun ExchangeRateSetupDialog(
     onConfirm: (BigDecimal) -> Unit
 ) {
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth
@@ -503,18 +520,22 @@ fun ExchangeRateSetupDialog(
                 }
 
                 IconButton(
-                    onClick = dismissDialog,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    onClick = dismissDialog
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.desc_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.desc_close),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 

@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -13,8 +15,8 @@ import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
-import com.smartledger.aldaftar.ui.theme.BrandPrimary
-import com.smartledger.aldaftar.ui.theme.DebtRed
+import com.smartledger.aldaftar.ui.components.mizanPressScale
+import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 
 @Composable
@@ -22,8 +24,10 @@ fun ResetTrapDialog(
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismiss ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth
@@ -34,9 +38,10 @@ fun ResetTrapDialog(
             ) {
                 Text(
                     text = stringResource(R.string.settings_trap_dialog_title),
-                    color = DebtRed,
+                    color = MaterialTheme.colorScheme.error,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
+                    fontFamily = CairoFontFamily,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -46,40 +51,50 @@ fun ResetTrapDialog(
                 Text(
                     text = stringResource(R.string.settings_trap_dialog_desc),
                     fontSize = 13.sp,
+                    fontFamily = CairoFontFamily,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Button(
                     onClick = dismiss,
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = MizanDialogTokens.buttonShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale()
                 ) {
                     Text(
                         text = stringResource(R.string.settings_trap_dialog_cancel),
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
+                        fontFamily = CairoFontFamily,
                         fontSize = 14.sp
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 TextButton(
-                    onClick = onConfirmDelete,
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onConfirmDelete()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
+                        .mizanPressScale()
                 ) {
                     Text(
                         text = stringResource(R.string.settings_trap_dialog_confirm),
-                        color = MaterialTheme.colorScheme.outline,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Light,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontFamily = CairoFontFamily,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
                     )
                 }

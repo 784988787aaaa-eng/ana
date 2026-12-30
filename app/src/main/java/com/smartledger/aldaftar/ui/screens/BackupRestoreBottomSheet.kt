@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -56,11 +57,14 @@ import com.smartledger.aldaftar.data.local.entities.AppSettings
 import com.smartledger.aldaftar.domain.model.CloudBackupFile
 import com.smartledger.aldaftar.presentation.formatters.WesternDigits
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.MizanBottomSheetDragHandle
 import com.smartledger.aldaftar.ui.components.MizanDialogActions
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.components.MizanDialogHeader
 import com.smartledger.aldaftar.ui.components.MizanSelectionBar
+import com.smartledger.aldaftar.ui.components.MizanSnackbarHost
 import com.smartledger.aldaftar.ui.components.RequestFocusAndShowKeyboard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.helper.VibrationHelper
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
@@ -247,17 +251,8 @@ fun BackupRestoreBottomSheet(
             scrimColor = MaterialTheme.mizanColors.dialogScrim,
             tonalElevation = 0.dp,
             containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            dragHandle = {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 10.dp, bottom = 6.dp)
-                        .width(42.dp)
-                        .height(4.5.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                )
-            }
+            shape = MizanDialogTokens.sheetShape,
+            dragHandle = { MizanBottomSheetDragHandle() }
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 Column(
@@ -380,7 +375,7 @@ fun BackupRestoreBottomSheet(
                     }
                 }
 
-                SnackbarHost(
+                MizanSnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -642,7 +637,8 @@ private fun CloudSyncCard(
                     enabled = !busy,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
@@ -662,7 +658,7 @@ private fun CloudSyncCard(
                         onClick = onManualToggle,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(34.dp),
+                            .defaultMinSize(minHeight = 48.dp),
                         contentPadding = PaddingValues(0.dp)
                     ) {
                         Text(
@@ -734,8 +730,7 @@ private fun CloudSyncCard(
                         // Disconnect Icon Button
                         IconButton(
                             onClick = onDisconnect,
-                            enabled = !busy,
-                            modifier = Modifier.size(34.dp)
+                            enabled = !busy
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ExitToApp,
@@ -758,7 +753,8 @@ private fun CloudSyncCard(
                         enabled = !busy,
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale(),
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -786,7 +782,8 @@ private fun CloudSyncCard(
                         enabled = !busy,
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .height(MizanDialogTokens.buttonHeight)
+                            .mizanPressScale(),
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                     ) {
@@ -860,9 +857,9 @@ private fun CloudSyncCard(
                         }
 
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -937,7 +934,8 @@ private fun LocalBackupCard(
                     enabled = !busy,
                     modifier = Modifier
                         .weight(1f)
-                        .height(44.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                 ) {
@@ -964,7 +962,8 @@ private fun LocalBackupCard(
                     enabled = !busy,
                     modifier = Modifier
                         .weight(1f)
-                        .height(44.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
@@ -1054,7 +1053,10 @@ private fun SensitiveResetCard(
             OutlinedButton(
                 onClick = onClick,
                 enabled = !busy,
-                modifier = Modifier.height(34.dp),
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .height(40.dp)
+                    .mizanPressScale(),
                 shape = RoundedCornerShape(10.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -1228,7 +1230,8 @@ private fun ManualConnectionCard(busy: Boolean, onConnect: () -> Unit) {
                 enabled = !busy,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(38.dp),
+                    .height(MizanDialogTokens.buttonHeight)
+                    .mizanPressScale(),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
@@ -1273,7 +1276,8 @@ private fun CloudArchiveBottomSheet(
         scrimColor = MaterialTheme.mizanColors.dialogScrim,
         tonalElevation = 0.dp,
         containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+        shape = MizanDialogTokens.sheetShape,
+        dragHandle = { MizanBottomSheetDragHandle() }
     ) {
         Column(
             modifier = Modifier
@@ -1326,6 +1330,7 @@ private fun CloudArchiveBottomSheet(
                 } else {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(bottom = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 420.dp)
@@ -1379,7 +1384,8 @@ private fun CloudArchiveBottomSheet(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     shape = RoundedCornerShape(14.dp)
                 ) {
@@ -1540,8 +1546,7 @@ private fun ArchiveHeader(onDismiss: () -> Unit) {
             )
         }
         IconButton(
-            onClick = onDismiss,
-            modifier = Modifier.size(36.dp)
+            onClick = onDismiss
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
@@ -1587,27 +1592,27 @@ private fun ArchiveSubBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onToggleSearch, modifier = Modifier.size(38.dp)) {
+            IconButton(onClick = onToggleSearch) {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = stringResource(R.string.trash_search),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-            IconButton(onClick = onToggleSelection, modifier = Modifier.size(38.dp)) {
+            IconButton(onClick = onToggleSelection) {
                 Icon(
                     imageVector = if (selectionMode) Icons.Default.CheckCircle else Icons.Default.Checklist,
                     contentDescription = stringResource(R.string.context_menu_multi_select),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = if (selectionMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onRefresh, modifier = Modifier.size(38.dp)) {
+            IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = stringResource(R.string.history_btn_refresh),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -1622,18 +1627,18 @@ private fun SearchHeader(search: String, onSearchChange: (String) -> Unit, onClo
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
+        IconButton(onClick = onClose) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.backup_search_close),
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         BasicTextField(
@@ -1668,7 +1673,7 @@ private fun SearchHeader(search: String, onSearchChange: (String) -> Unit, onClo
         RequestFocusAndShowKeyboard(focusRequester = searchFocusRequester, autoShow = true)
 
         if (search.isNotBlank()) {
-            IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = { onSearchChange("") }) {
                 Icon(
                     imageVector = Icons.Default.Clear,
                     contentDescription = stringResource(R.string.backup_search_clear),
@@ -1788,7 +1793,10 @@ private fun CloudBackupRow(
                                 VibrationHelper.triggerClickVibration(context)
                                 onRestore()
                             },
-                            modifier = Modifier.height(32.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .height(36.dp)
+                                .mizanPressScale(),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                         ) {
@@ -1807,13 +1815,12 @@ private fun CloudBackupRow(
                             onClick = {
                                 VibrationHelper.triggerClickVibration(context)
                                 onDelete()
-                            },
-                            modifier = Modifier.size(32.dp)
+                            }
                         ) {
                             Icon(
                                 Icons.Default.DeleteOutline,
                                 contentDescription = stringResource(R.string.backup_btn_delete_confirm),
-                                modifier = Modifier.size(17.dp),
+                                modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                             )
                         }
@@ -1866,7 +1873,9 @@ private fun EmptyCloudState(onConnect: () -> Unit) {
             onClick = onConnect,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.height(44.dp)
+            modifier = Modifier
+                .height(MizanDialogTokens.buttonHeight)
+                .mizanPressScale()
         ) {
             Icon(Icons.Default.Link, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))

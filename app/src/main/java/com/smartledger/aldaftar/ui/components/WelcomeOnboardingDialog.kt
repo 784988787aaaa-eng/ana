@@ -30,7 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +45,8 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.theme.mizanColors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val LABEL_ONBOARDING_SCALE = "onboarding_scale"
 private const val LABEL_ONBOARDING_ALPHA = "onboarding_alpha"
@@ -54,32 +57,52 @@ private const val LABEL_BUTTON_SCALE = "button_scale"
 fun WelcomeOnboardingDialog(
     onDismiss: () -> Unit
 ) {
-    var animationPlayed by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    var isVisible by remember { mutableStateOf(false) }
+    var isDismissing by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
-        animationPlayed = true
+        isVisible = true
     }
-    
+
+    val handleDismiss: () -> Unit = {
+        if (!isDismissing) {
+            isDismissing = true
+            isVisible = false
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            scope.launch {
+                delay(MizanDialogTokens.exitDuration.toLong())
+                onDismiss()
+            }
+        }
+    }
+
     val animatedScale by animateFloatAsState(
-        targetValue = if (animationPlayed) 1f else 0.88f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
+        targetValue = if (isVisible) 1f else MizanDialogTokens.enterScale,
+        animationSpec = if (isVisible) {
+            tween(durationMillis = 280, easing = FastOutSlowInEasing)
+        } else {
+            tween(durationMillis = MizanDialogTokens.exitDuration, easing = FastOutLinearInEasing)
+        },
         label = LABEL_ONBOARDING_SCALE
     )
-    
+
     val animatedAlpha by animateFloatAsState(
-        targetValue = if (animationPlayed) 1f else 0f,
-        animationSpec = tween(durationMillis = 400, easing = LinearOutSlowInEasing),
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (isVisible) 260 else MizanDialogTokens.exitDuration,
+            easing = if (isVisible) LinearOutSlowInEasing else FastOutLinearInEasing
+        ),
         label = LABEL_ONBOARDING_ALPHA
     )
 
     val infiniteTransition = rememberInfiniteTransition(label = LABEL_PULSE)
     val buttonScale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.025f,
+        targetValue = 1.02f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
+            animation = tween(1300, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = LABEL_BUTTON_SCALE
@@ -87,12 +110,6 @@ fun WelcomeOnboardingDialog(
 
     val isDark = MaterialTheme.isDark
     val cardBg = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp
-    val isShortScreen = screenHeightDp in 1..640
-    val logoTitleGap = if (isShortScreen) 10.dp else 12.dp
-    val brandSloganGap = if (isShortScreen) 14.dp else 18.dp
-    val featuresButtonGap = if (isShortScreen) 12.dp else 20.dp
-    val buttonHeight = maxOf(48.dp, if (isShortScreen) 50.dp else 54.dp)
     val itemBg = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     val itemBorder = if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f) else MaterialTheme.colorScheme.outlineVariant
     val primaryColor = MaterialTheme.colorScheme.primary
@@ -114,13 +131,19 @@ fun WelcomeOnboardingDialog(
             onDispose { }
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(scrimColor)
+                .background(scrimColor.copy(alpha = scrimColor.alpha * animatedAlpha))
                 .windowInsetsPadding(WindowInsets.safeDrawing),
             contentAlignment = Alignment.Center
         ) {
+            val isShortScreen = maxHeight < 640.dp
+            val logoTitleGap = if (isShortScreen) 10.dp else 12.dp
+            val brandSloganGap = if (isShortScreen) 14.dp else 18.dp
+            val featuresButtonGap = if (isShortScreen) 12.dp else 20.dp
+            val buttonHeight = if (isShortScreen) 50.dp else 54.dp
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
@@ -258,22 +281,24 @@ fun WelcomeOnboardingDialog(
                 Spacer(modifier = Modifier.height(featuresButtonGap))
 
                 Button(
-                    onClick = onDismiss,
+                    onClick = handleDismiss,
+                    enabled = !isDismissing,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent
                     ),
                     contentPadding = PaddingValues(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(buttonHeight)
+                        .mizanPressScale(enabled = !isDismissing)
                         .graphicsLayer {
                             scaleX = buttonScale
                             scaleY = buttonScale
                         }
                         .shadow(
                             elevation = 8.dp,
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(16.dp),
                             spotColor = primaryColor
                         )
                 ) {
@@ -287,7 +312,7 @@ fun WelcomeOnboardingDialog(
                                         primaryColor.copy(alpha = 0.8f)
                                     )
                                 ),
-                                shape = RoundedCornerShape(18.dp)
+                                shape = RoundedCornerShape(16.dp)
                             ),
                         contentAlignment = Alignment.Center
                     ) {

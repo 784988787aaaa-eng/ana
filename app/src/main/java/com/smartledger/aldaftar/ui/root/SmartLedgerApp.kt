@@ -1,6 +1,11 @@
 package com.smartledger.aldaftar.ui.root
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +28,7 @@ import com.smartledger.aldaftar.ui.components.WelcomeOnboardingDialog
 import com.smartledger.aldaftar.ui.main.MainAppLayout
 import com.smartledger.aldaftar.ui.screens.AppLockScreen
 import com.smartledger.aldaftar.ui.theme.AppTheme
+import com.smartledger.aldaftar.ui.theme.MizanAnimationTokens
 import com.smartledger.aldaftar.ui.viewmodel.BackupSyncViewModel
 import com.smartledger.aldaftar.ui.viewmodel.FinanceViewModel
 import com.smartledger.aldaftar.ui.viewmodel.HabayebFinanceViewModel
@@ -113,43 +119,52 @@ fun SmartLedgerApp(
                 )
             }
 
-            when (rootStage) {
-                RootStage.LOADING -> {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {}
-                }
+            AnimatedContent(
+                targetState = rootStage,
+                transitionSpec = {
+                    fadeIn(tween(MizanAnimationTokens.DURATION_CROSSFADE)) togetherWith
+                        fadeOut(tween(MizanAnimationTokens.DURATION_DIALOG_EXIT))
+                },
+                label = "root_stage_transition"
+            ) { stage ->
+                when (stage) {
+                    RootStage.LOADING -> {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.background
+                        ) {}
+                    }
 
-                RootStage.LOCKED -> {
-                    AppLockScreen(
-                        viewModel = securityViewModel,
-                        initialSettings = settings,
-                        onUnlockSuccess = { isUnlocked = true },
-                        onUnlockBypassedAndDisabled = {
-                            securityViewModel.saveSettings(
-                                settings.copy(
-                                    isPasscodeEnabled = false,
-                                    passcodeHash = null,
-                                    recoveryPhraseHash = null
+                    RootStage.LOCKED -> {
+                        AppLockScreen(
+                            viewModel = securityViewModel,
+                            initialSettings = settings,
+                            onUnlockSuccess = { isUnlocked = true },
+                            onUnlockBypassedAndDisabled = {
+                                securityViewModel.saveSettings(
+                                    settings.copy(
+                                        isPasscodeEnabled = false,
+                                        passcodeHash = null,
+                                        recoveryPhraseHash = null
+                                    )
                                 )
-                            )
-                            isUnlocked = true
-                        }
-                    )
-                }
+                                isUnlocked = true
+                            }
+                        )
+                    }
 
-                RootStage.UNLOCKED -> {
-                    MainAppLayout(
-                        viewModel = financeViewModel,
-                        habayebViewModel = habayebViewModel,
-                        securityViewModel = securityViewModel,
-                        backupSyncViewModel = backupSyncViewModel,
-                        businessProfileViewModel = businessProfileViewModel,
-                        licenseViewModel = licenseViewModel,
-                        settings = settings,
-                        onExit = onExit
-                    )
+                    RootStage.UNLOCKED -> {
+                        MainAppLayout(
+                            viewModel = financeViewModel,
+                            habayebViewModel = habayebViewModel,
+                            securityViewModel = securityViewModel,
+                            backupSyncViewModel = backupSyncViewModel,
+                            businessProfileViewModel = businessProfileViewModel,
+                            licenseViewModel = licenseViewModel,
+                            settings = settings,
+                            onExit = onExit
+                        )
+                    }
                 }
             }
         }

@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -110,7 +111,8 @@ fun CurrencySettingsDialog(
     }
 
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth
@@ -273,18 +275,22 @@ private fun CompactDialogHeader(
         }
 
         IconButton(
-            onClick = onClose,
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            onClick = onClose
         ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.desc_close),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.desc_close),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }
@@ -352,8 +358,9 @@ private fun CompactPrimaryCurrencyCard(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(34.dp),
-                    shape = RoundedCornerShape(8.dp),
+                        .height(48.dp)
+                        .mizanPressScale(),
+                    shape = RoundedCornerShape(10.dp),
                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                     contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     border = BorderStroke(
@@ -460,7 +467,9 @@ private fun CompactExchangeRateCard(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onTargetCurrencyChange(symbol)
                             },
-                            modifier = Modifier.height(26.dp),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .mizanPressScale(),
                             shape = RoundedCornerShape(8.dp),
                             color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                             border = BorderStroke(
@@ -469,7 +478,7 @@ private fun CompactExchangeRateCard(
                             )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 8.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
@@ -496,15 +505,15 @@ private fun CompactExchangeRateCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surface)
                     .border(
                         width = if (isFocused) 1.5.dp else 1.dp,
                         color = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(10.dp)
                     )
-                    .padding(horizontal = 6.dp),
+                    .padding(start = 8.dp, end = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -592,14 +601,13 @@ private fun CompactExchangeRateCard(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onToggleDirection()
-                    },
-                    modifier = Modifier.size(24.dp)
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Sync,
                         contentDescription = stringResource(R.string.currency_desc_toggle_direction),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -639,15 +647,16 @@ private fun CompactActionButtons(
     ) {
         OutlinedButton(
             onClick = onCancel,
-            shape = RoundedCornerShape(10.dp),
+            shape = MizanDialogTokens.buttonShape,
             modifier = Modifier
                 .weight(1f)
-                .height(36.dp),
+                .height(MizanDialogTokens.buttonHeight)
+                .mizanPressScale(),
             contentPadding = PaddingValues(0.dp)
         ) {
             Text(
                 text = stringResource(R.string.currency_settings_dialog_cancel),
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -656,16 +665,17 @@ private fun CompactActionButtons(
 
         Button(
             onClick = onSave,
-            shape = RoundedCornerShape(10.dp),
+            shape = MizanDialogTokens.buttonShape,
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .weight(1.2f)
-                .height(36.dp),
+                .height(MizanDialogTokens.buttonHeight)
+                .mizanPressScale(),
             contentPadding = PaddingValues(0.dp)
         ) {
             Text(
                 text = stringResource(R.string.currency_settings_dialog_save),
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
                 color = MaterialTheme.colorScheme.onPrimary

@@ -26,9 +26,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -127,13 +129,17 @@ fun CustomerItemRow(
             ) {
                 Box(
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(
                             if (isSelected) activeThemeColor
                             else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                         )
-                        .clickable { onQuickAdd(customer) },
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onQuickAdd(customer)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
@@ -182,6 +188,7 @@ fun CustomerItemRow(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Normal,
                             color = textSecondaryColor,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis

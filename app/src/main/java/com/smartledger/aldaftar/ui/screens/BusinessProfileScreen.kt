@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +66,7 @@ import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogActions
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
 import com.smartledger.aldaftar.ui.components.MizanDialogHeader
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.helper.BusinessProfileImageHelper
 import com.smartledger.aldaftar.ui.screens.business.BusinessProfileInfoSection
 import com.smartledger.aldaftar.ui.screens.business.BusinessProfileLogoSection
@@ -154,7 +156,8 @@ fun BusinessProfileDialog(
     onDismiss: () -> Unit
 ) {
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         MizanDialogCard(
             maxWidth = MizanDialogTokens.compactMaxWidth,
@@ -394,6 +397,8 @@ private fun BusinessProfileForm(
                 confirmText = stringResource(id = R.string.biz_btn_save),
                 onConfirm = { handleSave() },
                 confirmIcon = Icons.Default.Check,
+                confirmEnabled = !uiState.isSaving,
+                isConfirmLoading = uiState.isSaving,
                 cancelText = stringResource(id = R.string.common_cancel),
                 onCancel = onClose,
                 extraActionText = stringResource(id = R.string.biz_btn_reset),
@@ -411,15 +416,17 @@ private fun BusinessProfileForm(
             ) {
                 androidx.compose.material3.OutlinedButton(
                     onClick = { handleReset() },
+                    enabled = !uiState.isSaving,
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale()
                         .testTag("biz_reset_button"),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = MizanDialogTokens.buttonShape
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -446,28 +453,37 @@ private fun BusinessProfileForm(
                     enabled = !uiState.isSaving,
                     modifier = Modifier
                         .weight(1.3f)
-                        .height(48.dp)
+                        .height(MizanDialogTokens.buttonHeight)
+                        .mizanPressScale()
                         .testTag("biz_save_button"),
                     colors = ButtonDefaults.buttonColors(containerColor = activeThemeColor),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = MizanDialogTokens.buttonShape
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                    if (uiState.isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (uiState.isSaving) "جاري الحفظ..." else stringResource(id = R.string.biz_btn_save),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = CairoFontFamily,
-                            textAlign = TextAlign.Center
-                        )
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(id = R.string.biz_btn_save),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = CairoFontFamily,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }

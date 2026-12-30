@@ -176,6 +176,7 @@ object MizanTypographyTokens {
         fontSize = 26.sp,
         lineHeight = 34.sp,
         letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
         platformStyle = ArabicPlatformTextStyle,
         lineHeightStyle = ArabicLineHeightStyle
     )
@@ -186,6 +187,7 @@ object MizanTypographyTokens {
         fontSize = 18.sp,
         lineHeight = 26.sp,
         letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
         platformStyle = ArabicPlatformTextStyle,
         lineHeightStyle = ArabicLineHeightStyle
     )
@@ -246,6 +248,7 @@ object MizanTypographyTokens {
         fontSize = 11.sp,
         lineHeight = 15.sp,
         letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
         platformStyle = ArabicPlatformTextStyle,
         lineHeightStyle = ArabicLineHeightStyle
     )

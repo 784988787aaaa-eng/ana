@@ -31,13 +31,14 @@ import com.smartledger.aldaftar.data.serialization.CsvReportGenerator
 import com.smartledger.aldaftar.data.serialization.pdf.PdfAction
 import com.smartledger.aldaftar.domain.communication.CustomerCommunicationConfig
 import com.smartledger.aldaftar.domain.communication.CustomerPhoneHelper
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.smartledger.aldaftar.ui.components.MizanBottomSheetDragHandle
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.helper.formatCurrency
 import com.smartledger.aldaftar.ui.screens.habayeb.utils.CustomerShareHelper
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
-import com.smartledger.aldaftar.ui.theme.CreditContainerLight
-import com.smartledger.aldaftar.ui.theme.CreditGreen
-import com.smartledger.aldaftar.ui.theme.DebtContainerLight
-import com.smartledger.aldaftar.ui.theme.DebtRed
+import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.ui.theme.WhatsAppGreen
 import com.smartledger.aldaftar.ui.theme.isDark
 import com.smartledger.aldaftar.ui.theme.mizanColors
@@ -64,16 +65,19 @@ fun CustomerHistoryShareBottomSheet(
     if (!showShareSheet) return
 
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val mizanColors = MaterialTheme.mizanColors
     val isPhoneAvailable = activeCustomer.phone.isNotBlank()
     val scrollState = androidx.compose.foundation.rememberScrollState()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        scrimColor = MaterialTheme.mizanColors.dialogScrim,
+        scrimColor = mizanColors.dialogScrim,
         tonalElevation = 0.dp,
+        shape = MizanDialogTokens.sheetShape,
         containerColor = if (MaterialTheme.isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        dragHandle = { MizanBottomSheetDragHandle() }
     ) {
         Column(
             modifier = Modifier
@@ -155,8 +159,8 @@ fun CustomerHistoryShareBottomSheet(
                             else -> stringResource(id = R.string.habayeb_balanced)
                         }
                         val statusColor = when {
-                            netDebt.compareTo(java.math.BigDecimal.ZERO) > 0 -> DebtRed
-                            netDebt.compareTo(java.math.BigDecimal.ZERO) < 0 -> CreditGreen
+                            netDebt.compareTo(java.math.BigDecimal.ZERO) > 0 -> mizanColors.debt
+                            netDebt.compareTo(java.math.BigDecimal.ZERO) < 0 -> mizanColors.credit
                             else -> MaterialTheme.colorScheme.outline
                         }
 
@@ -201,36 +205,42 @@ fun CustomerHistoryShareBottomSheet(
 
             FileShareOptionRow(
                 icon = Icons.Default.PictureAsPdf,
-                iconTint = DebtRed,
-                iconBgColor = DebtRed.copy(alpha = 0.12f),
+                iconTint = mizanColors.debt,
+                iconBgColor = mizanColors.debt.copy(alpha = 0.12f),
                 title = stringResource(id = R.string.share_pdf_title),
                 description = stringResource(id = R.string.share_pdf_desc),
                 isPhoneAvailable = isPhoneAvailable,
                 onWhatsAppDirectClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onPdfAction(PdfAction.WHATSAPP_DIRECT)
                 },
                 onShareClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onPdfAction(PdfAction.SHARE)
                 },
                 onSaveClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onPdfAction(PdfAction.SAVE_LOCAL)
                 }
             )
 
             FileShareOptionRow(
                 icon = Icons.Default.GridOn,
-                iconTint = CreditGreen,
-                iconBgColor = CreditGreen.copy(alpha = 0.12f),
+                iconTint = mizanColors.credit,
+                iconBgColor = mizanColors.credit.copy(alpha = 0.12f),
                 title = stringResource(id = R.string.share_csv_title),
                 description = stringResource(id = R.string.share_csv_desc),
                 isPhoneAvailable = isPhoneAvailable,
                 onWhatsAppDirectClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onCsvAction(CsvReportGenerator.CsvAction.WHATSAPP_DIRECT)
                 },
                 onShareClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onCsvAction(CsvReportGenerator.CsvAction.SHARE)
                 },
                 onSaveClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onCsvAction(CsvReportGenerator.CsvAction.SAVE_LOCAL)
                 }
             )
@@ -253,12 +263,14 @@ fun CustomerHistoryShareBottomSheet(
             ) {
                 Button(
                     onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onDismissRequest()
                         CustomerShareHelper.triggerWhatsAppStatement(context, activeCustomer, netDebt, currencySymbol, allCustomerTxs, businessProfile.name)
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minHeight = 48.dp),
+                        .defaultMinSize(minHeight = 48.dp)
+                        .mizanPressScale(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = WhatsAppGreen,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -282,12 +294,14 @@ fun CustomerHistoryShareBottomSheet(
 
                 Button(
                     onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onDismissRequest()
                         CustomerShareHelper.triggerSmsStatement(context, activeCustomer, netDebt, currencySymbol, allCustomerTxs, businessProfile.name)
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .defaultMinSize(minHeight = 48.dp),
+                        .defaultMinSize(minHeight = 48.dp)
+                        .mizanPressScale(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -386,8 +400,7 @@ private fun FileShareOptionRow(
                         contentColor = WhatsAppGreen,
                         disabledContainerColor = Color.Transparent,
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    ),
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Chat,
@@ -401,8 +414,7 @@ private fun FileShareOptionRow(
                     colors = IconButtonDefaults.iconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                         contentColor = MaterialTheme.colorScheme.primary
-                    ),
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
@@ -416,8 +428,7 @@ private fun FileShareOptionRow(
                     colors = IconButtonDefaults.iconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                         contentColor = MaterialTheme.colorScheme.secondary
-                    ),
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Download,

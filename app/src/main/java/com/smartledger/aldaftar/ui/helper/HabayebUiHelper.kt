@@ -40,7 +40,8 @@ fun AutoScaleText(
     modifier: Modifier = Modifier,
     minFontSize: TextUnit = 11.sp,
     textAlign: TextAlign = TextAlign.Center,
-    maxLines: Int = 1
+    maxLines: Int = 1,
+    tabularNums: Boolean = true
 ) {
     val initialSize = remember(text, baseFontSize, minFontSize) {
         val estimated = when {
@@ -61,7 +62,8 @@ fun AutoScaleText(
             fontSize = fontSizeState,
             fontWeight = fontWeight,
             color = color,
-            textAlign = textAlign
+            textAlign = textAlign,
+            fontFeatureSettings = if (tabularNums) "tnum" else null
         )
     )
 

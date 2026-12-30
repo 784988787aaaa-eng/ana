@@ -16,13 +16,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDeleteConfirmationDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.data.local.entities.HabayebTransaction
 import com.smartledger.aldaftar.ui.screens.habayeb.utils.CurrencyConfig
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
+import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import java.math.BigDecimal
 
 @Composable
@@ -56,6 +60,7 @@ fun ExchangeRateModifyDialog(
 ) {
     if (!show || tx == null) return
 
+    val haptic = LocalHapticFeedback.current
     var showRateSetupOverlay by remember { mutableStateOf(false) }
     var setupOverlayCurrency by remember { mutableStateOf("") }
     var setupOverlayInitialRate by remember { mutableStateOf("") }
@@ -116,6 +121,7 @@ fun ExchangeRateModifyDialog(
                                 if (!tx.isRateCalculated) {
                                     Button(
                                         onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             val storedRate = getStoredRateForCurrency(txCurrency)
                                             if (hasStoredRateForCurrency(txCurrency)) {
                                                 onConfirmRateSetup(txCurrency, storedRate)
@@ -130,10 +136,11 @@ fun ExchangeRateModifyDialog(
                                             containerColor = MaterialTheme.colorScheme.tertiary,
                                             contentColor = MaterialTheme.colorScheme.onTertiary
                                         ),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = MizanDialogTokens.buttonShape,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(40.dp),
+                                            .height(MizanDialogTokens.buttonHeight)
+                                            .mizanPressScale(),
                                         contentPadding = PaddingValues(0.dp)
                                     ) {
                                         Text(
@@ -147,16 +154,18 @@ fun ExchangeRateModifyDialog(
                                 } else {
                                     Button(
                                         onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             onDeactivateExchange()
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = MaterialTheme.colorScheme.error,
                                             contentColor = MaterialTheme.colorScheme.onError
                                         ),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = MizanDialogTokens.buttonShape,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(40.dp),
+                                            .height(MizanDialogTokens.buttonHeight)
+                                            .mizanPressScale(),
                                         contentPadding = PaddingValues(0.dp)
                                     ) {
                                         Text(

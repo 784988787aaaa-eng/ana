@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteForever
@@ -43,7 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -89,6 +92,7 @@ fun TrashTopBarSection(
             if (searching) {
                 val searchFocusRequester = remember { FocusRequester() }
                 val focusManager = LocalFocusManager.current
+                val keyboardController = LocalSoftwareKeyboardController.current
                 RequestFocusAndShowKeyboard(focusRequester = searchFocusRequester, autoShow = true)
 
                 Row(
@@ -147,8 +151,7 @@ fun TrashTopBarSection(
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(
-                                    onClick = { onSearchQueryChange("") },
-                                    modifier = Modifier.size(36.dp)
+                                    onClick = { onSearchQueryChange("") }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
@@ -162,10 +165,11 @@ fun TrashTopBarSection(
                     )
                     IconButton(
                         onClick = {
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
                             onSearchToggle(false)
                             onSearchQueryChange("")
-                        },
-                        modifier = Modifier.size(36.dp)
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
@@ -176,6 +180,7 @@ fun TrashTopBarSection(
                     }
                 }
             } else {
+                val haptic = LocalHapticFeedback.current
                 if (isSelectionMode) {
                     MizanSelectionBar(
                         selectedCount = selectedCount,
@@ -185,9 +190,11 @@ fun TrashTopBarSection(
                         onDelete = if (selectedCount > 0) onDeleteSelectedPermanently else null,
                         leadingActions = {
                             IconButton(
-                                onClick = onRestoreSelected,
-                                enabled = selectedCount > 0,
-                                modifier = Modifier.size(40.dp)
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onRestoreSelected()
+                                },
+                                enabled = selectedCount > 0
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Restore,
@@ -208,11 +215,21 @@ fun TrashTopBarSection(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
-                                Icon(Icons.Default.ArrowForward, stringResource(id = R.string.trash_back), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+                            IconButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onBack()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(id = R.string.trash_back),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(22.dp)
+                                )
                             }
                             Text(
                                 text = stringResource(id = R.string.trash_title),
@@ -221,12 +238,22 @@ fun TrashTopBarSection(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             if (hasItems) {
-                                IconButton(onClick = { onSearchToggle(true) }, modifier = Modifier.size(38.dp)) {
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSearchToggle(true)
+                                    }
+                                ) {
                                     Icon(Icons.Default.Search, stringResource(id = R.string.trash_search), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                                 }
-                                IconButton(onClick = onRequestEmptyTrash, modifier = Modifier.size(38.dp)) {
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onRequestEmptyTrash()
+                                    }
+                                ) {
                                     Icon(Icons.Default.DeleteForever, stringResource(id = R.string.trash_empty_bin), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
                                 }
                             }

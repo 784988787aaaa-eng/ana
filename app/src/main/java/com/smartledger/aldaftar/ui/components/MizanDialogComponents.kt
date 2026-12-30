@@ -331,6 +331,7 @@ fun MizanDialogActions(
     onExtraAction: (() -> Unit)? = null,
     extraActionColor: Color = MaterialTheme.colorScheme.error
 ) {
+    val haptic = LocalHapticFeedback.current
     val finalContainerColor = if (confirmContainerColor != MaterialTheme.colorScheme.primary) confirmContainerColor else confirmColor
     Row(
         modifier = modifier
@@ -341,7 +342,10 @@ fun MizanDialogActions(
     ) {
         if (extraActionText != null && onExtraAction != null) {
             OutlinedButton(
-                onClick = onExtraAction,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onExtraAction()
+                },
                 shape = MizanDialogTokens.buttonShape,
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = extraActionColor
@@ -349,7 +353,8 @@ fun MizanDialogActions(
                 border = BorderStroke(1.dp, extraActionColor.copy(alpha = 0.4f)),
                 modifier = Modifier
                     .height(MizanDialogTokens.buttonHeight)
-                    .weight(1f),
+                    .weight(1f)
+                    .mizanPressScale(),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
             ) {
                 Text(
@@ -366,11 +371,15 @@ fun MizanDialogActions(
 
         if (onCancel != null) {
             OutlinedButton(
-                onClick = onCancel,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onCancel()
+                },
                 shape = MizanDialogTokens.buttonShape,
                 modifier = Modifier
                     .height(MizanDialogTokens.buttonHeight)
-                    .weight(1f),
+                    .weight(1f)
+                    .mizanPressScale(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
             ) {
                 Text(
@@ -381,13 +390,16 @@ fun MizanDialogActions(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
         Button(
-            onClick = onConfirm,
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onConfirm()
+            },
             enabled = confirmEnabled && !isConfirmLoading,
             shape = MizanDialogTokens.buttonShape,
             colors = ButtonDefaults.buttonColors(
@@ -397,7 +409,8 @@ fun MizanDialogActions(
             ),
             modifier = Modifier
                 .height(MizanDialogTokens.buttonHeight)
-                .weight(if (onCancel != null && extraActionText != null) 1.2f else if (onCancel != null || extraActionText != null) 1.25f else 1f),
+                .weight(if (onCancel != null && extraActionText != null) 1.2f else if (onCancel != null || extraActionText != null) 1.25f else 1f)
+                .mizanPressScale(enabled = confirmEnabled && !isConfirmLoading),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
         ) {
             if (isConfirmLoading) {
@@ -426,10 +439,33 @@ fun MizanDialogActions(
                         fontFamily = CairoFontFamily,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
+    }
+}
+
+/**
+ * Unified bottom sheet drag handle shared across all ModalBottomSheets.
+ */
+@Composable
+fun MizanBottomSheetDragHandle(
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp, bottom = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(40.dp)
+                .height(4.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+        )
     }
 }

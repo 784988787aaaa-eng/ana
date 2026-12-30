@@ -18,7 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.platform.contacts.StringUtils.toEnglishDigits
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.BrandPrimary
 import com.smartledger.aldaftar.ui.theme.BrandPrimaryLight
 import com.smartledger.aldaftar.ui.theme.BrandSecondary
@@ -142,6 +145,7 @@ fun PasscodeKeypadContent(
                     text = subtitleText,
                     fontFamily = CairoFontFamily,
                     fontSize = 13.sp,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                     color = subtitleColor,
                     fontWeight = if (isErrorOrLockout) FontWeight.Bold else FontWeight.Medium,
                     textAlign = TextAlign.Center
@@ -191,13 +195,10 @@ fun PasscodeKeypadContent(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = stringResource(id = R.string.lock_forgot_pin),
-                    fontFamily = CairoFontFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = BrandSecondary,
+                Box(
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .mizanPressScale()
                         .clip(RoundedCornerShape(50))
                         .background(BrandSecondary.copy(alpha = 0.12f))
                         .border(0.8.dp, BrandSecondary.copy(alpha = 0.30f), RoundedCornerShape(50))
@@ -205,10 +206,19 @@ fun PasscodeKeypadContent(
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onForgotClick()
                         }
-                        .padding(horizontal = 18.dp, vertical = 8.dp)
+                        .padding(horizontal = 20.dp, vertical = 10.dp)
                         .testTag("lock_forgot_pin_btn"),
-                    textAlign = TextAlign.Center
-                )
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.lock_forgot_pin),
+                        fontFamily = CairoFontFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = BrandSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }

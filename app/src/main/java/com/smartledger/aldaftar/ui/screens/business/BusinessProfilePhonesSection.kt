@@ -46,7 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +62,7 @@ import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.domain.business.BusinessPhoneFormatter
 import com.smartledger.aldaftar.domain.business.CountryCode
 import com.smartledger.aldaftar.presentation.formatters.WesternDigits
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.viewmodel.PhoneInputData
 
@@ -74,6 +77,7 @@ fun BusinessProfilePhonesSection(
     activeThemeColor: Color
 ) {
     val focusManager = LocalFocusManager.current
+    val haptic = LocalHapticFeedback.current
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -129,9 +133,14 @@ fun BusinessProfilePhonesSection(
 
                 if (phoneInputs.size < 3) {
                     TextButton(
-                        onClick = onAddPhone,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onAddPhone()
+                        },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 32.dp)
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .mizanPressScale()
                     ) {
                         Icon(
                             imageVector = Icons.Default.AddCircleOutline,
@@ -220,14 +229,16 @@ fun BusinessProfilePhonesSection(
                     // 3. Delete button for secondary numbers
                     if (index > 0) {
                         IconButton(
-                            onClick = { onRemovePhone(index) },
-                            modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp),
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onRemovePhone(index)
+                            },
                             colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = stringResource(id = R.string.biz_desc_delete_phone),
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }

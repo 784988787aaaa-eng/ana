@@ -1,15 +1,16 @@
 package com.smartledger.aldaftar.ui.screens.settings.components
 
 import android.graphics.Bitmap
-import com.smartledger.aldaftar.ui.components.MizanWindowDim
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,19 +20,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.BorderStroke
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
+import com.smartledger.aldaftar.ui.components.MizanDialogActions
+import com.smartledger.aldaftar.ui.components.MizanDialogCard
+import com.smartledger.aldaftar.ui.components.MizanDialogHeader
+import com.smartledger.aldaftar.ui.components.mizanPressScale
+import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
-import com.smartledger.aldaftar.ui.theme.isDark
 
 @Composable
 fun LogoCropDialog(
@@ -44,6 +49,7 @@ fun LogoCropDialog(
     onApply: (scale: Float, offsetX: Float, offsetY: Float) -> Unit
 ) {
     val density = LocalDensity.current.density
+    val haptic = LocalHapticFeedback.current
     val kPx = 200f * density
     val centerPx = kPx / 2f
 
@@ -59,37 +65,26 @@ fun LogoCropDialog(
     val x0 = (kPx - wDraw) / 2f
     val y0 = (kPx - hDraw) / 2f
 
-    val isDark = MaterialTheme.isDark
-    Dialog(onDismissRequest = onDismiss) {
-        MizanWindowDim()
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = MizanDialogTokens.maxWidth)
-                .padding(16.dp),
-            shape = MizanDialogTokens.shape,
-            colors = CardDefaults.cardColors(
-                containerColor = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
-            ),
-            border = BorderStroke(
-                1.dp,
-                if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.60f)
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.95f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+    MizanAnimatedDialog(
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
+    ) { dismissDialog ->
+        MizanDialogCard(
+            maxWidth = MizanDialogTokens.maxWidth,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(id = R.string.biz_crop_title),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+            MizanDialogHeader(
+                title = stringResource(id = R.string.biz_crop_title),
+                icon = Icons.Default.Crop,
+                iconTint = activeThemeColor,
+                onCloseClick = dismissDialog
+            )
 
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 Box(
                     modifier = Modifier
                         .size(200.dp)
@@ -125,7 +120,9 @@ fun LogoCropDialog(
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Row(
@@ -137,12 +134,15 @@ fun LogoCropDialog(
                             text = stringResource(R.string.biz_zoom_and_pan),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
+                            fontFamily = CairoFontFamily,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = String.format(java.util.Locale.ENGLISH, "%.1fx", scale),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
+                            fontFamily = CairoFontFamily,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = activeThemeColor
                         )
                     }
@@ -168,74 +168,96 @@ fun LogoCropDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Button(
-                        onClick = { onCropShapeChange(false) },
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCropShapeChange(false)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .mizanPressScale(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (!cropShapeIsCircle) activeThemeColor else MaterialTheme.colorScheme.outlineVariant,
+                            containerColor = if (!cropShapeIsCircle) activeThemeColor else MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = if (!cropShapeIsCircle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                     ) {
-                        Text(text = stringResource(id = R.string.biz_crop_square), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = { onCropShapeChange(true) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (cropShapeIsCircle) activeThemeColor else MaterialTheme.colorScheme.outlineVariant,
-                            contentColor = if (cropShapeIsCircle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text(text = stringResource(id = R.string.biz_crop_circle), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(id = R.string.biz_crop_square),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = CairoFontFamily
+                        )
                     }
 
                     Button(
                         onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onCropShapeChange(true)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .mizanPressScale(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (cropShapeIsCircle) activeThemeColor else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (cropShapeIsCircle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.biz_crop_circle),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = CairoFontFamily
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onRotate()
                             scale = 1f
                             offsetX = 0f
                             offsetY = 0f
                         },
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .mizanPressScale(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.outlineVariant,
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = stringResource(id = R.string.biz_rotate), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(id = R.string.biz_rotate),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = CairoFontFamily
+                        )
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(text = stringResource(id = R.string.biz_btn_cancel), fontSize = 13.sp)
-                    }
-
-                    Button(
-                        onClick = { onApply(scale, offsetX, offsetY) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = activeThemeColor)
-                    ) {
-                        Text(text = stringResource(id = R.string.biz_btn_apply), fontSize = 13.sp)
-                    }
-                }
+                MizanDialogActions(
+                    confirmText = stringResource(id = R.string.biz_btn_apply),
+                    onConfirm = { onApply(scale, offsetX, offsetY) },
+                    confirmIcon = Icons.Default.Check,
+                    confirmContainerColor = activeThemeColor,
+                    confirmContentColor = MaterialTheme.colorScheme.onPrimary,
+                    cancelText = stringResource(id = R.string.biz_btn_cancel),
+                    onCancel = dismissDialog
+                )
             }
         }
     }

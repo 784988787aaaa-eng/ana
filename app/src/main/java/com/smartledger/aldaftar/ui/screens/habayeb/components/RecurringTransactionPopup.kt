@@ -51,10 +51,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.smartledger.aldaftar.R
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDeleteConfirmationDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.data.local.entities.HabayebTransaction
 import com.smartledger.aldaftar.platform.contacts.FormatUtils
 import com.smartledger.aldaftar.domain.model.RecurringConfig
@@ -145,7 +148,8 @@ fun RecurringTransactionPopup(
     }
 
     MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             MizanDialogCard(
@@ -328,16 +332,21 @@ private fun RecurringActionsRow(
 ) {
     val showRecurringDeleteConfirmation = remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OutlinedButton(
-            onClick = onDismiss,
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onDismiss()
+            },
             modifier = Modifier
                 .weight(1f)
-                .height(MizanDialogTokens.buttonHeight),
+                .height(MizanDialogTokens.buttonHeight)
+                .mizanPressScale(),
             shape = MizanDialogTokens.buttonShape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
@@ -352,10 +361,14 @@ private fun RecurringActionsRow(
 
         if (existingConfig != null) {
             OutlinedButton(
-                onClick = { showRecurringDeleteConfirmation.value = true },
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    showRecurringDeleteConfirmation.value = true
+                },
                 modifier = Modifier
                     .weight(1.2f)
-                    .height(MizanDialogTokens.buttonHeight),
+                    .height(MizanDialogTokens.buttonHeight)
+                    .mizanPressScale(),
                 shape = MizanDialogTokens.buttonShape,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                 colors = ButtonDefaults.outlinedButtonColors(
@@ -414,13 +427,15 @@ private fun RecurringActionsRow(
                     rateContext = "FIXED_SNAPSHOT"
                 )
 
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 scope.launch { viewModel.saveRecurring(newConfig) }
                 Toast.makeText(context, context.getString(R.string.habayeb_recurring_toast_schedule_success), Toast.LENGTH_LONG).show()
                 onDismiss()
             },
             modifier = Modifier
                 .weight(1.5f)
-                .height(MizanDialogTokens.buttonHeight),
+                .height(MizanDialogTokens.buttonHeight)
+                .mizanPressScale(),
             colors = ButtonDefaults.buttonColors(containerColor = activeThemeColor),
             shape = MizanDialogTokens.buttonShape,
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)

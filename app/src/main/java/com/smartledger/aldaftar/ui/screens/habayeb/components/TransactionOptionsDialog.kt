@@ -60,8 +60,11 @@ import com.smartledger.aldaftar.domain.communication.CustomerCommunicationConfig
 import com.smartledger.aldaftar.domain.communication.CustomerPhoneHelper
 import com.smartledger.aldaftar.platform.contacts.FormatUtils
 import com.smartledger.aldaftar.domain.model.TransactionType
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.smartledger.aldaftar.ui.components.MizanAnimatedDialog
 import com.smartledger.aldaftar.ui.components.MizanDialogCard
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.screens.habayeb.utils.CurrencyConfig
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
@@ -119,8 +122,7 @@ fun TransactionOptionsDialog(
                     ) {
                         Box {
                             IconButton(
-                                onClick = { showShareMenu = true },
-                                modifier = Modifier.size(44.dp)
+                                onClick = { showShareMenu = true }
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Share,
@@ -241,8 +243,7 @@ fun TransactionOptionsDialog(
                         }
 
                         IconButton(
-                            onClick = dismissDialog,
-                            modifier = Modifier.size(36.dp)
+                            onClick = dismissDialog
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
@@ -390,13 +391,18 @@ fun ActionCircleItem(
     iconColor: Color,
     onClick: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .width(72.dp)
+            .mizanPressScale()
             .clickable(
-                onClick = onClick,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
             )

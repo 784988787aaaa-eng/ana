@@ -76,8 +76,10 @@ fun CustomerHistoryTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(
-            onClick = onDismiss,
-            modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+            onClick = {
+                keyboardController?.hide()
+                onDismiss()
+            }
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -91,10 +93,10 @@ fun CustomerHistoryTopBar(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
+                    .height(44.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.outlineVariant)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(start = 12.dp, end = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -141,8 +143,7 @@ fun CustomerHistoryTopBar(
                 )
                 if (txSearchQuery.isNotEmpty()) {
                     IconButton(
-                        onClick = { onSearchQueryChange("") },
-                        modifier = Modifier.size(28.dp)
+                        onClick = { onSearchQueryChange("") }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
@@ -154,8 +155,10 @@ fun CustomerHistoryTopBar(
                 }
             }
             IconButton(
-                onClick = onSearchClose,
-                modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                onClick = {
+                    keyboardController?.hide()
+                    onSearchClose()
+                }
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
@@ -218,8 +221,7 @@ fun CustomerHistoryTopBar(
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 IconButton(
-                    onClick = onFilterClick,
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    onClick = onFilterClick
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -240,8 +242,7 @@ fun CustomerHistoryTopBar(
                 }
 
                 IconButton(
-                    onClick = onSearchOpen,
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    onClick = onSearchOpen
                 ) {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -252,8 +253,7 @@ fun CustomerHistoryTopBar(
                 }
 
                 IconButton(
-                    onClick = onShareClick,
-                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    onClick = onShareClick
                 ) {
                     if (isPdfExporting) {
                         CircularProgressIndicator(
@@ -273,8 +273,7 @@ fun CustomerHistoryTopBar(
 
                 Box {
                     IconButton(
-                        onClick = { isMenuExpanded = true },
-                        modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                        onClick = { isMenuExpanded = true }
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,

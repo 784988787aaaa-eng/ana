@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +101,9 @@ fun TrashFilterToolbar(
                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                     }
                 ),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .height(36.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp),
@@ -212,7 +215,9 @@ fun TrashFilterToolbar(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .height(36.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp),
@@ -315,7 +320,9 @@ fun TrashFilterToolbar(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .height(36.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp),

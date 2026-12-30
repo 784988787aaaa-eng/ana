@@ -28,9 +28,9 @@ object MizanDialogTokens {
     val headerContentGap: Dp = MizanSpacing.lg
 
     val enterDuration: Int = MizanAnimationTokens.DURATION_DIALOG_ENTER
-    val scaleEnterDuration: Int = MizanAnimationTokens.DURATION_CROSSFADE
+    val scaleEnterDuration: Int = MizanAnimationTokens.DURATION_DIALOG_ENTER
     val exitDuration: Int = MizanAnimationTokens.DURATION_DIALOG_EXIT
-    const val enterScale: Float = 0.94f
+    const val enterScale: Float = 0.95f
     const val exitScale: Float = 0.96f
 
     val outerPadding: Dp = dialogHorizontal
@@ -43,11 +43,12 @@ object MizanDialogTokens {
     val buttonHeight: Dp = MizanTouchTarget.minimum
     val inputHeight: Dp = 50.dp
     val radius: Dp = dialogRadius
-    val sheetTopRadius: Dp = MizanRadii.xl
+    val sheetTopRadius: Dp = MizanRadii.xxl
     val inputRadius: Dp = actionRadius
     val buttonRadius: Dp = actionRadius
 
     val shape = RoundedCornerShape(dialogRadius)
+    val sheetShape = RoundedCornerShape(topStart = sheetTopRadius, topEnd = sheetTopRadius)
     val innerCardShape = RoundedCornerShape(innerCardRadius)
     val inputShape = RoundedCornerShape(inputRadius)
     val buttonShape = RoundedCornerShape(actionRadius)

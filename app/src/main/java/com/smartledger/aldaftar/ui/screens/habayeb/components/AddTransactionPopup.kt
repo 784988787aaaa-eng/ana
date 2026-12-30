@@ -39,6 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.focus.focusProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smartledger.aldaftar.R
+import com.smartledger.aldaftar.ui.components.mizanPressScale
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
 import com.smartledger.aldaftar.ui.theme.MizanDialogTokens
 import com.smartledger.aldaftar.data.local.entities.HabayebCustomer
@@ -186,7 +187,7 @@ fun AddTransactionPopup(
     val creditGreenColor = mizanColors.credit
 
     val scope = rememberCoroutineScope()
-    val executeSave = { finalActionType: String ->
+    val executeSave: (String, () -> Unit) -> Unit = { finalActionType, dismissAction ->
         if (!isSaving) {
             isSaving = true
             focusManager.clearFocus()
@@ -225,7 +226,7 @@ fun AddTransactionPopup(
                 // Provide instant feedback and dismiss dialog safely
                 haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 onTransactionSaved()
-                onDismiss()
+                dismissAction()
 
                 // Execute on viewModelScope to ensure persistence survives dialog dismissal
                 viewModel.submitHabayebTransaction(
@@ -247,7 +248,7 @@ fun AddTransactionPopup(
         }
     }
 
-    val handleActionClick = { type: String ->
+    val handleActionClick: (String, () -> Unit) -> Unit = { type, dismissAction ->
         if (!isSaving) {
             val cleanAmountStr = HabayebMathHelper.normalizeAmountDigits(amountStr).trim()
             val amountBd = CurrencyConfig.parseBigDecimalOrNull(cleanAmountStr)?.let { FinancialPolicy.normalize(it) }
@@ -260,7 +261,7 @@ fun AddTransactionPopup(
             } else {
                 focusManager.clearFocus()
                 softwareKeyboardController?.hide()
-                executeSave(type)
+                executeSave(type, dismissAction)
             }
         }
     }
@@ -274,11 +275,12 @@ fun AddTransactionPopup(
     }
 
     com.smartledger.aldaftar.ui.components.MizanAnimatedDialog(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        dismissOnClickOutside = false
     ) { dismissDialog ->
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = MizanDialogTokens.shape,
                 colors = CardDefaults.cardColors(containerColor = dialogContainerColor),
                 border = BorderStroke(1.dp, dialogBorderColor),
                 elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
@@ -354,7 +356,7 @@ fun AddTransactionPopup(
                                 }
 
                                 IconButton(
-                                    onClick = onDismiss,
+                                    onClick = dismissDialog,
                                     modifier = Modifier
                                         .align(Alignment.CenterStart)
                                         .focusProperties { canFocus = false }
@@ -428,11 +430,14 @@ fun AddTransactionPopup(
                             ) {
                                 Button(
                                     enabled = !isSaving,
-                                    onClick = { handleActionClick(if (isLendOperationSelected) TransactionType.OWED_BY_THEM.value else TransactionType.OWED_TO_THEM.value) },
+                                    onClick = { handleActionClick(if (isLendOperationSelected) TransactionType.OWED_BY_THEM.value else TransactionType.OWED_TO_THEM.value, dismissDialog) },
                                     colors = ButtonDefaults.buttonColors(containerColor = debtRedColor, contentColor = mizanColors.onDebt),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f).height(42.dp)
+                                    shape = MizanDialogTokens.buttonShape,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(MizanDialogTokens.buttonHeight)
+                                        .mizanPressScale()
                                 ) {
                                     Text(
                                         text = if (isLendOperationSelected) stringResource(id = R.string.tx_action_debt_on_him) else stringResource(id = R.string.tx_action_debt_to_him),
@@ -445,11 +450,14 @@ fun AddTransactionPopup(
 
                                 Button(
                                     enabled = !isSaving,
-                                    onClick = { handleActionClick(if (isLendOperationSelected) TransactionType.PAYMENT_BY_THEM.value else TransactionType.PAYMENT_TO_THEM.value) },
+                                    onClick = { handleActionClick(if (isLendOperationSelected) TransactionType.PAYMENT_BY_THEM.value else TransactionType.PAYMENT_TO_THEM.value, dismissDialog) },
                                     colors = ButtonDefaults.buttonColors(containerColor = creditGreenColor, contentColor = mizanColors.onCredit),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                                     shape = MizanDialogTokens.buttonShape,
-                                    modifier = Modifier.weight(1f).height(MizanDialogTokens.buttonHeight)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(MizanDialogTokens.buttonHeight)
+                                        .mizanPressScale()
                                 ) {
                                     Text(
                                         text = if (isLendOperationSelected) stringResource(id = R.string.btn_receive) else stringResource(id = R.string.btn_pay),

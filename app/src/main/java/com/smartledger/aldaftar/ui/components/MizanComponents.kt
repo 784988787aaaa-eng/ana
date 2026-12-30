@@ -1,26 +1,49 @@
 package com.smartledger.aldaftar.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartledger.aldaftar.ui.theme.CairoFontFamily
+import com.smartledger.aldaftar.ui.theme.MizanAnimationTokens
 import com.smartledger.aldaftar.ui.theme.MizanElevation
 import com.smartledger.aldaftar.ui.theme.MizanIconSizes
 import com.smartledger.aldaftar.ui.theme.MizanRadii
@@ -103,11 +127,16 @@ fun MizanButton(
         }
     }
 
+    val buttonModifier = modifier
+        .minimumInteractiveComponentSize()
+        .height(height)
+        .mizanPressScale(enabled = enabled && !isLoading)
+
     when (variant) {
         MizanButtonVariant.Primary -> {
             Button(
                 onClick = handleClick,
-                modifier = modifier.height(height),
+                modifier = buttonModifier,
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
@@ -132,7 +161,7 @@ fun MizanButton(
         MizanButtonVariant.Secondary -> {
             FilledTonalButton(
                 onClick = handleClick,
-                modifier = modifier.height(height),
+                modifier = buttonModifier,
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -155,7 +184,7 @@ fun MizanButton(
         MizanButtonVariant.Outlined -> {
             OutlinedButton(
                 onClick = handleClick,
-                modifier = modifier.height(height),
+                modifier = buttonModifier,
                 enabled = enabled && !isLoading,
                 shape = shape,
                 border = BorderStroke(
@@ -181,7 +210,7 @@ fun MizanButton(
         MizanButtonVariant.Danger -> {
             Button(
                 onClick = handleClick,
-                modifier = modifier.height(height),
+                modifier = buttonModifier,
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.buttonColors(
@@ -204,7 +233,7 @@ fun MizanButton(
         MizanButtonVariant.Text -> {
             TextButton(
                 onClick = handleClick,
-                modifier = modifier.height(height),
+                modifier = buttonModifier,
                 enabled = enabled && !isLoading,
                 shape = shape,
                 colors = ButtonDefaults.textButtonColors(
@@ -467,8 +496,21 @@ fun MizanErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("⚠️", fontSize = 40.sp)
-        Spacer(modifier = Modifier.height(MizanSpacing.sm))
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.ErrorOutline,
+                contentDescription = null,
+                modifier = Modifier.size(MizanIconSizes.lg),
+                tint = MaterialTheme.colorScheme.error
+            )
+        }
+        Spacer(modifier = Modifier.height(MizanSpacing.md))
         Text(
             text = message,
             fontSize = 14.sp,
@@ -545,10 +587,155 @@ fun MizanBadge(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoFontFamily,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                 color = textColor,
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+/**
+ * Tactile press-scale micro-interaction (0.96f) that observes down/up gestures
+ * without consuming click events or interfering with Material ripples.
+ */
+fun Modifier.mizanPressScale(
+    enabled: Boolean = true,
+    pressedScale: Float = MizanAnimationTokens.PRESS_SCALE
+): Modifier = composed {
+    if (!enabled) return@composed this
+    var isPressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = tween(durationMillis = 110),
+        label = "mizan_press_scale"
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .pointerInput(enabled) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                isPressed = true
+                waitForUpOrCancellation()
+                isPressed = false
+            }
+        }
+}
+
+/**
+ * Smooth shimmer background brush for skeleton loading placeholders.
+ */
+fun Modifier.mizanShimmer(
+    baseColor: Color? = null,
+    highlightColor: Color? = null
+): Modifier = composed {
+    val resolvedBase = baseColor ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    val resolvedHighlight = highlightColor ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f)
+    val transition = rememberInfiniteTransition(label = "mizan_shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1150, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "mizan_shimmer_offset"
+    )
+    val brush = Brush.linearGradient(
+        colors = listOf(resolvedBase, resolvedHighlight, resolvedBase),
+        start = Offset(translateAnim, 0f),
+        end = Offset(translateAnim + 320f, 180f)
+    )
+    this.background(brush)
+}
+
+/**
+ * Unified, high-contrast rounded SnackbarHost matching Mizan Design Tokens.
+ */
+@Composable
+fun MizanSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier
+    ) { data ->
+        val msg = data.visuals.message
+        val isError = msg.contains("خطأ") || msg.contains("فشل") || msg.contains("تعذر")
+        val isSuccess = msg.contains("تم ") || msg.contains("بنجاح")
+        val mizanColors = MaterialTheme.mizanColors
+        val containerColor = when {
+            isError -> MaterialTheme.colorScheme.errorContainer
+            isSuccess -> MaterialTheme.colorScheme.inverseSurface
+            else -> MaterialTheme.colorScheme.inverseSurface
+        }
+        val contentColor = when {
+            isError -> MaterialTheme.colorScheme.onErrorContainer
+            else -> MaterialTheme.colorScheme.inverseOnSurface
+        }
+        val iconTint = when {
+            isError -> MaterialTheme.colorScheme.error
+            isSuccess -> mizanColors.credit
+            else -> MaterialTheme.colorScheme.inversePrimary
+        }
+        val iconVector = when {
+            isError -> Icons.Default.ErrorOutline
+            isSuccess -> Icons.Default.CheckCircle
+            else -> Icons.Default.Info
+        }
+
+        Surface(
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .fillMaxWidth()
+                .widthIn(max = 520.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = containerColor,
+            shadowElevation = 6.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = iconVector,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = msg,
+                    fontFamily = CairoFontFamily,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                data.visuals.actionLabel?.let { actionLabel ->
+                    TextButton(
+                        onClick = { data.performAction() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = actionLabel,
+                            fontFamily = CairoFontFamily,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.inversePrimary
+                        )
+                    }
+                }
+            }
         }
     }
 }

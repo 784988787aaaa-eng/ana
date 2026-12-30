@@ -76,16 +76,19 @@ object MizanIconSizes {
 
 object MizanAnimationTokens {
     const val DURATION_FAST = 150
-    const val DURATION_DIALOG_ENTER = 160
-    const val DURATION_DIALOG_EXIT = 120
-    const val DURATION_CROSSFADE = 170
+    const val DURATION_DIALOG_ENTER = 240
+    const val DURATION_DIALOG_EXIT = 200
+    const val DURATION_CROSSFADE = 220
     const val DURATION_STANDARD = 260
-    const val DURATION_MEDIUM = 300
+    const val DURATION_MEDIUM = 280
     const val DURATION_LONG = 400
+    const val PRESS_SCALE = 0.96f
 
     val easeInOut = FastOutSlowInEasing
     val easeOut = LinearOutSlowInEasing
     val standardEasing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
+    val emphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+    val emphasizedAccelerate = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
 
     fun <T> springDefault() = spring<T>(
         dampingRatio = Spring.DampingRatioMediumBouncy,
