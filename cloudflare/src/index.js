@@ -158,8 +158,34 @@ function getKV(env) {
   return kv;
 }
 
-function getSalt(env) {
-  return String(env.SMARTLEDGER_RATE_LIMIT_SALT || env.SMARTLEDGER_ADMIN_SECRET || "SMARTLEDGER_SALT_DEFAULT");
+async function constantTimeEqual(a, b) {
+  const sa = String(a ?? "");
+  const sb = String(b ?? "");
+  const [da, db] = await Promise.all([sha256(sa), sha256(sb)]);
+  if (da.length !== db.length) return false;
+  let diff = 0;
+  for (let i = 0; i < da.length; i++) {
+    diff |= da[i] ^ db[i];
+  }
+  return diff === 0;
+}
+
+function safeFromB64(value) {
+  try {
+    const str = String(value || "").trim();
+    if (!str) return null;
+    const bytes = fromB64(str);
+    return bytes.length > 0 ? bytes : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function getSalt(env, { allowRateLimitFallback = false } = {}) {
+  const secret = String(env.SMARTLEDGER_RATE_LIMIT_SALT || env.SMARTLEDGER_ADMIN_SECRET || "").trim();
+  if (secret) return secret;
+  if (allowRateLimitFallback) return "SMARTLEDGER_RATE_LIMIT_ONLY";
+  throw new Error("server_secret_missing");
 }
 
 function normalizeEmail(value) {
@@ -208,7 +234,7 @@ function clientIp(request) {
 }
 
 async function rateLimit(env, identity, ip, limit = RATE_LIMIT_DEFAULT) {
-  const salt = getSalt(env);
+  const salt = getSalt(env, { allowRateLimitFallback: true });
   const id = await hexHash(`${salt}:${identity}:${ip}`);
   const key = `rate:${id}`;
   const now = Date.now();
@@ -231,11 +257,16 @@ async function rateLimit(env, identity, ip, limit = RATE_LIMIT_DEFAULT) {
 }
 
 async function readJson(request) {
+  let data;
   try {
-    return await request.json();
+    data = await request.json();
   } catch (_) {
     throw new Error("invalid_json");
   }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("invalid_json");
+  }
+  return data;
 }
 
 /**
@@ -345,8 +376,9 @@ async function enrollOrUpdateDevice(env, license, fingerprint, publicKey, email)
 
   const activeInstallations = installations.filter(item => item.revoked !== true);
   const isAlreadyActive = existingDevice && existingDevice.revoked !== true;
+  const projectedActiveCount = isAlreadyActive ? activeInstallations.length : activeInstallations.length + 1;
 
-  if (!isAlreadyActive && activeInstallations.length >= maxDevices) {
+  if (projectedActiveCount > maxDevices) {
     // Sort active devices ascending by lastSeenAt (fallback to createdAt)
     activeInstallations.sort((a, b) => {
       const timeA = Number(a.lastSeenAt || a.createdAt || 0);
@@ -354,20 +386,21 @@ async function enrollOrUpdateDevice(env, license, fingerprint, publicKey, email)
       return timeA - timeB;
     });
 
-    const excessCount = (activeInstallations.length - maxDevices) + 1;
-    for (let i = 0; i < excessCount; i++) {
-      const oldest = activeInstallations[i];
-      if (String(oldest.fingerprint || "").toUpperCase() === fingerprint) continue;
+    let remainingToEvict = projectedActiveCount - maxDevices;
+    for (const candidate of activeInstallations) {
+      if (remainingToEvict <= 0) break;
+      if (String(candidate.fingerprint || "").toUpperCase() === fingerprint) continue;
       await kv.put(
-        oldest.key,
+        candidate.key,
         JSON.stringify({
-          ...oldest,
+          ...candidate,
           revoked: true,
           revokedAt: now,
           revocationReason: "device_replaced",
           noticeMessage: "تم تفعيل حساب SmartLedger على جهاز آخر، وتم إلغاء تفعيل هذا الجهاز."
         })
       );
+      remainingToEvict--;
     }
   }
 
@@ -432,8 +465,8 @@ async function issueAccountToken(accountCode, license, fingerprint, env) {
 // --- 7. Core Public License Endpoints ---
 
 /**
- * First-time account activation using the initial activation code.
- * Fails if code has already been consumed and the account is activated.
+ * Account activation (or re-activation on a new device) using the account's activation code.
+ * Trial end date is initialized only once on the first activation.
  */
 async function activate(request, env) {
   const body = await readJson(request);
@@ -469,15 +502,19 @@ async function activate(request, env) {
     return json(403, { error: "email_mismatch" });
   }
 
-  const fingerprint = await hexHash(fromB64(publicKey));
+  const publicKeyBytes = safeFromB64(publicKey);
+  if (!publicKeyBytes) {
+    return json(400, { error: "invalid_device_key" });
+  }
+  const fingerprint = await hexHash(publicKeyBytes);
   if (!FINGERPRINT_PATTERN.test(fingerprint)) {
     return json(400, { error: "invalid_device_key" });
   }
 
-  // Verify Activation Code
+  // Verify Activation Code (constant-time)
   const expectedHash = String(license.activationCodeHash || "").toUpperCase();
   const suppliedHash = await hexHash(activationCode);
-  if (!expectedHash || suppliedHash !== expectedHash) {
+  if (!expectedHash || !(await constantTimeEqual(suppliedHash, expectedHash))) {
     return json(403, { error: "activation_invalid" });
   }
 
@@ -573,9 +610,9 @@ async function verify(request, env) {
     });
   }
 
-  // Challenge TTL verification
+  // Challenge TTL verification (bounded future clock skew + replay protection)
   const challengeTime = Number(challenge.split(":", 1)[0]);
-  if (!Number.isFinite(challengeTime) || Math.abs(now - challengeTime) > CHALLENGE_TTL_MS) {
+  if (!Number.isFinite(challengeTime) || now - challengeTime > CHALLENGE_TTL_MS || challengeTime - now > 60 * 1000) {
     return json(403, { error: "challenge_expired" });
   }
 
@@ -584,6 +621,13 @@ async function verify(request, env) {
   if (!validProof) {
     return json(403, { error: "proof_invalid" });
   }
+
+  // Reject replayed challenges within the TTL window
+  const challengeKey = `challenge:${accountCode}:${fingerprint}:${await hexHash(challenge)}`;
+  if (await kv.get(challengeKey)) {
+    return json(403, { error: "challenge_replayed" });
+  }
+  await kv.put(challengeKey, "1", { expirationTtl: Math.ceil(CHALLENGE_TTL_MS / 1000) + 120 });
 
   // Touch device last seen
   await kv.put(
@@ -605,14 +649,35 @@ async function verify(request, env) {
   });
 }
 
+async function verifyGoogleIdToken(idToken, expectedEmail, env) {
+  const token = String(idToken || "").trim();
+  if (!token) return false;
+  try {
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
+    if (!response.ok) return false;
+    const data = await response.json();
+    const tokenEmail = normalizeEmail(data.email);
+    const emailVerified = data.email_verified === true || String(data.email_verified).toLowerCase() === "true";
+    if (!emailVerified || !tokenEmail || tokenEmail !== expectedEmail) return false;
+    const expectedAud = String(env.GOOGLE_CLIENT_ID || "").trim();
+    if (expectedAud && String(data.aud || "").trim() !== expectedAud) return false;
+    const expSec = Number(data.exp || 0);
+    if (!Number.isFinite(expSec) || expSec * 1000 <= Date.now()) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 /**
- * Seamless automatic enrollment for subsequent devices upon validated login.
- * Does not require activation code if account is already activated.
+ * Seamless automatic enrollment for subsequent devices upon verified Google login.
+ * Requires a valid Google ID token proving ownership of the requested email.
  */
 async function autoActivateByEmail(request, env) {
   const body = await readJson(request);
   const email = normalizeEmail(body.email);
   const publicKey = String(body.devicePublicKey || "").trim();
+  const idToken = String(body.idToken || body.googleIdToken || "").trim();
 
   if (!EMAIL_PATTERN.test(email) || !publicKey || publicKey.length > PUBLIC_KEY_MAX) {
     return json(400, { error: "invalid_request" });
@@ -620,6 +685,24 @@ async function autoActivateByEmail(request, env) {
 
   if (!(await rateLimit(env, email, clientIp(request), RATE_LIMIT_SENSITIVE))) {
     return json(429, { error: "rate_limited" });
+  }
+
+  if (!idToken) {
+    return json(401, { error: "auth_proof_required", message: "مطلوب إثبات ملكية البريد الإلكتروني عبر تسجيل دخول Google." });
+  }
+
+  const verifiedOwner = await verifyGoogleIdToken(idToken, email, env);
+  if (!verifiedOwner) {
+    return json(403, { error: "auth_proof_invalid", message: "تعذر التحقق من ملكية البريد الإلكتروني." });
+  }
+
+  const publicKeyBytes = safeFromB64(publicKey);
+  if (!publicKeyBytes) {
+    return json(400, { error: "invalid_device_key" });
+  }
+  const fingerprint = await hexHash(publicKeyBytes);
+  if (!FINGERPRINT_PATTERN.test(fingerprint)) {
+    return json(400, { error: "invalid_device_key" });
   }
 
   const accountCode = await emailAccount(env, email);
@@ -656,11 +739,6 @@ async function autoActivateByEmail(request, env) {
     });
   }
 
-  const fingerprint = await hexHash(fromB64(publicKey));
-  if (!FINGERPRINT_PATTERN.test(fingerprint)) {
-    return json(400, { error: "invalid_device_key" });
-  }
-
   await enrollOrUpdateDevice(env, license, fingerprint, publicKey, license.email);
 
   const token = await issueAccountToken(accountCode, license, fingerprint, env);
@@ -685,6 +763,11 @@ async function checkLicenseStatus(request, env) {
   const body = await readJson(request);
   let accountCode = normalizeAccountCode(body.accountCode);
   const email = normalizeEmail(body.email);
+
+  const rateIdentity = accountCode || email || "status";
+  if (!(await rateLimit(env, `status:${rateIdentity}`, clientIp(request), RATE_LIMIT_DEFAULT))) {
+    return json(429, { error: "rate_limited" });
+  }
 
   if (!accountCode && email) {
     accountCode = await emailAccount(env, email);
@@ -727,17 +810,21 @@ async function checkLicenseStatus(request, env) {
 
 // --- 8. Admin Security & Operations ---
 
-function adminAuthorized(request, env) {
+async function adminAuthorized(request, env) {
   const expected = String(env.SMARTLEDGER_ADMIN_SECRET || "").trim();
   const supplied = String(request.headers.get("X-SMARTLEDGER-ADMIN") || "").trim();
-  return expected.length > 0 && supplied.length > 0 && supplied === expected;
+  if (!expected || !supplied) return false;
+  return constantTimeEqual(supplied, expected);
 }
 
 async function requireAdmin(request, env) {
   if (!String(env.SMARTLEDGER_ADMIN_SECRET || "").trim()) {
     return json(500, { error: "admin_secret_missing" });
   }
-  if (!adminAuthorized(request, env)) {
+  if (!(await rateLimit(env, "admin", clientIp(request), 30))) {
+    return json(429, { error: "rate_limited" });
+  }
+  if (!(await adminAuthorized(request, env))) {
     return json(401, { error: "unauthorized" });
   }
   return null;
@@ -782,6 +869,17 @@ async function adminIssueLicense(request, env) {
     return json(400, { error: "invalid_account_code" });
   }
 
+  if (accountCode) {
+    const existingByCode = await licenseRecord(env, accountCode);
+    if (existingByCode && !body.reissue) {
+      return json(409, {
+        error: "account_code_already_exists",
+        accountCode,
+        licenseId: existingByCode.licenseId
+      });
+    }
+  }
+
   if (!accountCode) {
     for (let i = 0; i < 10; i++) {
       const cand = randomAccountCode();
@@ -793,6 +891,32 @@ async function adminIssueLicense(request, env) {
   }
 
   if (!accountCode) return json(500, { error: "account_code_generation_failed" });
+
+  // When reissuing for an existing email under a new accountCode, deactivate the old license
+  // and revoke its devices so no orphaned active license remains for the same email.
+  if (body.reissue && existingAccount && existingAccount !== accountCode) {
+    const oldLicense = await licenseRecord(env, existingAccount);
+    if (oldLicense) {
+      oldLicense.active = false;
+      oldLicense.revoked = true;
+      oldLicense.updatedAt = Date.now();
+      await getKV(env).put(`license:${oldLicense.accountCode}`, JSON.stringify(normalizeLicenseRecord(oldLicense)));
+      const oldInstallations = await listInstallations(env, oldLicense.accountCode);
+      const kv = getKV(env);
+      for (const inst of oldInstallations) {
+        await kv.put(
+          inst.key,
+          JSON.stringify({
+            ...inst,
+            revoked: true,
+            revokedAt: Date.now(),
+            revocationReason: "license_reissued",
+            noticeMessage: "تم إعادة إصدار الترخيص لهذا الحساب، يرجى إعادة التفعيل."
+          })
+        );
+      }
+    }
+  }
 
   const licenseType = normalizeLicenseType(body.licenseType || body.plan || "LIFETIME");
   const trialDays = normalizePositiveInt(body.trialDays, DEFAULT_TRIAL_DAYS, MAX_TRIAL_DAYS);
@@ -1165,7 +1289,7 @@ async function listFiles(token, search, env) {
       `'${folder.id}' in parents`,
       "trashed = false",
       "mimeType = 'application/vnd.smartledger.backup'",
-      "name contains 'SNA_'"
+      "(name contains 'SNA_' or name contains 'SMN_')"
     ];
     if (lower && /^[a-z0-9_.-]+$/i.test(lower)) {
       qParts.push(`name contains '${lower.replace(/'/g, "\\'")}'`);
@@ -1317,7 +1441,11 @@ async function driveStatus(request, env) {
   }
   if (pending.status === "connected") {
     const cloudToken = randomToken();
-    await kv.put(`session:${await hexHash(cloudToken)}`, JSON.stringify({ refreshToken: pending.refreshToken, createdAt: Date.now(), lastSeenAt: Date.now() }));
+    await kv.put(
+      `session:${await hexHash(cloudToken)}`,
+      JSON.stringify({ refreshToken: pending.refreshToken, createdAt: Date.now(), lastSeenAt: Date.now() }),
+      { expirationTtl: 60 * 60 * 24 * 180 }
+    );
     await kv.delete(key);
     await kv.delete(`oauth-connection:${await hexHash(connectionId)}`);
     return json(200, { status: "connected", cloudToken });
@@ -1334,7 +1462,12 @@ async function driveStatus(request, env) {
 async function driveUpload(request, env) {
   const token = String(request.headers.get("X-SmartLedger-Cloud-Token") || "");
   const encodedName = String(request.headers.get("X-SmartLedger-File-Name") || "");
-  const name = decodeURIComponent(encodedName);
+  let name;
+  try {
+    name = decodeURIComponent(encodedName);
+  } catch (_) {
+    return json(400, { error: "invalid_name" });
+  }
   if (!BACKUP_PATTERN.test(name)) return json(400, { error: "invalid_name" });
   if (!request.body) return json(400, { error: "invalid_payload" });
 
@@ -1459,6 +1592,7 @@ function errorResponse(error, request) {
   if (code === "invalid_license_type") return withCors(json(400, { error: "invalid_license_type" }), request);
   if (code === "trial_expired") return withCors(json(403, { error: "trial_expired" }), request);
   if (code === "kv_binding_missing") return withCors(json(500, { error: "kv_binding_missing" }), request);
+  if (code === "server_secret_missing") return withCors(json(503, { error: "server_secret_missing" }), request);
 
   return withCors(json(500, { error: "server_error" }), request);
 }
