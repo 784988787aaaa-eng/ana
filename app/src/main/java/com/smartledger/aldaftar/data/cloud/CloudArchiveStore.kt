@@ -488,7 +488,7 @@ class CloudArchiveStore(context: Context) {
                 reader.readLines().map { it.trim().trimEnd('/') }.filter { it.isNotBlank() && !it.startsWith("__") }
             }
         }.getOrNull().orEmpty()
-        return lines.ifEmpty { listOf("https://al-daftar-license-api.pages.dev", "https://al-daftar-license-api.mansour-ghawy.workers.dev") }
+        return lines.ifEmpty { listOf("https://al-daftar-license-api.mansour-ghawy.workers.dev") }
     }
 
     private fun backendPostJson(path: String, body: JSONObject): JSONObject {
