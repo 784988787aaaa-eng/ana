@@ -15,6 +15,7 @@
 ```text
 SMARTLEDGER_ACCOUNT_LICENSE_PRIVATE_KEY
 SMARTLEDGER_RATE_LIMIT_SALT
+SMARTLEDGER_ADMIN_SECRET
 GOOGLE_CLIENT_ID
 GOOGLE_CLIENT_SECRET
 ```
@@ -41,6 +42,7 @@ REPLACE_AFTER_CREATION
 ```bash
 npx wrangler secret put SMARTLEDGER_ACCOUNT_LICENSE_PRIVATE_KEY
 npx wrangler secret put SMARTLEDGER_RATE_LIMIT_SALT
+npx wrangler secret put SMARTLEDGER_ADMIN_SECRET
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
@@ -53,25 +55,29 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET
 npx wrangler deploy
 ```
 
-سيظهر عنوان شبيه بـ:
+الرابط الحي الفعّال:
 
 ```text
-https://smartledger-cloud.<SUBDOMAIN>.workers.dev
-```
-
-عنوان الترخيص الذي يدخل إلى التطبيق هو:
-
-```text
-https://smartledger-cloud.<SUBDOMAIN>.workers.dev/license
+https://al-daftar-license-api.mansour-ghawy.workers.dev
 ```
 
 وعنوان OAuth هو:
 
 ```text
-https://smartledger-cloud.<SUBDOMAIN>.workers.dev/driveOAuthCallback
+https://al-daftar-license-api.mansour-ghawy.workers.dev/driveOAuthCallback
 ```
 
 يجب تسجيل عنوان OAuth نفسه حرفيًا في Google Cloud OAuth Client.
+
+## الاختبارات
+
+```bash
+npm test
+```
+
+## ملاحظة لجدول Google Sheets
+
+عمود `كود الحساب (Account Code)` في جدول `SMARTLEDGER — إدارة التراخيص` يجب أن يكون بصيغة `SL-XXXX-XXXX` (أو يُترك فارغًا ليُولَّد تلقائيًا). وضع رمز جهاز محلي بصيغة `SLD-...` يؤدي إلى خطأ `invalid_account_code`.
 
 ## إعداد ترخيص حساب
 
