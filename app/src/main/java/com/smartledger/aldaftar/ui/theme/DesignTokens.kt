@@ -76,9 +76,9 @@ object MizanIconSizes {
 
 object MizanAnimationTokens {
     const val DURATION_FAST = 150
-    const val DURATION_DIALOG_ENTER = 240
-    const val DURATION_DIALOG_EXIT = 200
-    const val DURATION_CROSSFADE = 220
+    const val DURATION_DIALOG_ENTER = 160
+    const val DURATION_DIALOG_EXIT = 120
+    const val DURATION_CROSSFADE = 170
     const val DURATION_STANDARD = 260
     const val DURATION_MEDIUM = 280
     const val DURATION_LONG = 400
